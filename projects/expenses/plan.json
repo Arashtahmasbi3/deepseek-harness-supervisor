@@ -1,0 +1,584 @@
+{
+  "goal": "# هدف: ابزار خط فرمان مدیریت هزینه‌های شخصی\n\nیک ابزار پایتون بساز که هزینه‌های روزانه را ثبت و گزارش می‌کند.\n\n## خروجی نهایی\n\n- `expenses.py` — منطق برنامه + CLI با `argparse`\n- `storage.py` — لایهٔ ذخیره‌سازی روی SQLite\n- `test_expenses.py` — تست‌های خودکار با `unittest`\n- `README.md` — نحوهٔ نصب، استفاده و مثال\n- `data/` — محل فایل دیتابیس (نباید در گیت باشد)\n\n## قابلیت‌ها\n\n1. افزودن هزینه: مبلغ",
+  "generated_at": "2026-11-28T15:42:02+03:30",
+  "phases": [
+    {
+      "id": "p1",
+      "title": "پایهٔ داده و اعتبارسنجی",
+      "outcome": "storage.py و توابع اعتبارسنجی expenses.py آماده و داده در data/ ذخیره می‌شود.",
+      "steps": [
+        {
+          "id": "p1-1",
+          "title": "ساخت لایهٔ SQLite",
+          "instruction": "storage.py را با توابع init_db، add_expense، list_month و totals بساز؛ از sqlite3 و کوئری پارامتری استفاده کن و ایندکس CREATE INDEX ... ON expenses(month, category) بساز.",
+          "acceptance": [
+            "storage.py شامل def init_db و CREATE INDEX روی (month, category) است",
+            "توابع add_expense و list_month در storage.py تعریف شده‌اند"
+          ],
+          "aspects": [
+            "functional",
+            "security",
+            "performance"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "storage.py"
+            },
+            {
+              "type": "file_contains",
+              "path": "storage.py",
+              "pattern": "def init_db"
+            },
+            {
+              "type": "file_contains",
+              "path": "storage.py",
+              "pattern": "CREATE INDEX"
+            },
+            {
+              "type": "file_contains",
+              "path": "storage.py",
+              "pattern": "month, category"
+            }
+          ]
+        },
+        {
+          "id": "p1-2",
+          "title": "اعتبارسنجی مبلغ و تاریخ",
+          "instruction": "در expenses.py توابع parse_amount و parse_date را با docstring کوتاه بنویس که مبلغ صحیح ریالی و تاریخ YYYY-MM-DD را بپذیرند و برای ورودی نامعتبر ValueError با پیام فارسی بدهند.",
+          "acceptance": [
+            "parse_amount('abc') و parse_date('1403-13-01') هر دو ValueError می‌دهند",
+            "expenses.py شامل docstring کوتاه برای هر دو تابع است"
+          ],
+          "aspects": [
+            "data",
+            "quality"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "expenses.py",
+              "pattern": "def parse_amount"
+            },
+            {
+              "type": "file_contains",
+              "path": "expenses.py",
+              "pattern": "def parse_date"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import expenses,unittest; t=unittest.TestCase(); t.assertRaises(ValueError,expenses.parse_amount,'abc'); t.assertRaises(ValueError,expenses.parse_date,'1403-13-01'); print('ok')\""
+            }
+          ]
+        },
+        {
+          "id": "p1-3",
+          "title": "آماده‌سازی data و gitignore",
+          "instruction": "در init_db پوشهٔ data را با os.makedirs بساز و .gitignore را با خط data/ تکمیل کن تا فایل دیتابیس در گیت نیاید.",
+          "acceptance": [
+            ".gitignore شامل خط data/ است",
+            "storage.init_db پوشهٔ data را با makedirs می‌سازد"
+          ],
+          "aspects": [
+            "ops"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": ".gitignore",
+              "pattern": "data/"
+            },
+            {
+              "type": "file_contains",
+              "path": "storage.py",
+              "pattern": "makedirs"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "CLI و گزارش",
+      "outcome": "CLI با argparse دستورهای add/list/report و جدول متنی و خطاهای روشن را اجرا می‌کند.",
+      "steps": [
+        {
+          "id": "p2-1",
+          "title": "ساخت CLI با argparse",
+          "instruction": "در expenses.py تابع main را با argparse و زیردستورهای add، list و report بساز؛ add گزینه‌های --amount --category --date --note و list/report گزینهٔ --month بگیرند.",
+          "acceptance": [
+            "`{PY} expenses.py --help` با کد ۰ تمام می‌شود",
+            "در help واژه‌های add، list و report دیده می‌شوند"
+          ],
+          "aspects": [
+            "functional",
+            "docs"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} expenses.py --help"
+            },
+            {
+              "type": "file_contains",
+              "path": "expenses.py",
+              "pattern": "add_parser"
+            }
+          ]
+        },
+        {
+          "id": "p2-2",
+          "title": "پیاده‌سازی افزودن هزینه",
+          "instruction": "مسیر add را به add_expense وصل کن؛ پیش از init_db مبلغ و تاریخ را با parse_amount و parse_date اعتبارسنجی کن و در خطا پیام فارسی چاپ و کد خروج ۲ برگردان.",
+          "acceptance": [
+            "add با مبلغ 'abc' کد خروج ۲ و پیام فارسی می‌دهد",
+            "مسیر add تابع add_expense را فراخوانی می‌کند"
+          ],
+          "aspects": [
+            "functional",
+            "data",
+            "security"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "expenses.py",
+              "pattern": "add_expense"
+            },
+            {
+              "type": "file_contains",
+              "path": "expenses.py",
+              "pattern": "parse_amount"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import subprocess,sys; r=subprocess.run([sys.executable,'expenses.py','add','--amount','abc','--category','x','--date','1403-05-01'],capture_output=True,text=True); print(r.stdout+r.stderr); raise SystemExit(0 if r.returncode==2 else 1)\""
+            }
+          ]
+        },
+        {
+          "id": "p2-3",
+          "title": "گزارش ماه و جدول",
+          "instruction": "مسیرهای list و report را پیاده کن؛ report جمع کل و جمع هر دسته را با format_table به جدول متنی ساده تبدیل و چاپ کند.",
+          "acceptance": [
+            "format_table برای دو ستون خروجی شامل 'دسته' و 'خوراک' می‌دهد",
+            "report جمع کل و جمع دسته‌ها را چاپ می‌کند"
+          ],
+          "aspects": [
+            "functional",
+            "quality"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "expenses.py",
+              "pattern": "def format_table"
+            },
+            {
+              "type": "file_contains",
+              "path": "expenses.py",
+              "pattern": "def report"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import expenses; s=expenses.format_table(['دسته','جمع'],[['خوراک','1000']]); assert 'دسته' in s and 'خوراک' in s; print(s)\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "تست، مستندات و تحویل",
+      "outcome": "تست‌های unittest سبز، README با مثال واقعی و معیار پایان برقرار است.",
+      "steps": [
+        {
+          "id": "p3-1",
+          "title": "نوشتن تست‌های خودکار",
+          "instruction": "test_expenses.py را با unittest بنویس؛ اعتبارسنجی مبلغ/تاریخ، ذخیره و خواندن ماه، جمع کل و جمع دسته را با دیتابیس موقت test_*.db تست کن و در tearDown پاک کن.",
+          "acceptance": [
+            "`{PY} -m unittest discover -q` بدون خطا تمام می‌شود",
+            "test_expenses.py شامل کلاس TestCase و متد tearDown است"
+          ],
+          "aspects": [
+            "tests",
+            "data"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "test_expenses.py"
+            },
+            {
+              "type": "file_contains",
+              "path": "test_expenses.py",
+              "pattern": "TestCase"
+            },
+            {
+              "type": "file_contains",
+              "path": "test_expenses.py",
+              "pattern": "tearDown"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest discover -q"
+            }
+          ]
+        },
+        {
+          "id": "p3-2",
+          "title": "مستندسازی README",
+          "instruction": "README.md را با نحوهٔ نصب، دستورهای add/list/report و یک مثال واقعی قابل اجرا بنویس؛ نیازمندی فقط پایتون استاندارد و بدون شبکه را ذکر کن.",
+          "acceptance": [
+            "README شامل دستور `python expenses.py --help` است",
+            "README شامل دستور add با --amount و --date است"
+          ],
+          "aspects": [
+            "docs",
+            "ops",
+            "security"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "README.md",
+              "pattern": "python expenses.py --help"
+            },
+            {
+              "type": "file_contains",
+              "path": "README.md",
+              "pattern": "--amount"
+            },
+            {
+              "type": "file_contains",
+              "path": "README.md",
+              "pattern": "--date"
+            }
+          ]
+        },
+        {
+          "id": "p3-3",
+          "title": "بررسی نهایی معیارها",
+          "instruction": "دستورهای معیار پایان را اجرا کن و در صورت خطا کد را اصلاح کن؛ سپس وجود فایل‌ها و اجرای help و تست‌ها را تأیید کن.",
+          "acceptance": [
+            "چهار فایل expenses.py، storage.py، test_expenses.py و README.md وجود دارند",
+            "help و unittest هر دو با کد ۰ تمام می‌شوند"
+          ],
+          "aspects": [
+            "functional",
+            "tests",
+            "docs",
+            "quality"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -m unittest discover -q"
+            },
+            {
+              "type": "command",
+              "run": "{PY} expenses.py --help"
+            },
+            {
+              "type": "file_exists",
+              "path": "expenses.py"
+            },
+            {
+              "type": "file_exists",
+              "path": "storage.py"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "waived": {},
+  "steps": [
+    {
+      "id": "p1-1",
+      "title": "ساخت لایهٔ SQLite",
+      "instruction": "storage.py را با توابع init_db، add_expense، list_month و totals بساز؛ از sqlite3 و کوئری پارامتری استفاده کن و ایندکس CREATE INDEX ... ON expenses(month, category) بساز.",
+      "acceptance": [
+        "storage.py شامل def init_db و CREATE INDEX روی (month, category) است",
+        "توابع add_expense و list_month در storage.py تعریف شده‌اند"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "storage.py"
+        },
+        {
+          "type": "file_contains",
+          "path": "storage.py",
+          "pattern": "def init_db"
+        },
+        {
+          "type": "file_contains",
+          "path": "storage.py",
+          "pattern": "CREATE INDEX"
+        },
+        {
+          "type": "file_contains",
+          "path": "storage.py",
+          "pattern": "month, category"
+        }
+      ],
+      "aspects": [
+        "functional",
+        "security",
+        "performance"
+      ],
+      "phase": "p1",
+      "notes": "generated"
+    },
+    {
+      "id": "p1-2",
+      "title": "اعتبارسنجی مبلغ و تاریخ",
+      "instruction": "در expenses.py توابع parse_amount و parse_date را با docstring کوتاه بنویس که مبلغ صحیح ریالی و تاریخ YYYY-MM-DD را بپذیرند و برای ورودی نامعتبر ValueError با پیام فارسی بدهند.",
+      "acceptance": [
+        "parse_amount('abc') و parse_date('1403-13-01') هر دو ValueError می‌دهند",
+        "expenses.py شامل docstring کوتاه برای هر دو تابع است"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "expenses.py",
+          "pattern": "def parse_amount"
+        },
+        {
+          "type": "file_contains",
+          "path": "expenses.py",
+          "pattern": "def parse_date"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import expenses,unittest; t=unittest.TestCase(); t.assertRaises(ValueError,expenses.parse_amount,'abc'); t.assertRaises(ValueError,expenses.parse_date,'1403-13-01'); print('ok')\""
+        }
+      ],
+      "aspects": [
+        "data",
+        "quality"
+      ],
+      "phase": "p1",
+      "notes": "generated"
+    },
+    {
+      "id": "p1-3",
+      "title": "آماده‌سازی data و gitignore",
+      "instruction": "در init_db پوشهٔ data را با os.makedirs بساز و .gitignore را با خط data/ تکمیل کن تا فایل دیتابیس در گیت نیاید.",
+      "acceptance": [
+        ".gitignore شامل خط data/ است",
+        "storage.init_db پوشهٔ data را با makedirs می‌سازد"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": ".gitignore",
+          "pattern": "data/"
+        },
+        {
+          "type": "file_contains",
+          "path": "storage.py",
+          "pattern": "makedirs"
+        }
+      ],
+      "aspects": [
+        "ops"
+      ],
+      "phase": "p1",
+      "notes": "generated"
+    },
+    {
+      "id": "p2-1",
+      "title": "ساخت CLI با argparse",
+      "instruction": "در expenses.py تابع main را با argparse و زیردستورهای add، list و report بساز؛ add گزینه‌های --amount --category --date --note و list/report گزینهٔ --month بگیرند.",
+      "acceptance": [
+        "`{PY} expenses.py --help` با کد ۰ تمام می‌شود",
+        "در help واژه‌های add، list و report دیده می‌شوند"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} expenses.py --help"
+        },
+        {
+          "type": "file_contains",
+          "path": "expenses.py",
+          "pattern": "add_parser"
+        }
+      ],
+      "aspects": [
+        "functional",
+        "docs"
+      ],
+      "phase": "p2",
+      "notes": "generated"
+    },
+    {
+      "id": "p2-2",
+      "title": "پیاده‌سازی افزودن هزینه",
+      "instruction": "مسیر add را به add_expense وصل کن؛ پیش از init_db مبلغ و تاریخ را با parse_amount و parse_date اعتبارسنجی کن و در خطا پیام فارسی چاپ و کد خروج ۲ برگردان.",
+      "acceptance": [
+        "add با مبلغ 'abc' کد خروج ۲ و پیام فارسی می‌دهد",
+        "مسیر add تابع add_expense را فراخوانی می‌کند"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "expenses.py",
+          "pattern": "add_expense"
+        },
+        {
+          "type": "file_contains",
+          "path": "expenses.py",
+          "pattern": "parse_amount"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import subprocess,sys; r=subprocess.run([sys.executable,'expenses.py','add','--amount','abc','--category','x','--date','1403-05-01'],capture_output=True,text=True,encoding='utf-8',errors='replace'); print(r.stdout+r.stderr); raise SystemExit(0 if r.returncode==2 else 1)\""
+        }
+      ],
+      "aspects": [
+        "functional",
+        "data",
+        "security"
+      ],
+      "phase": "p2",
+      "notes": "generated"
+    },
+    {
+      "id": "p2-3",
+      "title": "گزارش ماه و جدول",
+      "instruction": "مسیرهای list و report را پیاده کن؛ report جمع کل و جمع هر دسته را با format_table به جدول متنی ساده تبدیل و چاپ کند.",
+      "acceptance": [
+        "format_table برای دو ستون خروجی شامل 'دسته' و 'خوراک' می‌دهد",
+        "report جمع کل و جمع دسته‌ها را چاپ می‌کند"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "expenses.py",
+          "pattern": "def format_table"
+        },
+        {
+          "type": "file_contains",
+          "path": "expenses.py",
+          "pattern": "def report"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import expenses; s=expenses.format_table(['دسته','جمع'],[['خوراک','1000']]); assert 'دسته' in s and 'خوراک' in s; print(s)\""
+        }
+      ],
+      "aspects": [
+        "functional",
+        "quality"
+      ],
+      "phase": "p2",
+      "notes": "generated"
+    },
+    {
+      "id": "p3-1",
+      "title": "نوشتن تست‌های خودکار",
+      "instruction": "test_expenses.py را با unittest بنویس؛ اعتبارسنجی مبلغ/تاریخ، ذخیره و خواندن ماه، جمع کل و جمع دسته را با دیتابیس موقت test_*.db تست کن و در tearDown پاک کن.",
+      "acceptance": [
+        "`{PY} -m unittest discover -q` بدون خطا تمام می‌شود",
+        "test_expenses.py شامل کلاس TestCase و متد tearDown است"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "test_expenses.py"
+        },
+        {
+          "type": "file_contains",
+          "path": "test_expenses.py",
+          "pattern": "TestCase"
+        },
+        {
+          "type": "file_contains",
+          "path": "test_expenses.py",
+          "pattern": "tearDown"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest discover -q"
+        }
+      ],
+      "aspects": [
+        "tests",
+        "data"
+      ],
+      "phase": "p3",
+      "notes": "generated"
+    },
+    {
+      "id": "p3-2",
+      "title": "مستندسازی README",
+      "instruction": "README.md را با نحوهٔ نصب، دستورهای add/list/report و یک مثال واقعی قابل اجرا بنویس؛ نیازمندی فقط پایتون استاندارد و بدون شبکه را ذکر کن.",
+      "acceptance": [
+        "README شامل دستور `python expenses.py --help` است",
+        "README شامل دستور add با --amount و --date است"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "README.md",
+          "pattern": "python expenses.py --help"
+        },
+        {
+          "type": "file_contains",
+          "path": "README.md",
+          "pattern": "--amount"
+        },
+        {
+          "type": "file_contains",
+          "path": "README.md",
+          "pattern": "--date"
+        }
+      ],
+      "aspects": [
+        "docs",
+        "ops",
+        "security"
+      ],
+      "phase": "p3",
+      "notes": "generated"
+    },
+    {
+      "id": "p3-3",
+      "title": "بررسی نهایی معیارها",
+      "instruction": "دستورهای معیار پایان را اجرا کن و در صورت خطا کد را اصلاح کن؛ سپس وجود فایل‌ها و اجرای help و تست‌ها را تأیید کن.",
+      "acceptance": [
+        "چهار فایل expenses.py، storage.py، test_expenses.py و README.md وجود دارند",
+        "help و unittest هر دو با کد ۰ تمام می‌شوند"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -m unittest discover -q"
+        },
+        {
+          "type": "command",
+          "run": "{PY} expenses.py --help"
+        },
+        {
+          "type": "file_exists",
+          "path": "expenses.py"
+        },
+        {
+          "type": "file_exists",
+          "path": "storage.py"
+        }
+      ],
+      "aspects": [
+        "functional",
+        "tests",
+        "docs",
+        "quality"
+      ],
+      "phase": "p3",
+      "notes": "generated"
+    }
+  ]
+}

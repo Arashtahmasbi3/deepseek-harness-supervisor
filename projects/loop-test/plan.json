@@ -1,0 +1,15 @@
+{
+  "steps": [
+    {
+      "id": "s1",
+      "title": "ساخت فایل hello.txt",
+      "instruction": "فایل hello.txt را با محتوای «سلام» بساز.",
+      "acceptance": ["فایل hello.txt وجود دارد", "دستور بررسی بدون خطا اجرا می‌شود"],
+      "checks": [
+        { "type": "file_exists", "name": "hello.txt موجود باشد", "path": "hello.txt" },
+        { "type": "file_contains", "name": "محتوای سلام", "path": "hello.txt", "pattern": "سلام" },
+        { "type": "command", "name": "دستور بررسی", "run": "\"{PY}\" -c \"print('ok')\"" }
+      ]
+    }
+  ]
+}

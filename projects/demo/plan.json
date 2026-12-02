@@ -1,0 +1,50 @@
+{
+  "steps": [
+    {
+      "id": "s1",
+      "title": "ساخت ماژول clean.py",
+      "instruction": "فایل clean.py را در ریشهٔ پوشهٔ کاری بساز. تابع clean_csv(text) را با csv.DictReader پیاده کن: ردیف‌های کاملاً خالی را حذف کن، فاصلهٔ اضافی خانه‌ها را بگیر، و اگر ستونی به نام date وجود داشت مقدارش را به YYYY-MM-DD تبدیل کن (ورودی‌های 1403/05/12 و 2024-05-12 و 12/05/2024 پذیرفته شوند). کتابخانهٔ بیرونی اضافه نکن.",
+      "acceptance": [
+        "فایل clean.py وجود دارد و تابع clean_csv را تعریف می‌کند",
+        "ردیف‌هایی که همهٔ خانه‌هایشان خالی است حذف می‌شوند",
+        "مقدار ستون date به شکل YYYY-MM-DD برگردانده می‌شود"
+      ],
+      "checks": [
+        { "type": "file_exists", "name": "clean.py موجود باشد", "path": "clean.py" },
+        { "type": "command", "name": "رفتار clean_csv درست باشد", "run": "\"{PY}\" \"{SCRIPTS}/check_s1.py\"" },
+        { "type": "git_scope", "name": "فقط clean.py تغییر کند", "allow": ["clean.py"] }
+      ],
+      "command": "\"{PY}\" \"{SCRIPTS}/s1_write_clean.py\""
+    },
+    {
+      "id": "s2",
+      "title": "نوشتن و اجرای تست‌ها",
+      "instruction": "فایل test_clean.py را با unittest بنویس: حداقل سه تست شامل حذف ردیف خالی، تبدیل تاریخ و ورودی چندردیفی. سپس تست‌ها را با python -m unittest discover اجرا کن تا همه پاس شوند.",
+      "acceptance": [
+        "test_clean.py شامل تست‌های unittest است",
+        "اجرای python -m unittest discover بدون خطا تمام می‌شود"
+      ],
+      "checks": [
+        { "type": "file_exists", "name": "test_clean.py موجود باشد", "path": "test_clean.py" },
+        { "type": "file_contains", "name": "تست‌ها تعریف شده باشند", "path": "test_clean.py", "pattern": "def test_" },
+        { "type": "command", "name": "همهٔ تست‌ها پاس شوند", "run": "\"{PY}\" -m unittest discover -q" }
+      ],
+      "command": "\"{PY}\" \"{SCRIPTS}/s2_write_tests.py\""
+    },
+    {
+      "id": "s3",
+      "title": "مستندسازی README",
+      "instruction": "فایل README.md بنویس: توضیح یک‌خطی ماژول، نحوهٔ استفاده، یک مثال ورودی و خروجی واقعی، و دستور اجرای تست‌ها.",
+      "acceptance": [
+        "README.md وجود دارد",
+        "شامل یک مثال ورودی و خروجی است",
+        "دستور اجرای تست‌ها را نشان می‌دهد"
+      ],
+      "checks": [
+        { "type": "file_exists", "name": "README.md موجود باشد", "path": "README.md" },
+        { "type": "file_contains", "name": "نام تابع در مستندات باشد", "path": "README.md", "pattern": "clean_csv" }
+      ],
+      "command": "\"{PY}\" \"{SCRIPTS}/s3_write_readme.py\""
+    }
+  ]
+}

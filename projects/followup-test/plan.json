@@ -1,0 +1,89 @@
+{
+  "steps": [
+    {
+      "id": "s1",
+      "title": "ساخت تابع slugify",
+      "instruction": "فایل slug.py را در ریشهٔ پوشهٔ کاری بساز با تابع slugify(text) که متن را به slug لاتین تبدیل می‌کند: حروف کوچک، فاصله‌ها به خط تیره، حذف علائم نگارشی، و حذف خط تیرهٔ اضافی از دو سر. بدون کتابخانهٔ بیرونی. در پایان یک بار خودت تابع را صدا بزن تا مطمئن شوی کار می‌کند.",
+      "acceptance": [
+        "فایل slug.py وجود دارد و تابع slugify را تعریف می‌کند",
+        "برای ورودی با فاصله و علامت، خروجی تمیز و کوچک‌شده برمی‌گردد"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "name": "slug.py موجود باشد",
+          "path": "slug.py"
+        },
+        {
+          "type": "command",
+          "name": "رفتار slugify درست باشد",
+          "run": "\"{PY}\" \"{SCRIPTS}/probe_slug.py\""
+        },
+        {
+          "type": "git_scope",
+          "name": "فقط فایل‌های پایتون تغییر کنند",
+          "allow": [
+            "*.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f1-1",
+      "title": "نوشتن تست خودکار با unittest برای slugify",
+      "instruction": "در پوشهٔ کاری فایل test_slug.py را با استفاده از کتابخانهٔ استاندارد unittest بساز (هیچ کتابخانهٔ بیرونی اضافه نکن). دستکم این موارد را تست کن: کوچک‌شدن حروف لاتین، تبدیل فاصله‌ها به خط تیره، حذف علائم نگارشی، نبود خط تیره در ابتدا و انتها، تبدیل چند فاصله/خط تیرهٔ پشت‌سرهم به یک خط تیره، ورودی خالی و فقط‌فاصله که باید رشتهٔ خالی بدهد، حروف لاتین دارای علامت مثل café، متن فارسی که باید به رشتهٔ خالی تبدیل شود، و پرتاب TypeError برای ورودی غیررشته. فایل slug.py را تغییر نده مگر اینکه یک تست واقعاً باگ نشان دهد؛ در آن صورت فقط همان باگ را با کمترین تغییر رفع کن و تست را دوباره اجرا کن. سپس دستور python -m unittest -v test_slug را اجرا کن و خروجی واقعی را گزارش بده.",
+      "acceptance": [
+        "فایل test_slug.py در پوشهٔ کاری وجود دارد و فقط از unittest استاندارد استفاده می‌کند.",
+        "دستور python -m unittest -v test_slug با کد خروج ۰ اجرا می‌شود و همهٔ تست‌ها پاس می‌شوند.",
+        "تست‌ها همهٔ رفتارهای خواسته‌شده در هدف (کوچک‌سازی، فاصله به خط تیره، حذف علائم، بدون خط تیرهٔ ابتدا/انتها) را پوشش می‌دهند."
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "test_slug.py"
+        },
+        {
+          "type": "file_contains",
+          "path": "test_slug.py",
+          "pattern": "unittest"
+        },
+        {
+          "type": "command",
+          "run": "python -m unittest -v test_slug",
+          "expect_exit": 0
+        }
+      ],
+      "notes": "auto-followup round 1"
+    },
+    {
+      "id": "f1-2",
+      "title": "اجرای نهایی مجموعهٔ تست‌ها و تأیید رفتار تابع",
+      "instruction": "در پوشهٔ کاری دستور python -m unittest discover -v را اجرا کن تا همهٔ تست‌ها کشف و اجرا شوند، و همچنین این بررسی مستقیم را اجرا کن: python -c \"from slug import slugify; assert slugify('Hello, World!')=='hello-world'; assert slugify('  --a  b--  ')=='a-b'; assert slugify('')==''\" . خروجی واقعی هر دو دستور را گزارش بده. هیچ فایلی جز test_slug.py (و در صورت نیاز رفع باگ، slug.py) تغییر نده؛ فایل‌های موقت یا تنظیمات محیطی نساز.",
+      "acceptance": [
+        "دستور python -m unittest discover -v با کد خروج ۰ اجرا می‌شود.",
+        "دستور بررسی مستقیم رفتار slugify با کد خروج ۰ اجرا می‌شود.",
+        "هیچ فایلی خارج از slug.py و test_slug.py تغییر نکرده است."
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "python -m unittest discover -v",
+          "expect_exit": 0
+        },
+        {
+          "type": "command",
+          "run": "python -c \"from slug import slugify; assert slugify('Hello, World!')=='hello-world'; assert slugify('  --a  b--  ')=='a-b'; assert slugify('')==''\"",
+          "expect_exit": 0
+        },
+        {
+          "type": "git_scope",
+          "allow": [
+            "slug.py",
+            "test_slug.py"
+          ]
+        }
+      ],
+      "notes": "auto-followup round 1"
+    }
+  ]
+}

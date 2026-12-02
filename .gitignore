@@ -1,0 +1,16 @@
+.env
+web-url.txt
+_shot/
+logs/
+projects/*/state/
+projects/*/workspace/
+projects/*/CHANGELOG.md
+projects/*/CHECKLIST.md
+projects/*/session-import.json
+projects/*/session-export.jsonl
+projects/*/planner-raw.txt
+projects/*/messages.jsonl
+projects/*/chat.json
+projects/*/history.md
+__pycache__/
+*.pyc

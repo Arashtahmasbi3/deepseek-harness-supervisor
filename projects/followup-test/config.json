@@ -1,0 +1,35 @@
+{
+  "goal_file": "goal.md",
+  "plan_file": "plan.json",
+  "workspace": "workspace",
+  "state_dir": "state",
+  "executor": {
+    "mode": "dsh",
+    "dsh_command": "D:\\SepehrAI\\dsh-sdk-venv\\Scripts\\dsh.exe",
+    "dsh_home": "D:\\SepehrAI\\dsh-home",
+    "permission_mode": "workspace-write",
+    "approval_policy": "never",
+    "session_mode": "per_project",
+    "timeout_s": 900
+  },
+  "judge": {
+    "enabled": true,
+    "model": "qwen3:8b",
+    "min_confidence": 0.5
+  },
+  "followup": {
+    "enabled": true,
+    "max_rounds": 1,
+    "max_new_steps": 2,
+    "planner_timeout_s": 300
+  },
+  "limits": {
+    "max_attempts_per_step": 2,
+    "max_total_minutes": 20,
+    "max_executor_calls": 8,
+    "max_judge_calls": 8
+  },
+  "ui": {
+    "port": 8765
+  }
+}

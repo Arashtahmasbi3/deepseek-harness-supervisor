@@ -1,0 +1,68 @@
+{
+  "steps": [
+    {
+      "id": "s1",
+      "title": "شناسنامهٔ محصول X8",
+      "instruction": "صفحهٔ محصول را بخوان و شناسنامه (نام، برند، کد، دسته، مشخصات، رنگ‌ها، قیمت، مترادف‌ها، صنف) را با منبع در شیت «شناسنامه محصول» ثبت کن.",
+      "acceptance": [
+        "شیت «شناسنامه محصول» وجود دارد و حداقل ۱۰ فیلد دارد",
+        "فیلدهای نام، برند، قیمت و مترادف‌ها پر شده‌اند"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "name": "بازبینی شناسنامه",
+          "run": "\"C:\\Users\\Arash\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe\" \"{PROJECT}/checks/verify.py\" s1"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "فروشندگان تأییدشده و کانال‌های استان",
+      "instruction": "فروشندگانی که همین مدل را عرضه می‌کنند و کانال‌های بالقوهٔ خراسان رضوی را با ستون استان درست ثبت کن.",
+      "acceptance": [
+        "شیت فروشندگان تأییدشده حداقل ۲ ردیف دارد",
+        "شیت کانال‌های بالقوه حداقل ۵ ردیف دارد و همه استان خراسان رضوی هستند"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "name": "بازبینی فهرست‌ها",
+          "run": "\"C:\\Users\\Arash\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe\" \"{PROJECT}/checks/verify.py\" s2"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "منبع و سطح اطمینان برای هر ردیف",
+      "instruction": "برای هر فروشندهٔ تأییدشده لینک منبع و سطح اطمینان (بالا/متوسط/پایین) ثبت کن؛ هیچ ردیفی بدون منبع نماند.",
+      "acceptance": [
+        "همهٔ ردیف‌ها لینک منبع دارند",
+        "سطح اطمینان فقط یکی از سه مقدار مجاز است"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "name": "بازبینی منبع و اطمینان",
+          "run": "\"C:\\Users\\Arash\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe\" \"{PROJECT}/checks/verify.py\" s3"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "خلاصه، محدودیت‌ها و قالب فایل",
+      "instruction": "شیت خلاصه را با آمار، شهرهای بدون نتیجه، درصد پوشش تخمینی و محدودیت‌ها پر کن؛ همهٔ شیت‌ها راست‌به‌چپ باشند.",
+      "acceptance": [
+        "شیت خلاصه حداقل ۶ ردیف دارد و شامل پوشش و محدودیت است",
+        "همهٔ شیت‌ها RTL هستند"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "name": "بازبینی خلاصه و قالب",
+          "run": "\"C:\\Users\\Arash\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe\" \"{PROJECT}/checks/verify.py\" s4"
+        }
+      ]
+    }
+  ]
+}

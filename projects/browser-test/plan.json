@@ -1,0 +1,484 @@
+{
+  "goal": "# هدف: تست کامل زنجیرهٔ ناظر\n\nیک اسکریپت پایتون به نام `calc.py` بساز که تابع `add(a, b)` را داشته باشد،\nیک تست `unittest` برای آن نوشته شود، و `README.md` کوتاهی هم اضافه شود.\n\n**معیار پایان:** تست پاس شود و هر سه فایل وجود داشته باشند.",
+  "generated_at": "2026-12-01T03:09:41+03:30",
+  "phases": [
+    {
+      "id": "p1",
+      "title": "پیاده‌سازی و تست پایه",
+      "outcome": "calc.py با add و test_calc.py پایه آماده و تست‌ها سبز است",
+      "steps": [
+        {
+          "id": "p1-1",
+          "title": "ساخت calc.py با add و اعتبارسنجی",
+          "instruction": "فایل calc.py را بساز و add(a,b) را با بررسی isinstance از int/float، پرتاب TypeError برای غیرعدد و بازگرداندن مجموع پیاده‌سازی کن.",
+          "acceptance": [
+            "calc.add(2,3) برابر 5 است و با دستور بررسی می‌شود",
+            "calc.add('a',1) با TypeError شکست می‌خورد"
+          ],
+          "aspects": [
+            "functional",
+            "security",
+            "data"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "calc.py"
+            },
+            {
+              "type": "file_contains",
+              "path": "calc.py",
+              "pattern": "TypeError"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import calc, unittest; assert calc.add(2,3)==5; assert calc.add(-1,1)==0; unittest.TestCase().assertRaises(TypeError, calc.add, 'a', 1)\""
+            }
+          ]
+        },
+        {
+          "id": "p1-2",
+          "title": "نوشتن تست unittest پایه",
+          "instruction": "فایل test_calc.py را با TestCase برای add در حالت‌های مثبت، منفی، صفر و ورودی غیرعددی بنویس و با دستور unittest discover اجرا کن.",
+          "acceptance": [
+            "unittest discover -q تست‌های add را کشف و با کد 0 اجرا می‌کند",
+            "test_calc.py شامل assertRaises(TypeError) است"
+          ],
+          "aspects": [
+            "tests",
+            "data"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "test_calc.py"
+            },
+            {
+              "type": "file_contains",
+              "path": "test_calc.py",
+              "pattern": "assertRaises\\(TypeError\\)"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest discover -q"
+            }
+          ]
+        },
+        {
+          "id": "p1-3",
+          "title": "افزودن نوع‌نما و docstring",
+          "instruction": "به calc.py type hints و docstring برای add اضافه کن و سپس دقیقاً `{PY} -m unittest discover -q` را اجرا کن تا کد خروج 0 شود.",
+          "acceptance": [
+            "calc.add دارای docstring و __annotations__ است",
+            "unittest discover -q با کد 0 تمام می‌شود"
+          ],
+          "aspects": [
+            "quality",
+            "functional"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import calc; assert calc.add.__doc__; assert calc.add.__annotations__\""
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest discover -q"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "مستندات و پوشش داده",
+      "outcome": "README.md نوشته شده و تست‌ها حالت‌های اعشاری و بزرگ را پوشش می‌دهند",
+      "steps": [
+        {
+          "id": "p2-1",
+          "title": "ساخت README.md",
+          "instruction": "README.md کوتاه با معرفی پروژه، نمونهٔ add(2,3) و دستور دقیق `python -m unittest discover -q` بنویس.",
+          "acceptance": [
+            "README.md شامل نمونهٔ add(2,3) است",
+            "README.md دستور دقیق python -m unittest discover -q را دارد"
+          ],
+          "aspects": [
+            "docs",
+            "ops"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "README.md"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import pathlib; t=pathlib.Path('README.md').read_text(); assert 'add(2,3)' in t; assert 'python -m unittest discover -q' in t\""
+            }
+          ]
+        },
+        {
+          "id": "p2-2",
+          "title": "گسترش تست‌ها برای اعشار و اعداد بزرگ",
+          "instruction": "به test_calc.py دو تست اضافه کن: یکی add(0.5,0.25)==0.75 و یکی add(10**6,1)==1000001، سپس unittest discover را اجرا کن.",
+          "acceptance": [
+            "test_calc.py شامل add(0.5,0.25) و add(10**6,1) است",
+            "unittest discover -q با کد 0 تمام می‌شود"
+          ],
+          "aspects": [
+            "tests",
+            "data"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "test_calc.py",
+              "pattern": "0\\.5"
+            },
+            {
+              "type": "file_contains",
+              "path": "test_calc.py",
+              "pattern": "10\\*\\*6"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest discover -q"
+            }
+          ]
+        },
+        {
+          "id": "p2-3",
+          "title": "اجرای کامل مجموعه تست",
+          "instruction": "کل مجموعه تست را با `{PY} -m unittest discover -q` اجرا کن و در صورت خطا فقط کد یا تست را اصلاح کن تا کد خروج 0 شود.",
+          "acceptance": [
+            "unittest discover -q با کد خروج 0 تمام می‌شود",
+            "هیچ تستی خطا یا failure ندارد"
+          ],
+          "aspects": [
+            "tests",
+            "quality"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -m unittest discover -q"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "تأیید نهایی و ایمنی",
+      "outcome": "هر سه فایل موجود، تست‌ها سبز و دستورهای README معتبر هستند",
+      "steps": [
+        {
+          "id": "p3-1",
+          "title": "بررسی ایمنی import بدون عارضه",
+          "instruction": "با اجرای `{PY} -c \"import calc\"` مطمئن شو import calc بدون خطا تمام می‌شود و add('a',1) با TypeError شکست می‌خورد.",
+          "acceptance": [
+            "import calc با کد 0 تمام می‌شود",
+            "calc.add('a',1) استثنای TypeError می‌دهد"
+          ],
+          "aspects": [
+            "security",
+            "quality"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import calc\""
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import calc, unittest; unittest.TestCase().assertRaises(TypeError, calc.add, 'a', 1)\""
+            }
+          ]
+        },
+        {
+          "id": "p3-2",
+          "title": "اعتبارسنجی دستور مستندشده",
+          "instruction": "دستور مستندشده در README را با پایتون استخراج کن، آن را با مفسر جاری اجرا کن و کد خروج 0 را تأیید کن.",
+          "acceptance": [
+            "README.md شامل رشتهٔ دقیق python -m unittest discover -q است",
+            "اجرای دستور استخراج‌شده با مفسر جاری کد 0 برمی‌گرداند"
+          ],
+          "aspects": [
+            "docs",
+            "ops"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import pathlib, subprocess, sys; t=pathlib.Path('README.md').read_text(); cmd=next(l.strip() for l in t.splitlines() if 'unittest discover' in l); assert cmd=='python -m unittest discover -q'; r=subprocess.run([sys.executable,'-m','unittest','discover','-q']); assert r.returncode==0\""
+            }
+          ]
+        },
+        {
+          "id": "p3-3",
+          "title": "بررسی نهایی سه فایل و تست",
+          "instruction": "یک دستور پایتون اجرا کن که وجود سه فایل، محتوای README و calc.add(2,3)==5 را بسنجد، سپس unittest discover را با کد 0 اجرا کن.",
+          "acceptance": [
+            "calc.py، test_calc.py و README.md وجود دارند و add(2,3)==5 است",
+            "unittest discover -q با کد 0 تمام می‌شود"
+          ],
+          "aspects": [
+            "ops",
+            "tests",
+            "docs"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import pathlib, calc; assert all(pathlib.Path(f).exists() for f in ('calc.py','test_calc.py','README.md')); assert calc.add(2,3)==5; t=pathlib.Path('README.md').read_text(); assert 'unittest' in t\""
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest discover -q"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "waived": {
+    "performance": "این ابزار دو تابعی است؛ سنجش کارایی موضوعیت ندارد"
+  },
+  "steps": [
+    {
+      "id": "p1-1",
+      "title": "ساخت calc.py با add و اعتبارسنجی",
+      "instruction": "فایل calc.py را بساز و add(a,b) را با بررسی isinstance از int/float، پرتاب TypeError برای غیرعدد و بازگرداندن مجموع پیاده‌سازی کن.",
+      "acceptance": [
+        "calc.add(2,3) برابر 5 است و با دستور بررسی می‌شود",
+        "calc.add('a',1) با TypeError شکست می‌خورد"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "calc.py"
+        },
+        {
+          "type": "file_contains",
+          "path": "calc.py",
+          "pattern": "TypeError"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import calc, unittest; assert calc.add(2,3)==5; assert calc.add(-1,1)==0; unittest.TestCase().assertRaises(TypeError, calc.add, 'a', 1)\""
+        }
+      ],
+      "aspects": [
+        "functional",
+        "security",
+        "data"
+      ],
+      "phase": "p1",
+      "notes": "generated"
+    },
+    {
+      "id": "p1-2",
+      "title": "نوشتن تست unittest پایه",
+      "instruction": "فایل test_calc.py را با TestCase برای add در حالت‌های مثبت، منفی، صفر و ورودی غیرعددی بنویس و با دستور unittest discover اجرا کن.",
+      "acceptance": [
+        "unittest discover -q تست‌های add را کشف و با کد 0 اجرا می‌کند",
+        "test_calc.py شامل assertRaises(TypeError) است"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "test_calc.py"
+        },
+        {
+          "type": "file_contains",
+          "path": "test_calc.py",
+          "pattern": "assertRaises\\(TypeError\\)"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest discover -q"
+        }
+      ],
+      "aspects": [
+        "tests",
+        "data"
+      ],
+      "phase": "p1",
+      "notes": "generated"
+    },
+    {
+      "id": "p1-3",
+      "title": "افزودن نوع‌نما و docstring",
+      "instruction": "به calc.py type hints و docstring برای add اضافه کن و سپس دقیقاً `{PY} -m unittest discover -q` را اجرا کن تا کد خروج 0 شود.",
+      "acceptance": [
+        "calc.add دارای docstring و __annotations__ است",
+        "unittest discover -q با کد 0 تمام می‌شود"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import calc; assert calc.add.__doc__; assert calc.add.__annotations__\""
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest discover -q"
+        }
+      ],
+      "aspects": [
+        "quality",
+        "functional"
+      ],
+      "phase": "p1",
+      "notes": "generated"
+    },
+    {
+      "id": "p2-1",
+      "title": "ساخت README.md",
+      "instruction": "README.md کوتاه با معرفی پروژه، نمونهٔ add(2,3) و دستور دقیق `python -m unittest discover -q` بنویس.",
+      "acceptance": [
+        "README.md شامل نمونهٔ add(2,3) است",
+        "README.md دستور دقیق python -m unittest discover -q را دارد"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "README.md"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import pathlib; t=pathlib.Path('README.md').read_text(encoding='utf-8'); assert 'add(2,3)' in t; assert 'python -m unittest discover -q' in t\""
+        }
+      ],
+      "aspects": [
+        "docs",
+        "ops"
+      ],
+      "phase": "p2",
+      "notes": "generated"
+    },
+    {
+      "id": "p2-2",
+      "title": "گسترش تست‌ها برای اعشار و اعداد بزرگ",
+      "instruction": "به test_calc.py دو تست اضافه کن: یکی add(0.5,0.25)==0.75 و یکی add(10**6,1)==1000001، سپس unittest discover را اجرا کن.",
+      "acceptance": [
+        "test_calc.py شامل add(0.5,0.25) و add(10**6,1) است",
+        "unittest discover -q با کد 0 تمام می‌شود"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "test_calc.py",
+          "pattern": "0\\.5"
+        },
+        {
+          "type": "file_contains",
+          "path": "test_calc.py",
+          "pattern": "10\\*\\*6"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest discover -q"
+        }
+      ],
+      "aspects": [
+        "tests",
+        "data"
+      ],
+      "phase": "p2",
+      "notes": "generated"
+    },
+    {
+      "id": "p2-3",
+      "title": "اجرای کامل مجموعه تست",
+      "instruction": "کل مجموعه تست را با `{PY} -m unittest discover -q` اجرا کن و در صورت خطا فقط کد یا تست را اصلاح کن تا کد خروج 0 شود.",
+      "acceptance": [
+        "unittest discover -q با کد خروج 0 تمام می‌شود",
+        "هیچ تستی خطا یا failure ندارد"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -m unittest discover -q"
+        }
+      ],
+      "aspects": [
+        "tests",
+        "quality"
+      ],
+      "phase": "p2",
+      "notes": "generated"
+    },
+    {
+      "id": "p3-1",
+      "title": "بررسی ایمنی import بدون عارضه",
+      "instruction": "با اجرای `{PY} -c \"import calc\"` مطمئن شو import calc بدون خطا تمام می‌شود و add('a',1) با TypeError شکست می‌خورد.",
+      "acceptance": [
+        "import calc با کد 0 تمام می‌شود",
+        "calc.add('a',1) استثنای TypeError می‌دهد"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import calc\""
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import calc, unittest; unittest.TestCase().assertRaises(TypeError, calc.add, 'a', 1)\""
+        }
+      ],
+      "aspects": [
+        "security",
+        "quality"
+      ],
+      "phase": "p3",
+      "notes": "generated"
+    },
+    {
+      "id": "p3-2",
+      "title": "اعتبارسنجی دستور مستندشده",
+      "instruction": "دستور مستندشده در README را با پایتون استخراج کن، آن را با مفسر جاری اجرا کن و کد خروج 0 را تأیید کن.",
+      "acceptance": [
+        "README.md شامل رشتهٔ دقیق python -m unittest discover -q است",
+        "اجرای دستور استخراج‌شده با مفسر جاری کد 0 برمی‌گرداند"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import pathlib, subprocess, sys; t=pathlib.Path('README.md').read_text(encoding='utf-8'); cmd=next(l.strip() for l in t.splitlines() if 'unittest discover' in l); assert cmd=='python -m unittest discover -q'; r=subprocess.run([sys.executable,'-m','unittest','discover','-q']); assert r.returncode==0\""
+        }
+      ],
+      "aspects": [
+        "docs",
+        "ops"
+      ],
+      "phase": "p3",
+      "notes": "generated"
+    },
+    {
+      "id": "p3-3",
+      "title": "بررسی نهایی سه فایل و تست",
+      "instruction": "یک دستور پایتون اجرا کن که وجود سه فایل، محتوای README و calc.add(2,3)==5 را بسنجد، سپس unittest discover را با کد 0 اجرا کن.",
+      "acceptance": [
+        "calc.py، test_calc.py و README.md وجود دارند و add(2,3)==5 است",
+        "unittest discover -q با کد 0 تمام می‌شود"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import pathlib, calc; assert all(pathlib.Path(f).exists() for f in ('calc.py','test_calc.py','README.md')); assert calc.add(2,3)==5; t=pathlib.Path('README.md').read_text(encoding='utf-8'); assert 'unittest' in t\""
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest discover -q"
+        }
+      ],
+      "aspects": [
+        "ops",
+        "tests",
+        "docs"
+      ],
+      "phase": "p3",
+      "notes": "generated"
+    }
+  ]
+}

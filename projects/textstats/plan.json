@@ -1,0 +1,49 @@
+{
+  "steps": [
+    {
+      "id": "s1",
+      "title": "ساخت ماژول textstats.py",
+      "instruction": "در ریشهٔ پوشهٔ کاری فایل textstats.py بساز با این API دقیق: tokenize(text) که متن را به لیست کلمات کوچک‌شده بدون علائم نگارشی تبدیل می‌کند (حروف فارسی/لاتین و ارقام مجازند)؛ word_counts(text) که دیکشنری شمارش کلمات برمی‌گرداند؛ top_words(text, n=5) که n کلمهٔ پرتکرار را به صورت لیست تاپل (word, count) نزولی برمی‌گرداند؛ stats(text) که دیکشنری با کلیدهای words، sentences (تقسیم روی . ! ?) و avg_word_length (گرد تا ۲ رقم) برمی‌گرداند. فقط کتابخانهٔ استاندارد. کد را بنویس و خودت یک بار در پایتون ایمپورت کن تا مطمئن شوی خطا ندارد.",
+      "acceptance": [
+        "فایل textstats.py وجود دارد",
+        "هر چهار تابع tokenize, word_counts, top_words, stats تعریف شده‌اند",
+        "فقط از کتابخانهٔ استاندارد استفاده شده است"
+      ],
+      "checks": [
+        { "type": "file_exists", "name": "textstats.py موجود باشد", "path": "textstats.py" },
+        { "type": "command", "name": "رفتار توابع طبق قرارداد باشد", "run": "\"{PY}\" \"{SCRIPTS}/probe_textstats.py\"" },
+        { "type": "git_scope", "name": "فقط فایل‌های پایتون تغییر کنند", "allow": ["*.py", "requirements*.txt"] }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "نوشتن و اجرای تست‌ها",
+      "instruction": "فایل test_textstats.py را با unittest بنویس با حداقل پنج تست واقعی که هر چهار تابع را می‌سنجند و در آن‌ها حداقل یک متن فارسی به کار رفته باشد. سپس دستور python -m unittest discover -q را اجرا کن؛ اگر خطا داد آن را برطرف کن تا همهٔ تست‌ها پاس شوند.",
+      "acceptance": [
+        "test_textstats.py وجود دارد و تست‌ها با unittest نوشته شده‌اند",
+        "حداقل پنج تست تعریف شده است",
+        "اجرای python -m unittest discover بدون خطا تمام می‌شود"
+      ],
+      "checks": [
+        { "type": "file_exists", "name": "test_textstats.py موجود باشد", "path": "test_textstats.py" },
+        { "type": "file_contains", "name": "تست‌ها تعریف شده باشند", "path": "test_textstats.py", "pattern": "def test_" },
+        { "type": "command", "name": "همهٔ تست‌ها پاس شوند", "run": "\"{PY}\" -m unittest discover -q" }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "مستندسازی README",
+      "instruction": "فایل README.md بنویس: یک توضیح کوتاه، پیش‌نیاز (فقط پایتون ۳)، مثال استفاده برای هر چهار تابع همراه با خروجی نمونه، و دستور اجرای تست‌ها. مثال‌ها باید واقعی و قابل اجرا باشند.",
+      "acceptance": [
+        "README.md وجود دارد",
+        "برای هر چهار تابع مثال استفاده دارد",
+        "دستور اجرای تست‌ها را نشان می‌دهد"
+      ],
+      "checks": [
+        { "type": "file_exists", "name": "README.md موجود باشد", "path": "README.md" },
+        { "type": "file_contains", "name": "نام توابع در مستندات باشد", "path": "README.md", "pattern": "top_words" },
+        { "type": "file_contains", "name": "دستور تست در مستندات باشد", "path": "README.md", "pattern": "unittest" }
+      ]
+    }
+  ]
+}

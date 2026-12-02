@@ -1,0 +1,18 @@
+{
+  "goal_file": "goal.md",
+  "plan_file": "plan.json",
+  "workspace": "workspace",
+  "state_dir": "state",
+  "executor": { "mode": "dsh" },
+  "judge": {
+    "enabled": true,
+    "model": "qwen3:8b",
+    "min_confidence": 0.5,
+    "num_ctx": 8192
+  },
+  "limits": {
+    "max_attempts_per_step": 2,
+    "max_total_minutes": 90
+  },
+  "git": { "enabled": true, "user_name": "supervisor", "user_email": "supervisor@local" }
+}

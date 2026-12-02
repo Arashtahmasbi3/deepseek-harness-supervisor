@@ -1,0 +1,41 @@
+{
+  "goal_file": "goal.md",
+  "plan_file": "plan.json",
+  "workspace": "workspace",
+  "state_dir": "state",
+  "judge": {
+    "enabled": true,
+    "base_url": "http://127.0.0.1:11434",
+    "model": "qwen3:8b",
+    "num_ctx": 8192,
+    "num_predict": 300,
+    "temperature": 0.1,
+    "keep_alive": "30m",
+    "timeout_s": 300,
+    "min_confidence": 0.5
+  },
+  "executor": {
+    "mode": "dsh",
+    "dsh_command": "D:\\SepehrAI\\dsh-sdk-venv\\Scripts\\dsh.exe",
+    "dsh_home": "D:\\SepehrAI\\dsh-home",
+    "permission_mode": "workspace-write",
+    "approval_policy": "never",
+    "session_mode": "per_project",
+    "timeout_s": 900
+  },
+  "limits": {
+    "max_attempts_per_step": 2,
+    "max_total_minutes": 60,
+    "max_executor_calls": 12,
+    "max_judge_calls": 12
+  },
+  "git": {
+    "enabled": true,
+    "user_name": "supervisor",
+    "user_email": "supervisor@local"
+  },
+  "ui": {
+    "port": 8765,
+    "refresh_ms": 1500
+  }
+}

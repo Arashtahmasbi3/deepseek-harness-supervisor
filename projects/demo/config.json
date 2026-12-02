@@ -1,0 +1,36 @@
+{
+  "goal_file": "goal.md",
+  "plan_file": "plan.json",
+  "workspace": "workspace",
+  "state_dir": "state",
+  "judge": {
+    "enabled": true,
+    "base_url": "http://127.0.0.1:11434",
+    "model": "qwen3:8b",
+    "num_ctx": 8192,
+    "num_predict": 300,
+    "temperature": 0.1,
+    "keep_alive": "30m",
+    "timeout_s": 300,
+    "min_confidence": 0.5
+  },
+  "executor": {
+    "mode": "script",
+    "timeout_s": 600
+  },
+  "limits": {
+    "max_attempts_per_step": 2,
+    "max_total_minutes": 30,
+    "max_executor_calls": 10,
+    "max_judge_calls": 10
+  },
+  "git": {
+    "enabled": true,
+    "user_name": "supervisor",
+    "user_email": "supervisor@local"
+  },
+  "ui": {
+    "port": 8765,
+    "refresh_ms": 1500
+  }
+}
