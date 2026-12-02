@@ -90,6 +90,8 @@ def validate(project, steps: list[Step]) -> list[str]:
             errors.append(f"{label}: empty instruction")
         if not step.acceptance:
             errors.append(f"{label}: no acceptance criteria")
+        if not step.checks:
+            errors.append(f"{label}: no machine checks (at least one required)")
         for check in step.checks:
             kind = check.get("type")
             if kind not in CHECK_TYPES:

@@ -8,13 +8,29 @@ Ollama died twice today on its own; every death turned a supervisor tick into
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import subprocess
 import time
 import urllib.request
 from pathlib import Path
 
-OLLAMA_APP = Path(r"C:\Users\Arash\AppData\Local\Programs\Ollama\ollama app.exe")
 BASE = "http://127.0.0.1:11434"
+
+
+def _resolve() -> list[str] | None:
+    """Find a way to start Ollama without hard-coding one machine's path."""
+    from_env = os.environ.get("OLLAMA_APP")
+    if from_env and Path(from_env).is_file():
+        return [from_env]
+    localapp = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama"
+    app = localapp / "ollama app.exe"
+    if app.is_file():
+        return [str(app)]
+    cli = shutil.which("ollama")
+    if cli:
+        return [cli, "serve"]
+    return None
 
 
 def is_up(timeout: float = 4.0) -> bool:
@@ -27,17 +43,23 @@ def is_up(timeout: float = 4.0) -> bool:
 
 
 def start_app() -> bool:
-    if not OLLAMA_APP.is_file():
+    command = _resolve()
+    if command is None:
+        print(
+            "[guard] ollama executable not found. Set OLLAMA_APP to the binary "
+            "path or install Ollama, then start it manually."
+        )
         return False
     try:
         subprocess.Popen(
-            [str(OLLAMA_APP)],
-            cwd=str(OLLAMA_APP.parent),
+            command,
+            cwd=str(Path(command[0]).parent),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
         return True
-    except OSError:
+    except OSError as exc:
+        print(f"[guard] could not start ollama: {exc}")
         return False
 
 

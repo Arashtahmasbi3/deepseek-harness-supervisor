@@ -1,0 +1,97 @@
+"""مجموعهٔ تست ناظر — همه در پوشهٔ موقت؛ هیچ دادهٔ پروژه‌ای را لمس نمی‌کند.
+
+اجرا: python -m unittest discover -s tests -q
+"""
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import supervisor.settings as settings  # noqa: E402
+from supervisor import evidence, loop, plan  # noqa: E402
+from supervisor.settings import Project  # noqa: E402
+
+
+def make_project(judge_mode="advisor", git_enabled=False, checks=None):
+    tmp = Path(tempfile.mkdtemp(prefix="dsh-supervisor-test-"))
+    settings.ROOT = tmp
+    proj = tmp / "projects" / "t"
+    (proj / "workspace").mkdir(parents=True)
+    (proj / "workspace" / "hello.txt").write_text("سلام", encoding="utf-8")
+    checks = checks or [{"type": "file_exists", "name": "hello.txt", "path": "hello.txt"}]
+    (proj / "config.json").write_text(json.dumps({
+        "goal_file": "goal.md", "plan_file": "plan.json", "workspace": "workspace", "state_dir": "state",
+        "executor": {"mode": "dsh"},
+        "judge": {"enabled": True, "model": "qwen3:8b", "mode": judge_mode},
+        "limits": {"max_attempts_per_step": 2, "max_total_minutes": 30},
+        "git": {"enabled": git_enabled, "user_name": "t", "user_email": "t@t"},
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    (proj / "goal.md").write_text("# هدف\n", encoding="utf-8")
+    (proj / "plan.json").write_text(json.dumps({"steps": [{
+        "id": "s1", "title": "ساخت hello.txt", "instruction": "فایل بساز.",
+        "acceptance": ["hello.txt موجود است"], "checks": checks,
+    }]}, ensure_ascii=False, indent=2), encoding="utf-8")
+    return Project("t")
+
+
+class TestValidation(unittest.TestCase):
+    def test_step_without_checks_is_invalid(self):
+        project = make_project()
+        from supervisor.plan import Step
+        errors = plan.validate(project, [Step("x", "t", "i", ["a"], checks=[])])
+        self.assertTrue(any("no machine checks" in e for e in errors), errors)
+
+    def test_dangerous_command_is_blocked(self):
+        self.assertEqual(evidence.blocked_command("rm -rf /tmp"), "rm -rf /")
+        self.assertEqual(evidence.blocked_command("python -c 'print(1)'"), "")
+
+
+class TestAdvisorRole(unittest.TestCase):
+    def test_negative_judge_does_not_block(self):
+        class NegativeJudge:
+            def verdict(self, digest, note=""):
+                return {"verdict": "fail", "confidence": 0.1, "reason": "x", "gaps": ["توصیه"]}
+
+        loop.Judge.verdict = NegativeJudge.verdict
+        try:
+            summary = loop.tick(make_project(judge_mode="advisor"))
+            self.assertTrue(summary["passed"], summary)
+            self.assertTrue(summary.get("advisor"))
+        finally:
+            loop.Judge.verdict = None
+
+    def test_down_judge_does_not_block(self):
+        class DownJudge:
+            def verdict(self, digest, note=""):
+                return {"error": "connection refused"}
+
+        loop.Judge.verdict = DownJudge.verdict
+        try:
+            summary = loop.tick(make_project(judge_mode="advisor"))
+            self.assertTrue(summary["passed"], summary)
+            self.assertFalse(summary.get("blocked_by"))
+            self.assertTrue(summary.get("advisor"))
+        finally:
+            loop.Judge.verdict = None
+
+    def test_commit_failure_fails_the_step(self):
+        loop.Judge.verdict = (lambda self, digest, note="": {"verdict": "pass", "confidence": 1.0, "reason": "", "gaps": []})
+        original = evidence.commit_step
+        evidence.commit_step = lambda ws, msg: None
+        try:
+            summary = loop.tick(make_project(judge_mode="advisor", git_enabled=True))
+            self.assertFalse(summary["passed"], summary)
+            state = json.loads((settings.ROOT / "projects" / "t" / "state" / "state.json").read_text(encoding="utf-8"))
+            self.assertIn("commit", state["steps"]["s1"]["gaps"][0])
+        finally:
+            loop.Judge.verdict = None
+            evidence.commit_step = original
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

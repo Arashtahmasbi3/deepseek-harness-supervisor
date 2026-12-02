@@ -70,11 +70,11 @@ def diff_stat(ws: Path) -> str:
     return result.stdout.strip()
 
 
-def commit_step(ws: Path, message: str) -> str:
+def commit_step(ws: Path, message: str) -> str | None:
     git(ws, "add", "-A")
     result = git(ws, "commit", "-m", message, "--allow-empty")
     if result.returncode != 0:
-        return ""
+        return None
     return head(ws)
 
 
@@ -85,6 +85,24 @@ def _inside(ws: Path, relative: str) -> Path | None:
     except ValueError:
         return None
     return candidate
+
+
+# Conservative guardrail for planner-generated command checks. This is a
+# heuristic blocklist, NOT a sandbox: it only stops obviously catastrophic
+# commands; checks still run with the user's own privileges via shell=True.
+DANGEROUS_TOKENS = (
+    "rm -rf /", "rm -fr /", "format c:", "shutdown", "del /s", "rd /s",
+    ":(){", "mkfs", "dd if=/dev/zero", "> /dev/sd", "Set-ExecutionPolicy",
+    "Remove-Item -Recurse C:\\", "DELTREE", "reg delete hklm",
+)
+
+
+def blocked_command(command: str) -> str:
+    lowered = command.lower()
+    for token in DANGEROUS_TOKENS:
+        if token.lower() in lowered:
+            return token
+    return ""
 
 
 def _fill(text: str, values: dict | None) -> str:
@@ -123,6 +141,9 @@ def run_check(ws: Path, check: dict, values: dict | None = None) -> dict:
 
         if kind == "command":
             command = _fill(str(check.get("run") or ""), values)
+            blocked = blocked_command(command)
+            if blocked:
+                return {"name": label, "ok": False, "detail": f"command blocked by policy ({blocked}): {command[:120]}"}
             expect = int(check.get("expect_exit", 0))
             timeout = float(check.get("timeout_s", 300))
             result = _run(command, ws, timeout=timeout, shell=True)

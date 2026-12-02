@@ -18,12 +18,31 @@ LOGS = ROOT / "logs"
 PYTHON = sys.executable
 
 
-def _kill_existing(pattern: str) -> None:
-    """Stop a previous instance so the boot is idempotent."""
+def _pidfile(name: str) -> Path:
+    LOGS.mkdir(parents=True, exist_ok=True)
+    return LOGS / f"{name}.pid"
+
+
+def _kill_existing(name: str, marker: str) -> None:
+    """Stop only the process this boot started before, by its recorded PID.
+
+    The recorded PID is verified against a command-line marker so a reused PID
+    (or an unrelated same-named process) is never killed.
+    """
+    pidfile = _pidfile(name)
+    if not pidfile.exists():
+        return
+    try:
+        pid = int(pidfile.read_text(encoding="utf-8").strip() or "0")
+    except ValueError:
+        pid = 0
+    pidfile.unlink(missing_ok=True)
+    if pid <= 0:
+        return
     script = (
-        "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | "
-        f"Where-Object {{ $_.CommandLine -like '*{pattern}*' }} | "
-        "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+        f"$p = Get-CimInstance Win32_Process -Filter \"ProcessId={pid}\"; "
+        f"if ($p -and $p.CommandLine -like '*{marker}*') "
+        f"{{ Stop-Process -Id {pid} -Force -ErrorAction SilentlyContinue }}"
     )
     try:
         subprocess.run(
@@ -41,14 +60,15 @@ def _spawn(name: str, args: list[str]) -> None:
     flags = 0
     if os.name == "nt":
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    subprocess.Popen(
+    proc = subprocess.Popen(
         [PYTHON, "-u", *args],
         cwd=str(ROOT),
         stdout=log,
         stderr=subprocess.STDOUT,
         creationflags=flags,
     )
-    print(f"  started {name}")
+    _pidfile(name).write_text(str(proc.pid), encoding="utf-8")
+    print(f"  started {name} (pid {proc.pid})")
 
 
 def boot(port: int = 3080, open_browser: bool = True) -> int:
@@ -65,8 +85,8 @@ def boot(port: int = 3080, open_browser: bool = True) -> int:
         print("  ollama: NOT available — the judge will report unavailable")
 
     print("[2/4] restarting watchers ...")
-    _kill_existing("supervisor guard")
-    _kill_existing("supervisor sync-all")
+    _kill_existing("guard", "supervisor guard")
+    _kill_existing("sync", "supervisor sync-all")
     _spawn("guard", ["-m", "supervisor", "guard", "--interval", "45"])
     _spawn("sync", ["-m", "supervisor", "sync-all", "--watch", "--interval", "15"])
 

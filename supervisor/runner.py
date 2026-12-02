@@ -348,10 +348,16 @@ class Supervisor:
         state["gaps"] = verdict.get("gaps") or []
         state["finished_at"] = now()
 
+        commit = None
+        if passed and self.git_cfg.get("enabled", True):
+            commit = evidence.commit_step(workspace, f"step {step.id}: {step.title}")
+            if commit is None:
+                # A step that cannot be recorded is not a passing step.
+                passed = False
+                state["verdict"] = "fail"
+                state["reason"] = "ثبت گیت (commit) ناموفق بود"
+                state["gaps"] = ["commit ناموفق بود — مرحله به‌عنوان موفق ثبت نشد"]
         if passed:
-            commit = ""
-            if self.git_cfg.get("enabled", True):
-                commit = evidence.commit_step(workspace, f"step {step.id}: {step.title}")
             state["commit"] = commit or None
             state["status"] = STEPS_PASSED
             self.store.data["current"] = None

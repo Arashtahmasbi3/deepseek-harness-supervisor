@@ -79,10 +79,12 @@ def tick(project, dry: bool = False, judge_enabled: bool = True, use_judge: bool
     values = executor.placeholders(project, current, int(state["attempts"]) + 1)
     checks = evidence.run_checks(project.workspace, current, values)
     state["checks"] = checks
-    machine_ok = all(check["ok"] for check in checks)
+    machine_ok = bool(checks) and all(check["ok"] for check in checks)
 
     judge_cfg = project.section("judge")
+    advisor_mode = judge_cfg.get("mode", "advisor") == "advisor"
     verdict = None
+    judge_error = None
     if machine_ok and use_judge and judge_cfg.get("enabled", True):
         files = evidence.changed_files(project.workspace)
         digest = evidence.build_digest(
@@ -111,40 +113,46 @@ def tick(project, dry: bool = False, judge_enabled: bool = True, use_judge: bool
             if "error" not in again:
                 verdict = again
         if "error" in verdict:
-            # Infrastructure failure is not a work failure: do not consume an
-            # attempt, do not fail the step, tell the operator what to fix.
-            action = "\n".join(
-                [
-                    "# داور در دسترس نیست",
-                    "",
-                    f"مرحلهٔ {current.id} آمادهٔ داوری است، ولی اولاما پاسخ نداد:",
-                    f"`{str(verdict['error'])[:300]}`",
-                    "",
-                    "اتصال را بررسی کن (ollama در حال اجرا باشد) و بعد دوباره:",
-                    f"`python -m supervisor loop --project {project.name}`",
-                ]
-            )
-            (project.state_dir / "NEXT-ACTION.md").write_text(action, encoding="utf-8")
-            store.log("loop", f"{current.id}: judge unavailable")
-            return {
-                "step": current.id,
-                "title": current.title,
-                "machine_ok": machine_ok,
-                "checks": checks,
-                "verdict": None,
-                "passed": False,
-                "blocked_by": "judge_unavailable",
-                "error": str(verdict["error"])[:200],
-                "action_file": str(project.state_dir / "NEXT-ACTION.md"),
-            }
+            judge_error = verdict
+            verdict = None
 
-    advisor_mode = judge_cfg.get("mode", "advisor") == "advisor"
+    if judge_error and not advisor_mode:
+        # In gate mode an unavailable judge blocks (infrastructure failure, not
+        # a work failure): do not consume an attempt, tell the operator.
+        action = "\n".join(
+            [
+                "# داور در دسترس نیست",
+                "",
+                f"مرحلهٔ {current.id} آمادهٔ داوری است، ولی اولاما پاسخ نداد:",
+                f"`{str(judge_error['error'])[:300]}`",
+                "",
+                "اتصال را بررسی کن (ollama در حال اجرا باشد) و بعد دوباره:",
+                f"`python -m supervisor loop --project {project.name}`",
+            ]
+        )
+        (project.state_dir / "NEXT-ACTION.md").write_text(action, encoding="utf-8")
+        store.log("loop", f"{current.id}: judge unavailable")
+        return {
+            "step": current.id,
+            "title": current.title,
+            "machine_ok": machine_ok,
+            "checks": checks,
+            "verdict": None,
+            "passed": False,
+            "blocked_by": "judge_unavailable",
+            "error": str(judge_error["error"])[:200],
+            "action_file": str(project.state_dir / "NEXT-ACTION.md"),
+        }
+
     advisor_note = []
     if advisor_mode:
-        # The machine checks are the gate. Ollama only advises: a negative verdict
-        # on green checks is recorded as a note, never as a rejection.
+        # Machine checks are the gate. Ollama only advises: a negative verdict
+        # on green checks is recorded as a note, never as a rejection, and an
+        # unavailable judge never blocks progress.
         passed = machine_ok
-        if machine_ok and verdict and verdict.get("verdict") != "pass":
+        if judge_error:
+            advisor_note = ["داور در دسترس نبود — مرحله فقط با چک ماشینی سنجیده شد"]
+        elif machine_ok and verdict and verdict.get("verdict") != "pass":
             advisor_note = (verdict.get("gaps") or [str(verdict.get("reason"))])[:3]
     else:
         min_conf = float(judge_cfg.get("min_confidence", 0.5))
@@ -176,9 +184,15 @@ def tick(project, dry: bool = False, judge_enabled: bool = True, use_judge: bool
 
     state["attempts"] = int(state["attempts"]) + 1
     state["finished_at"] = now()
-    if passed:
+    git_enabled = bool(project.section("git").get("enabled", False))
+    commit = None
+    if passed and git_enabled:
         commit = evidence.commit_step(project.workspace, f"step {current.id}: {current.title}")
-        state["commit"] = commit or None
+        if commit is None:
+            # A step that cannot be recorded is not a passing step.
+            passed = False
+    if passed:
+        state["commit"] = commit
         state["status"] = STEPS_PASSED
         state["reason"] = (verdict or {}).get("reason") or "بررسی ماشینی قبول شد"
         state["verdict"] = (verdict or {}).get("verdict") or "pass"
@@ -187,7 +201,12 @@ def tick(project, dry: bool = False, judge_enabled: bool = True, use_judge: bool
     else:
         gaps = []
         if not machine_ok:
-            gaps = [f"{c['name']}: {c['detail'][:160]}" for c in checks if not c["ok"]][:3]
+            if not checks:
+                gaps = ["این مرحله هیچ چک ماشینی ندارد"]
+            else:
+                gaps = [f"{c['name']}: {c['detail'][:160]}" for c in checks if not c["ok"]][:3]
+        elif git_enabled and commit is None:
+            gaps = ["ثبت گیت (commit) ناموفق بود — مرحله به‌عنوان موفق ثبت نشد"]
         elif verdict:
             gaps = list(verdict.get("gaps") or [])[:3]
         state["gaps"] = gaps
@@ -220,7 +239,12 @@ def tick(project, dry: bool = False, judge_enabled: bool = True, use_judge: bool
         ],
     )
     store.log("loop", f"{current.id} -> {state['status']}")
-    summary.update({"status": state["status"], "action_file": str(project.state_dir / "NEXT-ACTION.md")})
+    summary.update({
+        "passed": passed,
+        "advisor": advisor_note,
+        "status": state["status"],
+        "action_file": str(project.state_dir / "NEXT-ACTION.md"),
+    })
     return summary
 
 
