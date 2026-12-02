@@ -30,20 +30,22 @@ def git(ws: Path, *args: str, timeout: float = 120):
 
 def ensure_repo(ws: Path, cfg: dict) -> tuple[bool, str]:
     ws.mkdir(parents=True, exist_ok=True)
-    probe = git(ws, "rev-parse", "--is-inside-work-tree")
-    if probe.returncode != 0:
-        init = git(ws, "init")
-        if init.returncode != 0:
-            return False, init.stderr.strip() or "git init failed"
-        git(ws, "config", "user.name", cfg.get("user_name") or "supervisor")
-        git(ws, "config", "user.email", cfg.get("user_email") or "supervisor@local")
-        ignore = ws / ".gitignore"
-        if not ignore.exists():
-            ignore.write_text("__pycache__/\n.pytest_cache/\n*.pyc\n", encoding="utf-8")
-        git(ws, "add", "-A")
-        git(ws, "commit", "-m", "chore: workspace init")
-        return True, "initialized git repository"
-    return True, "git repository ready"
+    # A workspace must have its OWN repository. Checking "is inside a work tree"
+    # is wrong: a workspace sitting inside the supervisor checkout would reuse
+    # that repo and leak every step commit (and git_scope) into it.
+    if (ws / ".git").exists():
+        return True, "git repository ready"
+    init = git(ws, "init")
+    if init.returncode != 0:
+        return False, init.stderr.strip() or "git init failed"
+    git(ws, "config", "user.name", cfg.get("user_name") or "supervisor")
+    git(ws, "config", "user.email", cfg.get("user_email") or "supervisor@local")
+    ignore = ws / ".gitignore"
+    if not ignore.exists():
+        ignore.write_text("__pycache__/\n.pytest_cache/\n*.pyc\n", encoding="utf-8")
+    git(ws, "add", "-A")
+    git(ws, "commit", "-m", "chore: workspace init")
+    return True, "initialized git repository"
 
 
 def head(ws: Path) -> str:
@@ -52,7 +54,7 @@ def head(ws: Path) -> str:
 
 
 def changed_files(ws: Path) -> list[str]:
-    result = git(ws, "status", "--porcelain")
+    result = git(ws, "-c", "core.quotepath=false", "status", "--porcelain")
     files: list[str] = []
     for line in result.stdout.splitlines():
         if not line.strip():
@@ -65,8 +67,9 @@ def changed_files(ws: Path) -> list[str]:
 
 
 def diff_stat(ws: Path) -> str:
-    git(ws, "add", "-A")
-    result = git(ws, "diff", "--cached", "--stat")
+    # Read-only: never stage. Staging mutates the index, which must not happen
+    # in a dry run or while merely building the judge's evidence.
+    result = git(ws, "diff", "--stat")
     return result.stdout.strip()
 
 
@@ -90,18 +93,22 @@ def _inside(ws: Path, relative: str) -> Path | None:
 # Conservative guardrail for planner-generated command checks. This is a
 # heuristic blocklist, NOT a sandbox: it only stops obviously catastrophic
 # commands; checks still run with the user's own privileges via shell=True.
-DANGEROUS_TOKENS = (
-    "rm -rf /", "rm -fr /", "format c:", "shutdown", "del /s", "rd /s",
-    ":(){", "mkfs", "dd if=/dev/zero", "> /dev/sd", "Set-ExecutionPolicy",
-    "Remove-Item -Recurse C:\\", "DELTREE", "reg delete hklm",
+# Whole-token regexes avoid false positives like the word "shutdown" in a comment.
+DANGEROUS_PATTERNS = (
+    r"\brm\s+-rf\b", r"\brm\s+-fr\b", r"\brm\s+-r\s+/",
+    r"\bformat\s+[a-z]:", r"(?:^|[;&|]\s*)shutdown\b", r"(?:^|[;&|]\s*)reboot\b",
+    r"\bdel\s+/[sq]\b", r"\brd\s+/[sq]\b", r"\bmkfs",
+    r"\bdd\s+if=/dev/zero", r">\s*/dev/sd", r"\b:\(\)\s*\{",
+    r"\bcurl\b[^\n|]*\|\s*(ba)?sh\b", r"\bwget\b[^\n|]*\|\s*(ba)?sh\b",
+    r"remove-item\s+-recurse", r"set-executionpolicy",
 )
 
 
 def blocked_command(command: str) -> str:
     lowered = command.lower()
-    for token in DANGEROUS_TOKENS:
-        if token.lower() in lowered:
-            return token
+    for pattern in DANGEROUS_PATTERNS:
+        if re.search(pattern, lowered):
+            return pattern
     return ""
 
 

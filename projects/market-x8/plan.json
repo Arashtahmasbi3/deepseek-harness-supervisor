@@ -12,7 +12,7 @@
         {
           "type": "command",
           "name": "بازبینی شناسنامه",
-          "run": "\"C:\\Users\\Arash\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe\" \"{PROJECT}/checks/verify.py\" s1"
+          "run": "\"{PY}\" \"{PROJECT}/checks/verify.py\" s1"
         }
       ]
     },
@@ -28,7 +28,7 @@
         {
           "type": "command",
           "name": "بازبینی فهرست‌ها",
-          "run": "\"C:\\Users\\Arash\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe\" \"{PROJECT}/checks/verify.py\" s2"
+          "run": "\"{PY}\" \"{PROJECT}/checks/verify.py\" s2"
         }
       ]
     },
@@ -44,7 +44,7 @@
         {
           "type": "command",
           "name": "بازبینی منبع و اطمینان",
-          "run": "\"C:\\Users\\Arash\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe\" \"{PROJECT}/checks/verify.py\" s3"
+          "run": "\"{PY}\" \"{PROJECT}/checks/verify.py\" s3"
         }
       ]
     },
@@ -60,7 +60,7 @@
         {
           "type": "command",
           "name": "بازبینی خلاصه و قالب",
-          "run": "\"C:\\Users\\Arash\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe\" \"{PROJECT}/checks/verify.py\" s4"
+          "run": "\"{PY}\" \"{PROJECT}/checks/verify.py\" s4"
         }
       ]
     }

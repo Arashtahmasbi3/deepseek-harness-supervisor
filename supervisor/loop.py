@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from . import docs, evidence, executor
+from . import docs, evidence, executor, gate
 from .ollama import Judge
 from .plan import load_plan
 from .state import STEPS_BLOCKED, STEPS_FAILED, STEPS_PASSED, Store, now
@@ -144,26 +144,7 @@ def tick(project, dry: bool = False, judge_enabled: bool = True, use_judge: bool
             "action_file": str(project.state_dir / "NEXT-ACTION.md"),
         }
 
-    advisor_note = []
-    if advisor_mode:
-        # Machine checks are the gate. Ollama only advises: a negative verdict
-        # on green checks is recorded as a note, never as a rejection, and an
-        # unavailable judge never blocks progress.
-        passed = machine_ok
-        if judge_error:
-            advisor_note = ["داور در دسترس نبود — مرحله فقط با چک ماشینی سنجیده شد"]
-        elif machine_ok and verdict and verdict.get("verdict") != "pass":
-            advisor_note = (verdict.get("gaps") or [str(verdict.get("reason"))])[:3]
-    else:
-        min_conf = float(judge_cfg.get("min_confidence", 0.5))
-        passed = machine_ok and (
-            verdict is None
-            or (
-                verdict.get("verdict") == "pass"
-                and float(verdict.get("confidence") or 0) >= min_conf
-                and not verdict.get("gaps")
-            )
-        )
+    passed, advisor_note = gate.decide(judge_cfg, machine_ok, verdict, judge_error)
 
     summary = {
         "step": current.id,
@@ -255,7 +236,9 @@ def render(summary: dict) -> str:
         return (
             f"⛔ مرحلهٔ {summary['step']} ({summary['title']}) متوقف است.\n"
             f"{summary.get('message', '')}\n"
-            "برای ادامه: مشکل را برطرف کن و وضعیت مرحله را به pending برگردان."
+            "برای ادامه: مشکل را برطرف کن، سپس:\n"
+            f"  python -m supervisor retry --project <نام> --step {summary['step']}\n"
+            "یا بدون --step برای بازگشایی همهٔ مراحل متوقف."
         )
     if summary.get("blocked_by") == "judge_unavailable":
         return (

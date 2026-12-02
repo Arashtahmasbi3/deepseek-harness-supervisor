@@ -145,6 +145,39 @@ def cmd_status(args) -> int:
     return 0
 
 
+def cmd_retry(args) -> int:
+    from .state import STEPS_BLOCKED, STEPS_FAILED, STEPS_PENDING, Store
+
+    project = Project(args.project)
+    steps = load_plan(project)
+    store = Store(project.state_dir, project.name, project.goal_text(), steps)
+    if args.step:
+        if args.step not in store.data["steps"]:
+            print(f"unknown step: {args.step}")
+            return 1
+        targets = [args.step]
+    else:
+        targets = [
+            sid
+            for sid, s in store.data["steps"].items()
+            if s.get("status") in (STEPS_BLOCKED, STEPS_FAILED)
+        ]
+    for sid in targets:
+        step = store.data["steps"][sid]
+        step["status"] = STEPS_PENDING
+        step["attempts"] = 0
+        step["verdict"] = None
+        step["confidence"] = None
+        step["reason"] = ""
+        step["gaps"] = []
+        step["commit"] = None
+    store.data["phase"] = "running"
+    store.save()
+    print("بازگشایی شد: " + (", ".join(targets) if targets else "(هیچ)"))
+    print("ادامه: python -m supervisor run --project " + project.name)
+    return 0
+
+
 def cmd_run(args) -> int:
     from .runner import Supervisor
 
@@ -475,6 +508,11 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--project", required=True)
     run.add_argument("--no-judge", action="store_true")
     run.set_defaults(func=cmd_run)
+
+    retry = sub.add_parser("retry", help="بازگشایی مرحلهٔ متوقف/رد برای تلاش دوباره")
+    retry.add_argument("--project", required=True)
+    retry.add_argument("--step", default="", help="فقط یک مرحله؛ بدون آن همهٔ مراحل متوقف")
+    retry.set_defaults(func=cmd_retry)
 
     init = sub.add_parser("init", help="ساخت اسکلت پروژه جدید")
     init.add_argument("--project", required=True)

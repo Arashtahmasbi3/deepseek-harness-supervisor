@@ -7,7 +7,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import docs, evidence, executor
+from . import docs, evidence, executor, gate
 from .ollama import Judge
 from .plan import load_plan, validate
 from .settings import Project
@@ -202,6 +202,7 @@ class Supervisor:
     # ---------- one attempt ----------
     def _attempt(self, step) -> None:
         state = self.store.step(step.id)
+        previous_gaps = list(state.get("gaps") or [])
         state["attempts"] += 1
         state["status"] = STEPS_RUNNING
         state["started_at"] = now()
@@ -223,6 +224,7 @@ class Supervisor:
             workspace,
             int(state["attempts"]),
             session_id=session,
+            gaps=previous_gaps,
         )
         if result.meta.get("session_id"):
             self.store.data["dsh_session"] = result.meta["session_id"]
@@ -269,6 +271,7 @@ class Supervisor:
         stats = evidence.diff_stat(workspace)
 
         verdict: dict = {}
+        judge_error = None
         if not result.ok:
             verdict = {
                 "verdict": "fail",
@@ -321,26 +324,21 @@ class Supervisor:
                 "model": self.judge.model,
             }
             if "error" in verdict:
-                verdict = {
-                    "verdict": "fail",
-                    "confidence": 0.0,
-                    "reason": "داور پاسخ معتبر نداد",
-                    "gaps": [str(verdict["error"])[:200]],
-                }
-            self.store.log(
-                "judged",
-                f"{step.id}: {verdict['verdict']} ({verdict['confidence']:.2f})",
-                step=step.id,
-            )
+                judge_error = verdict
+                verdict = {"verdict": "error", "confidence": 0.0, "reason": "داور در دسترس نبود", "gaps": []}
+            else:
+                self.store.log(
+                    "judged",
+                    f"{step.id}: {verdict['verdict']} ({verdict['confidence']:.2f})",
+                    step=step.id,
+                )
         else:
             verdict = {"verdict": "pass", "confidence": 1.0, "reason": "داور خاموش است", "gaps": []}
 
-        min_conf = float(self.project.section("judge").get("min_confidence", 0.5))
-        passed = (
-            verdict.get("verdict") == "pass"
-            and float(verdict.get("confidence") or 0) >= min_conf
-            and not verdict.get("gaps")
+        passed, advisor_note = gate.decide(
+            self.project.section("judge"), result.ok and machine_ok, verdict, judge_error
         )
+        state["advisor"] = advisor_note
 
         state["verdict"] = verdict.get("verdict")
         state["confidence"] = verdict.get("confidence")
@@ -491,6 +489,9 @@ class Supervisor:
                 for check in (raw.get("checks") or [])
                 if isinstance(check, dict) and check.get("type") in valid_types
             ]
+            if not checks:
+                # A follow-up step without a machine check would auto-pass; refuse it.
+                continue
             out.append(
                 {
                     "id": f"f{round_no}-{index + 1}",

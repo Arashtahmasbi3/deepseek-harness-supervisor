@@ -21,17 +21,13 @@ URL_RE = re.compile(r"(http://127\.0\.0\.1:\d+/\?token=[A-Za-z0-9_\-]+)")
 
 
 def resolve_dsh() -> str:
+    env_exe = os.environ.get("DSH_EXE") or ""
+    if env_exe and Path(env_exe).is_file():
+        return env_exe
     found = shutil.which("dsh")
     if found:
         return found
-    default = Path(r"D:\SepehrAI\dsh-sdk-venv\Scripts\dsh.exe")
-    if default.is_file():
-        return str(default)
-    desktop = os.environ.get("DSH_NODE_EXECUTABLE", "")
-    bin_js = os.environ.get("DSH_INSTALL_DIR", "")
-    if desktop and bin_js:
-        return desktop  # not usable directly; guarded by caller
-    raise SystemExit("dsh not found")
+    raise SystemExit("dsh not found: set DSH_EXE or add dsh to PATH")
 
 
 def copy_to_clipboard(text: str) -> bool:

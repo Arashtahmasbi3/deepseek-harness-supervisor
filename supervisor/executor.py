@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .settings import python_exe
 
-DEFAULT_DSH = Path(r"D:\SepehrAI\dsh-sdk-venv\Scripts\dsh.exe")
+DEFAULT_DSH = Path(r"D:\SepehrAI\dsh-sdk-venv\Scripts\dsh.exe")  # legacy local fallback
 CREDENTIAL_MARKERS = ("MISSING_CREDENTIAL", "no API key for provider route")
 
 
@@ -36,6 +36,9 @@ def resolve_dsh(cfg: dict) -> str:
     configured = (cfg.get("dsh_command") or "").strip()
     if configured and Path(configured).is_file():
         return configured
+    env_exe = os.environ.get("DSH_EXE") or ""
+    if env_exe and Path(env_exe).is_file():
+        return env_exe
     found = shutil.which("dsh")
     if found:
         return found
@@ -74,7 +77,7 @@ def _decode(data: bytes | str | None) -> str:
     return data
 
 
-def task_text(project, step) -> str:
+def task_text(project, step, gaps: list[str] | None = None) -> str:
     from .docs import master_prompt
 
     rules = master_prompt(project)
@@ -87,6 +90,9 @@ def task_text(project, step) -> str:
         "Acceptance criteria (the auditor checks these):",
     ]
     lines.extend(f"- {item}" for item in step.acceptance)
+    if gaps:
+        lines += ["", "The previous attempt failed. Fix these concrete gaps:"]
+        lines += [f"- {item}" for item in gaps[:6]]
     if rules:
         lines += ["", "PROJECT RULES (from the master prompt, always apply):", rules[:2200]]
     lines.extend(
@@ -106,7 +112,7 @@ def task_text(project, step) -> str:
     return "\n".join(lines)
 
 
-def run(project, step, workspace: Path, attempt: int, session_id: str = "") -> ExecResult:
+def run(project, step, workspace: Path, attempt: int, session_id: str = "", gaps: list[str] | None = None) -> ExecResult:
     cfg = project.section("executor")
     mode = (cfg.get("mode") or "script").lower()
     timeout = float(cfg.get("timeout_s") or 1800)
@@ -142,7 +148,7 @@ def run(project, step, workspace: Path, attempt: int, session_id: str = "") -> E
         )
 
     if mode == "dsh":
-        return exec_dsh(project, task_text(project, step), session_id=session_id, timeout=timeout)
+        return exec_dsh(project, task_text(project, step, gaps=gaps), session_id=session_id, timeout=timeout)
 
     return ExecResult(False, -1, mode=mode, error=f"unknown executor mode {mode!r}")
 

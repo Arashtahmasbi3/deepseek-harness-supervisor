@@ -26,7 +26,19 @@ class Store:
         self.file = self.dir / "state.json"
         self.ledger_file = self.dir / "ledger.jsonl"
         self.lock = threading.RLock()
-        self.data = self._load() or self._fresh(project_name, goal, steps)
+        self.data = self._load()
+        if self.data is None and self.file.is_file():
+            backup = self.file.with_suffix(".corrupt")
+            try:
+                os.replace(self.file, backup)
+                print(
+                    f"[state] WARNING: {self.file.name} was corrupt; "
+                    f"backed up to {backup.name} and started fresh"
+                )
+            except OSError:
+                print(f"[state] WARNING: {self.file.name} was corrupt; starting fresh")
+        if self.data is None:
+            self.data = self._fresh(project_name, goal, steps)
         self._reconcile(steps)
         self.save()
 
@@ -89,7 +101,18 @@ class Store:
         persisted = self.data.get("steps", {})
         merged = {}
         for step in steps:
-            merged[step.id] = persisted.get(step.id) or {
+            existing = persisted.get(step.id)
+            if existing and existing.get("instruction") != step.instruction:
+                # The step was redefined in a new plan: its old verdict/commit no
+                # longer apply, so reset it instead of silently keeping a pass.
+                existing["status"] = STEPS_PENDING
+                existing["attempts"] = 0
+                existing["verdict"] = None
+                existing["confidence"] = None
+                existing["reason"] = ""
+                existing["gaps"] = []
+                existing["commit"] = None
+            merged[step.id] = existing or {
                 "id": step.id,
                 "title": step.title,
                 "instruction": step.instruction,
