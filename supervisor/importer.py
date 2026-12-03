@@ -6,6 +6,12 @@ frame by frame, then extract real user/assistant text.
 
 Result: the chat app shows the full history and the assistant gets a `history.md`
 it can read with its own tools when it needs an earlier decision.
+
+FRAGILITY NOTE: this parses the desktop app's private session log format
+(multi-frame zstd + event JSON). A DeepSeek Harness update can change that format
+and break this importer. Callers (sync/sync-all) already tolerate the failure by
+logging "FAILED" and skipping the project; a broken importer never blocks the
+rest of the supervisor.
 """
 
 from __future__ import annotations

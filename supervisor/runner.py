@@ -38,7 +38,6 @@ class Supervisor:
         self.git_cfg = project.section("git")
         self.pause_flag = threading.Event()
         self.abort_flag = threading.Event()
-        self.thread: threading.Thread | None = None
         self.t0: float | None = None
         self.session_id = f"supervisor-{project.name}"
         self.fatal = ""
@@ -62,63 +61,6 @@ class Supervisor:
 
     def snapshot(self) -> dict:
         return self.store.snapshot(self.meta())
-
-    # ---------- control ----------
-    def pause(self) -> None:
-        if self.store.data["phase"] != "running":
-            self.store.log("control", f"pause ignored in phase {self.store.data['phase']}")
-            return
-        self.pause_flag.set()
-        self.store.set_phase("paused", "متوقف شد")
-        self.store.log("control", "pause requested")
-
-    def resume(self) -> None:
-        if self.store.data["phase"] != "paused":
-            self.store.log("control", f"resume ignored in phase {self.store.data['phase']}")
-            return
-        self.pause_flag.clear()
-        self.store.set_phase("running", "")
-        self.store.log("control", "resume requested")
-        if not (self.thread and self.thread.is_alive()):
-            self.start_background()
-
-    def abort(self) -> None:
-        self.abort_flag.set()
-        self.pause_flag.clear()
-        self.store.log("control", "abort requested")
-
-    def retry(self, step_id: str) -> bool:
-        step = self.store.data["steps"].get(step_id)
-        if not step:
-            return False
-        step.update(
-            {
-                "status": STEPS_PENDING,
-                "attempts": 0,
-                "gaps": [],
-                "verdict": None,
-                "confidence": None,
-                "reason": "",
-                "checks": [],
-                "finished_at": None,
-            }
-        )
-        self.abort_flag.clear()
-        if self.store.data["phase"] in {"blocked", "done", "error"}:
-            self.store.set_phase("running", "")
-        self.store.save()
-        self.store.log("control", f"retry requested for {step_id}")
-        if self.thread and self.thread.is_alive():
-            return True
-        self.start_background()
-        return True
-
-    def start_background(self) -> None:
-        if self.thread and self.thread.is_alive():
-            return
-        self.abort_flag.clear()
-        self.thread = threading.Thread(target=self.run, name="supervisor-loop", daemon=True)
-        self.thread.start()
 
     # ---------- loop ----------
     def run(self) -> None:

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import supervisor.settings as settings  # noqa: E402
-from supervisor import evidence, gate, loop, plan  # noqa: E402
+from supervisor import evidence, executor, gate, loop, plan  # noqa: E402
 from supervisor.settings import Project  # noqa: E402
 
 
@@ -45,6 +45,17 @@ class TestValidation(unittest.TestCase):
         from supervisor.plan import Step
         errors = plan.validate(project, [Step("x", "t", "i", ["a"], checks=[])])
         self.assertTrue(any("no machine checks" in e for e in errors), errors)
+
+    def test_extract_final_message(self):
+        stream = (
+            '{"type":"status","text":"working"}\n'
+            '{"type":"final","text":"پاسخ نهایی"}\n'
+        )
+        self.assertEqual(executor.extract_final_message(stream), "پاسخ نهایی")
+        # no final event -> last non-empty text
+        self.assertEqual(executor.extract_final_message('{"type":"status","text":"فقط این"}\n'), "فقط این")
+        # content/message fallback
+        self.assertEqual(executor.extract_final_message('{"type":"final","content":"از content"}\n'), "از content")
 
     def test_dangerous_command_is_blocked(self):
         for cmd in ("rm -rf /tmp", "rm -rf ~", "rm -r /", "format c:", "shutdown /s",

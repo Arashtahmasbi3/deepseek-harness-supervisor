@@ -46,7 +46,6 @@ DEFAULTS = {
         "max_judge_calls": 60,
     },
     "git": {"enabled": True, "user_name": "supervisor", "user_email": "supervisor@local"},
-    "ui": {"port": 8765, "refresh_ms": 1500},
     # followup: let the executor propose extra steps when it discovers leftovers.
     # Off by default; only meaningful for the real (dsh) executor.
     "followup": {

@@ -270,7 +270,12 @@ def extract_session_id(stdout: str) -> str:
 
 
 def extract_final_message(stdout: str) -> str:
-    """Best-effort: pull the final assistant text out of `dsh --json` NDJSON."""
+    """Best-effort: pull the final assistant text out of `dsh --json` NDJSON.
+
+    Tries the common field names (`text`, then `content`/`message`) and prefers
+    an event marked `type == "final"`; otherwise falls back to the last non-empty
+    text seen. Unknown formats degrade to the raw stream rather than crashing.
+    """
     import json as _json
 
     final = ""
@@ -284,6 +289,8 @@ def extract_final_message(stdout: str) -> str:
         except ValueError:
             continue
         text = event.get("text")
+        if not isinstance(text, str) or not text.strip():
+            text = event.get("content") or event.get("message") or ""
         if isinstance(text, str) and text.strip():
             last_text = text.strip()
             if event.get("type") == "final":
