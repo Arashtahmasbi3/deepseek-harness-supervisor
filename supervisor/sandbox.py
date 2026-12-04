@@ -1,20 +1,27 @@
 """OS-level sandbox for planner-generated `command` checks.
 
-A denylist is only a guardrail. This wraps every check in a Windows Job Object
-that (a) is killed on close so a timeout can never leak a process tree, and
-(b) caps the number of live processes so a check cannot spawn its own children
-(the shell itself counts as one, so the limit is 2). On non-Windows it falls back
-to a plain timeout-bounded run.
+Layers:
+1. Windows Job Object (default): killed on close (a timeout can never leak a
+   process tree) and capped at 2 live processes (the shell + one command, so a
+   check cannot spawn its own children).
+2. Network: every proxy variable is pointed at a dead local port, so HTTP(S)
+   clients that honour proxies cannot reach the network.
+3. Optional Docker backend (`SUPERVISOR_SANDBOX=docker`): `--network none
+   --read-only` with only the workspace mounted — full filesystem/network
+   isolation. Needs Docker installed and only works for commands that do not
+   reference the host Python (`{PY}`).
 
-Honest boundary: this is process isolation, not filesystem/network isolation. A
-check still runs as the current user and can read/write files it is entitled to.
-A truly airtight sandbox needs a container or a VM.
+Honest boundary: without Docker, this is process isolation + a proxy block, not
+full filesystem/network isolation. A check still runs as the current user and can
+read/write files it is entitled to. A truly airtight sandbox needs a container
+or a VM, which is exactly what the `docker` backend provides when available.
 """
 
 from __future__ import annotations
 
 import ctypes
 import os
+import shutil
 import subprocess
 import sys
 from ctypes import wintypes
@@ -72,14 +79,63 @@ def _env(env=None) -> dict:
     return out
 
 
+def _dead_proxy_env(env=None) -> dict:
+    """Point every proxy variable at a dead local port so HTTP(S) clients that
+    honour proxies cannot reach the network. Raw sockets and DNS are not covered.
+    """
+    out = _env(env)
+    dead = "http://127.0.0.1:9/"
+    for key in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"):
+        out[key] = dead
+    out["NO_PROXY"] = ""
+    out["no_proxy"] = ""
+    return out
+
+
 def run(command: str, cwd, timeout: float = 300, env=None):
-    """Run `command` sandboxed; returns an object with .returncode/.stdout/.stderr."""
+    """Run `command` sandboxed; returns an object with .returncode/.stdout/.stderr.
+
+    Backend is chosen by `SUPERVISOR_SANDBOX` (default `job`). `docker` gives full
+    filesystem/network isolation but needs Docker installed and only works for
+    commands that do not reference the host Python (`{PY}`).
+    """
+    backend = (os.environ.get("SUPERVISOR_SANDBOX") or "job").lower()
+    if backend == "docker":
+        return _run_docker(command, cwd, timeout, env)
+    return _run_job(command, cwd, timeout, env)
+
+
+def _run_docker(command: str, cwd, timeout: float, env=None):
+    docker = shutil.which("docker")
+    if not docker:
+        result = _run_job(command, cwd, timeout, env)
+        result.stderr = (result.stderr or "") + "\n[sandbox] docker not found; fell back to job object"
+        return result
+    image = os.environ.get("SUPERVISOR_SANDBOX_IMAGE") or "python:3.11-alpine"
+    argv = [
+        docker, "run", "--rm", "--network", "none", "--read-only",
+        "-v", f"{cwd}:/ws", "-w", "/ws", image, "sh", "-c", command,
+    ]
+    try:
+        proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True, encoding="utf-8", errors="replace")
+        out, err = proc.communicate(timeout=timeout)
+        return SimpleNamespace(returncode=proc.returncode, stdout=out or "", stderr=err or "")
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        out, err = proc.communicate()
+        return SimpleNamespace(returncode=-1, stdout=out or "", stderr=(err or "") + f"\n[timeout after {timeout:.0f}s]")
+    except OSError as exc:
+        return SimpleNamespace(returncode=-1, stdout="", stderr=f"docker run failed: {exc}")
+
+
+def _run_job(command: str, cwd, timeout: float, env=None):
     if os.name != "nt":
         try:
             done = subprocess.run(
                 command, cwd=str(cwd), shell=True, capture_output=True,
                 text=True, encoding="utf-8", errors="replace",
-                timeout=timeout, env=_env(env),
+                timeout=timeout, env=_dead_proxy_env(env),
             )
         except subprocess.TimeoutExpired:
             return SimpleNamespace(returncode=-1, stdout="", stderr=f"[timeout after {timeout:.0f}s]")
@@ -107,7 +163,7 @@ def run(command: str, cwd, timeout: float = 300, env=None):
         proc = subprocess.Popen(
             command, cwd=str(cwd), shell=True, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
-            env=_env(env),
+            env=_dead_proxy_env(env),
         )
     except OSError as exc:
         kernel32.CloseHandle(job)
@@ -136,7 +192,7 @@ def _fallback(command: str, cwd, timeout: float, env) -> SimpleNamespace:
     try:
         done = subprocess.run(
             command, cwd=str(cwd), shell=True, capture_output=True,
-            text=True, encoding="utf-8", errors="replace", timeout=timeout, env=_env(env),
+            text=True, encoding="utf-8", errors="replace", timeout=timeout, env=_dead_proxy_env(env),
         )
     except subprocess.TimeoutExpired:
         return SimpleNamespace(returncode=-1, stdout="", stderr=f"[timeout after {timeout:.0f}s]")
@@ -144,7 +200,7 @@ def _fallback(command: str, cwd, timeout: float, env) -> SimpleNamespace:
 
 
 def supported() -> bool:
-    return os.name == "nt"
+    return os.name == "nt" or shutil.which("docker") is not None
 
 
 if __name__ == "__main__":

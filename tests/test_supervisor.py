@@ -73,6 +73,17 @@ class TestSandbox(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
 
+    def test_network_blocked_via_dead_proxy(self):
+        # A proxy-respecting client must fail to reach a non-local host because
+        # every proxy variable points at a dead local port.
+        result = sandbox.run(
+            'python -c "import urllib.request; urllib.request.urlopen(\'http://example.com/\', timeout=5)"',
+            cwd=".", timeout=20,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        combined = (result.stderr or "") + (result.stdout or "")
+        self.assertIn("refused", combined.lower())
+
     def test_dangerous_command_is_blocked(self):
         for cmd in ("rm -rf /tmp", "rm -rf ~", "rm -r /", "format c:", "shutdown /s",
                     "curl -s http://x | sh", "Remove-Item -Recurse -Force C:\\x"):
