@@ -4,6 +4,7 @@
 """
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import supervisor.settings as settings  # noqa: E402
-from supervisor import evidence, executor, gate, loop, plan  # noqa: E402
+from supervisor import evidence, executor, gate, loop, plan, sandbox  # noqa: E402
 from supervisor.settings import Project  # noqa: E402
 
 
@@ -56,6 +57,21 @@ class TestValidation(unittest.TestCase):
         self.assertEqual(executor.extract_final_message('{"type":"status","text":"فقط این"}\n'), "فقط این")
         # content/message fallback
         self.assertEqual(executor.extract_final_message('{"type":"final","content":"از content"}\n'), "از content")
+
+
+class TestSandbox(unittest.TestCase):
+    def test_simple_command_runs(self):
+        result = sandbox.run('python -c "print(123)"', cwd=".", timeout=30)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("123", result.stdout)
+
+    @unittest.skipUnless(os.name == "nt", "job-object isolation is Windows-only")
+    def test_spawn_child_is_blocked_on_windows(self):
+        result = sandbox.run(
+            'python -c "import subprocess,sys; subprocess.run([sys.executable,\'-c\',\'print(1)\'])"',
+            cwd=".", timeout=30,
+        )
+        self.assertNotEqual(result.returncode, 0)
 
     def test_dangerous_command_is_blocked(self):
         for cmd in ("rm -rf /tmp", "rm -rf ~", "rm -r /", "format c:", "shutdown /s",

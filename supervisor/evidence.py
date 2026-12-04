@@ -7,6 +7,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from . import sandbox
+
 
 def _run(cmd, cwd: Path, timeout: float = 120, shell: bool = False):
     env = dict(os.environ)
@@ -153,7 +155,7 @@ def run_check(ws: Path, check: dict, values: dict | None = None) -> dict:
                 return {"name": label, "ok": False, "detail": f"command blocked by policy ({blocked}): {command[:120]}"}
             expect = int(check.get("expect_exit", 0))
             timeout = float(check.get("timeout_s", 300))
-            result = _run(command, ws, timeout=timeout, shell=True)
+            result = sandbox.run(command, ws, timeout=timeout)
             tail = (result.stdout + "\n" + result.stderr).strip().splitlines()[-6:]
             ok = result.returncode == expect
             return {
