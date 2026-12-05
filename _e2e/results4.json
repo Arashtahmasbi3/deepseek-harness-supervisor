@@ -1,0 +1,50 @@
+{
+  "results": [
+    {
+      "name": "model-change",
+      "status": "PASS",
+      "details": [
+        "popover=\"Model DeepSeek-V4.1-Flash Effort High Enable agent teamwork\"",
+        "modelOptions=[]"
+      ],
+      "console": []
+    },
+    {
+      "name": "copy-session-id",
+      "status": "FAIL",
+      "details": [
+        "EXC: locator.hover: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Say exactly: OK').first()\u001b[22m\n"
+      ],
+      "console": []
+    },
+    {
+      "name": "fork-session",
+      "status": "FAIL",
+      "details": [
+        "EXC: locator.hover: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Say exactly: OK').first()\u001b[22m\n"
+      ],
+      "console": []
+    },
+    {
+      "name": "archive-unarchive",
+      "status": "FAIL",
+      "details": [
+        "EXC: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[aria-label^=\"Session actions for\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-haspopup=\"menu\" aria-expanded=\"false\" class=\"wnFoaW_iconButton\" data-context-menu-trigger=\"\" aria-label=\"Session actions for E2E-Renamed-Test\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+      ],
+      "console": []
+    },
+    {
+      "name": "open-in-submenu",
+      "status": "FAIL",
+      "details": [
+        "EXC: locator.hover: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Say exactly: OK').first()\u001b[22m\n"
+      ],
+      "console": []
+    }
+  ],
+  "perr": [],
+  "freqs": [],
+  "cerr": [
+    "[error] [deepseek-account] account read failed {field: profile}"
+  ]
+}

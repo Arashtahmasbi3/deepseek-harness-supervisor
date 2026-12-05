@@ -1,0 +1,98 @@
+{
+  "results": [
+    {
+      "name": "01_bootstrap",
+      "status": "PASS",
+      "details": [
+        "goto=200",
+        "title=DeepSeek Harness",
+        "chatInput=present"
+      ],
+      "consoleErrors": [
+        "[error] [deepseek-account] account read failed {field: profile}"
+      ]
+    },
+    {
+      "name": "02_sessionList",
+      "status": "PASS",
+      "details": [
+        "sidebar text present"
+      ],
+      "consoleErrors": []
+    },
+    {
+      "name": "03_newSession",
+      "status": "PASS",
+      "details": [
+        "clicked New Session; body still has input: true",
+        "url=http://127.0.0.1:6321/"
+      ],
+      "consoleErrors": []
+    },
+    {
+      "name": "04_searchSessions",
+      "status": "PASS",
+      "details": [
+        "search=\"سلام\"; has match text: true"
+      ],
+      "consoleErrors": []
+    },
+    {
+      "name": "05_themeToggle",
+      "status": "PASS",
+      "details": [
+        "themeToggleFound=false; scheme light -> light",
+        "INFO: no theme toggle button found by aria/title; checking settings later"
+      ],
+      "consoleErrors": []
+    },
+    {
+      "name": "06_settingsPanel",
+      "status": "PASS",
+      "details": [
+        "settingsOpened=true; dialog=none"
+      ],
+      "consoleErrors": []
+    },
+    {
+      "name": "07_modelSelector",
+      "status": "PASS",
+      "details": [
+        "modelMenu=\"Model DeepSeek-V4.1-Flash Effort High Enable agent teamwork\""
+      ],
+      "consoleErrors": []
+    },
+    {
+      "name": "08_emptySend",
+      "status": "PASS",
+      "details": [
+        "sendButtonExists=1 disabled=true",
+        "afterEnterStillEmpty=true"
+      ],
+      "consoleErrors": []
+    },
+    {
+      "name": "09_sendMessage",
+      "status": "PASS",
+      "details": [
+        "sent via button",
+        "userMsgShown=true",
+        "assistantReply=true (final length 553)"
+      ],
+      "consoleErrors": []
+    },
+    {
+      "name": "10_persianMessage",
+      "status": "PASS",
+      "details": [
+        "persianRender={\"dir\":\"ltr\",\"textAlign\":\"start\",\"found\":true}"
+      ],
+      "consoleErrors": []
+    }
+  ],
+  "pageErrors": [],
+  "failedReqs": [],
+  "consoleErrors": [
+    "[error] [deepseek-account] account read failed {field: profile}"
+  ]
+}
