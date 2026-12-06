@@ -14,3 +14,5 @@ projects/*/chat.json
 projects/*/history.md
 __pycache__/
 *.pyc
+node_modules/
+_e2e/
