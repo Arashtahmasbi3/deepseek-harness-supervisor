@@ -114,7 +114,7 @@
 | 5.3 | حذف بنر خطای قدیمی | فقط آخرین رویداد خطا بنر می‌سازد | [x] |
 | 5.4 | تست proxy | ۵ تست parser/log | [x] |
 | 5.5 | soak کوتاه ۵ دقیقه | بدون رشد حافظه/خطا | [x] |
-| 5.6 | کلید DeepSeek در AI Desktop | ورود دستی از UI (کلید رمزینشده) | [ ] |
+| 5.6 | کلید DeepSeek در AI Desktop | ذخیره با safeStorage؛ activeProvider=deepseek؛ hasKey=true | [x] |
 
 
 ## تست پذیرش نهایی
