@@ -291,7 +291,7 @@
   const fmt = new Intl.NumberFormat('en-US');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const COL = {violet:'#a78bfa',teal:'#2dd4bf',amber:'#fbbf24',red:'#f87171',green:'#34d399',blue:'#60a5fa',grid:'rgba(148,163,184,.075)'};
-  const S = {data:null, range:60, paused:false, error:null, timer:null, at:0};
+  const S = {data:null, range:60, paused:false, error:null, series:null, es:null, pollTimer:null, mode:'idle'};
 
   /* ---------- canvas ---------- */
   const canvases = {};
@@ -391,7 +391,7 @@
     const start=S.data.ts-S.range;
     const evs=(S.data.events||[]).filter(e=>{
       const t=eventEpoch(e);
-      return t>=start && t<=S.data.ts+2 && ['verdict','review','preflight','model_missing'].includes(e.kind);
+      return t>=start && t<=S.data.ts+2 && ['verdict','review','preflight','model_missing','proxy'].includes(e.kind);
     });
     if(!evs.length) text(ctx,'در انتظار رویداد…',8,h-6);
     for(const e of evs){
@@ -580,7 +580,9 @@
     $('eeg-ds-val').textContent=Math.round(100*Math.tanh(dsRate/40));
     $('eeg-ol-val').textContent=Math.round(100*Math.tanh(olRate/60));
     $('bpm').textContent=Math.round(Number(rates.bpm)||0);
-    $('rhythm').textContent=!up?'بدون سیگنال':(!modelCount?'مدل ندارد':(err?'خطا دارد':'پایدار'));
+    const latestEvent=(d.events||[])[0];
+    const recentBad=latestEvent && latestEvent.ok===false;
+    $('rhythm').textContent=!up?'بدون سیگنال':(!modelCount?'مدل ندارد':(recentBad?'خطا دارد':'پایدار'));
 
     const vramBar=$('vram-bar'); vramBar.style.width=clamp(vramPct,0,100)+'%';
     $('vram-t').textContent=`${Math.round(Number(sys.vram_used_mb)||0)} / ${Math.round(Number(sys.vram_total_mb)||0)}`;
@@ -616,18 +618,133 @@
     return String(s==null?'':s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
-  async function fetchLive(){
+  function emptySeries(){
+    return {t:[],ollama_cpu:[],ollama_eval:[],ds_out:[],system_cpu:[],system_ram:[],system_gpu:[],vram:[]};
+  }
+  function setLive(mode){
+    const el=$('live'), txt=$('live-text');
+    if(mode==='sse'){el.className='live';txt.textContent='زنده · SSE';}
+    else if(mode==='poll'){el.className='live';txt.textContent='زنده · polling';}
+    else if(mode==='pause'){el.className='live pause';txt.textContent='متوقف';}
+    else {el.className='live off';txt.textContent='قطع اتصال';}
+    S.mode=mode;
+  }
+  function sampleOf(d){
+    return {
+      t:Number(d.ts)||Date.now()/1000,
+      ollama_cpu:Number(d.ollama&&d.ollama.cpu_pct)||0,
+      ollama_eval:Number(d.ollama&&d.ollama.tokens&&d.ollama.tokens.eval)||0,
+      ds_out:Number(d.deepseek&&d.deepseek.tokens&&d.deepseek.tokens.output)||0,
+      system_cpu:Number(d.system&&d.system.cpu_pct)||0,
+      system_ram:Number(d.system&&d.system.ram_pct)||0,
+      system_gpu:Number(d.system&&d.system.gpu_pct)||0,
+      vram:Number(d.system&&d.system.vram_used_mb)||0,
+    };
+  }
+  function ensureSeries(d){
+    if(!S.series || !S.series.t || !S.series.t.length){
+      const incoming=d&&d.series;
+      S.series=(incoming&&incoming.t&&incoming.t.length)?incoming:emptySeries();
+    }
+  }
+  function appendSample(d){
+    ensureSeries(d);
+    const s=S.series, p=sampleOf(d);
+    const last=s.t.length?Number(s.t[s.t.length-1]):0;
+    if(p.t-last>=.35){
+      for(const k of ['t','ollama_cpu','ollama_eval','ds_out','system_cpu','system_ram','system_gpu','vram']){
+        s[k].push(p[k]);
+      }
+    }
+    const cutoff=p.t-S.range;
+    let i=0;
+    while(i<s.t.length && Number(s.t[i])<cutoff) i++;
+    if(i>0){ for(const k of Object.keys(s)) s[k]=s[k].slice(i); }
+  }
+  function apply(d){
+    if(!d || d.error) return;
+    S.data=d;
+    if(S.series && S.series.t && S.series.t.length) appendSample(d); else ensureSeries(d);
+    S.data.series=S.series;
+    S.error=null;
+    render();
+  }
+  async function seed(){
+    try{
+      const res=await fetch(`/api/live?seconds=${S.range}`,{cache:'no-store'});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const d=await res.json();
+      S.data=d;
+      S.series=(d.series&&d.series.t&&d.series.t.length)?d.series:emptySeries();
+      S.data.series=S.series;
+      S.error=null;
+      render();
+      return true;
+    }catch(err){
+      S.error=String(err&&err.message||err);
+      setLive('off');
+      $('footer-state').textContent='قطع اتصال به پنل — تلاش دوباره…';
+      return false;
+    }
+  }
+  function stopUpdates(){
+    if(S.es){ S.es.close(); S.es=null; }
+    if(S.pollTimer){ clearInterval(S.pollTimer); S.pollTimer=null; }
+  }
+  async function pollOnce(){
     if(S.paused) return;
     try{
       const res=await fetch(`/api/live?seconds=${S.range}`,{cache:'no-store'});
       if(!res.ok) throw new Error('HTTP '+res.status);
-      S.data=await res.json(); S.at=Date.now(); S.error=null;
-      $('live').className='live'; $('live-text').textContent='زنده';
+      const d=await res.json();
+      S.data=d;
+      S.series=(d.series&&d.series.t)?d.series:emptySeries();
+      S.data.series=S.series;
+      S.error=null;
+      setLive('poll');
       render();
     }catch(err){
       S.error=String(err&&err.message||err);
-      $('live').className='live off'; $('live-text').textContent='قطع اتصال';
+      setLive('off');
       $('footer-state').textContent='قطع اتصال به پنل — تلاش دوباره…';
+    }
+  }
+  function startPolling(){
+    if(S.pollTimer) return;
+    setLive('poll');
+    S.pollTimer=setInterval(pollOnce,1000);
+    pollOnce();
+  }
+  function connectSSE(){
+    if(S.paused) return;
+    stopUpdates();
+    if(!window.EventSource){ startPolling(); return; }
+    try{
+      const es=new EventSource('/api/live/stream');
+      S.es=es;
+      es.onopen=()=>setLive('sse');
+      es.onmessage=(ev)=>{
+        try{
+          const d=JSON.parse(ev.data);
+          if(d.error) throw new Error(d.error);
+          apply(d);
+          setLive('sse');
+        }catch(err){
+          S.error=String(err&&err.message||err);
+          setLive('off');
+        }
+      };
+      es.onerror=()=>{
+        if(es.readyState===EventSource.CLOSED){
+          es.close();
+          if(S.es===es) S.es=null;
+          setLive('off');
+          startPolling();
+        }
+      };
+    }catch(err){
+      S.error=String(err&&err.message||err);
+      startPolling();
     }
   }
 
@@ -652,20 +769,28 @@
   function boot(){
     setup();
     $('range').value=String(S.range);
-    $('range').addEventListener('change',(e)=>{S.range=Number(e.target.value)||60; fetchLive();});
+    $('live-text').textContent='در حال اتصال…';
+    $('range').addEventListener('change',(e)=>{
+      S.range=Number(e.target.value)||60;
+      if(S.paused) return;
+      seed();
+      if(!S.es) connectSSE();
+    });
     $('pause').addEventListener('click',()=>{
       S.paused=!S.paused;
       $('pause').textContent=S.paused?'ادامه':'توقف';
       $('pause').style.borderColor=S.paused?'var(--amber)':'';
       $('pause').style.color=S.paused?'var(--amber)':'';
-      $('live').className='live '+(S.paused?'pause':'');
-      $('live-text').textContent=S.paused?'متوقف':'زنده';
-      if(!S.paused) fetchLive();
+      if(S.paused){
+        stopUpdates();
+        setLive('pause');
+      }else{
+        seed().then(()=>connectSSE());
+      }
     });
     $('export-json').addEventListener('click',exportJSON);
     $('export-csv').addEventListener('click',exportCSV);
-    fetchLive();
-    S.timer=setInterval(fetchLive,1000);
+    seed().then(()=>connectSSE());
   }
   document.addEventListener('DOMContentLoaded',boot);
 })();

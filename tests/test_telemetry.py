@@ -111,6 +111,7 @@ class TestTelemetrySnapshot(unittest.TestCase):
             "ollama": {"cpu_pct": 1.0, "rss_mb": 100.0},
             "deepseek": {"cpu_pct": 0.0, "rss_mb": 0.0},
         }), patch("supervisor.telemetry.activity.recent", return_value=events), \
+             patch("supervisor.telemetry.proxy.recent", return_value=[]), \
              patch.object(client.log, "poll"), patch.object(client.log, "snapshot", return_value={
                  "total": 1, "chat_count": 1, "errors": 0, "model_errors": 0,
                  "cloud_errors": 0, "bad_manifest": 0, "corrupt": 0,

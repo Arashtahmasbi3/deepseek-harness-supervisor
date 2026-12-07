@@ -15,6 +15,8 @@
 > **به‌روزرسانی فاز ۳ (۰۰:۵۰):** صفحهٔ `/live` روی دادهٔ واقعی ساخته شد: EEG دو کانال، ECG رویدادمحور، Task Manager، KPI، بازهٔ ۱/۵/۱۵ دقیقه، Pause و export. اسکرین‌شات: [`docs/img/live-real.png`](img/live-real.png). جزئیات: [`PHASE3-RESULT-2026-12-08.md`](PHASE3-RESULT-2026-12-08.md).
 >
 > **به‌روزرسانی فاز ۴ (۰۱:۰۵):** هشدارهای VRAM/خطا/latency، تاریخچهٔ SQLite با retention ۷ روز و بازه‌های ۱/۶/۲۴ ساعت، cost تخمینی DeepSeek، تست‌های HTTP e2e و راهنمای [`LIVE-DASHBOARD.md`](LIVE-DASHBOARD.md) اضافه شدند. ۴۴ تست سبز؛ هر دو مخزن commit/push شدند. جزئیات: [`PHASE4-RESULT-2026-12-08.md`](PHASE4-RESULT-2026-12-08.md).
+>
+> **به‌روزرسانی فاز ۵ (باقی‌مانده):** proxy توکن‌شمار `11435` (native/OpenAI، stream/non-stream) با ادغام در telemetry، و SSE در UI با fallback به polling اضافه شد. ۴۹ تست سبز. جزئیات: [`PHASE5-RESULT-2026-12-08.md`](PHASE5-RESULT-2026-12-08.md).
 
 ---
 

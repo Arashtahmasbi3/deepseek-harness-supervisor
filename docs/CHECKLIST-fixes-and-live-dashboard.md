@@ -59,7 +59,7 @@
 | 2.5 | `GET /api/live/stream` (SSE) + fallback | قطع/وصل بدون خطای کنسول | [x] |
 | 2.6 | tail کردن `server.log` | شمارندهٔ chat/show/404/bad manifest | [x] |
 | 2.7 | خواندن usage نشست DSH | جمع `input/output/cache/total` با session | [x] |
-| 2.8 | proxy اختیاری 11435 | token count همهٔ کلاینت‌ها ثبت شود | [ ] |
+| 2.8 | proxy اختیاری 11435 | token count همهٔ کلاینت‌ها ثبت شود | [x] |
 | 2.9 | تست parser و فرمول‌ها | پوشش حالت خالی/خراب/مدل غایب | [x] |
 
 ---
@@ -103,6 +103,19 @@
 
 
 > **فاز ۴ اجرا شد (۲۰۲۶-۱۲-۰۸، ۰۱:۰۵):** هشدارها، SQLite history با retention ۷ روز، cost تخمینی، ۴ تست e2e و مستندات. ۴۴ تست سبز. AI Desktop و این مخزن commit/push شدند. جزئیات: `PHASE4-RESULT-2026-12-08.md`.
+
+
+## فاز ۵ — باقی‌مانده (۲۰۲۶-۱۲-۰۸)
+
+| # | کار | معیار پذیرش | وضعیت |
+|---|---|---|---|
+| 5.1 | proxy توکن‌شمار `11435` | native/OpenAI، stream/non-stream؛ ادغام با activity | [x] |
+| 5.2 | SSE در UI + fallback | صفحه «زنده · SSE»؛ قطع → polling | [x] |
+| 5.3 | حذف بنر خطای قدیمی | فقط آخرین رویداد خطا بنر می‌سازد | [x] |
+| 5.4 | تست proxy | ۵ تست parser/log | [x] |
+| 5.5 | soak کوتاه ۵ دقیقه | بدون رشد حافظه/خطا | [x] |
+| 5.6 | کلید DeepSeek در AI Desktop | ورود دستی از UI (کلید رمزینشده) | [ ] |
+
 
 ## تست پذیرش نهایی
 

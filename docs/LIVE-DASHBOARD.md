@@ -2,6 +2,7 @@
 
 **آدرس:** `http://127.0.0.1:8771/live`  
 **API:** `/api/live?seconds=…` · **SSE:** `/api/live/stream`  
+**Proxy توکن‌شمار:** `http://127.0.0.1:11435`  
 **منبع داده:** فقط telemetry واقعی؛ هیچ دادهٔ شبیه‌سازی‌شده‌ای در صفحه نیست.
 
 ---
@@ -11,6 +12,7 @@
 ```powershell
 cd "C:\Users\Arash\Desktop\ollama otumasion"
 python -m supervisor panel --port 8771
+python -m supervisor proxy --port 11435   # اختیاری: همهٔ کلاینت‌ها
 ```
 
 پیش‌نیازها:
@@ -26,6 +28,8 @@ python -m supervisor panel --port 8771
 - `/api/live?seconds=60` — ۶۰ ثانیه
 - `/api/live?seconds=3600` — ۱ ساعت (از تاریخچهٔ SQLite)
 - `/api/live?seconds=86400` — ۲۴ ساعت
+- `/api/live/stream` — SSE؛ صفحه به‌صورت پیش‌فرض SSE را مصرف می‌کند و در صورت خطا به polling ۱s برمی‌گردد.
+- `http://127.0.0.1:11435` — proxy برای همهٔ کلاینت‌های Ollama (app/CLI/curl/Cline)؛ توکن‌ها در `logs/ollama-proxy.jsonl` ثبت می‌شوند و با activity ادغام می‌شوند.
 
 ---
 
@@ -52,6 +56,7 @@ KPIها: توکن DeepSeek/Ollama، رویداد/دقیقه، خطای مدل، 
 | `logs/ollama-activity.jsonl` | رویدادهای Judge + token | tail |
 | `~/.dsh/sessions/**/session.v4.jsonl.zstd` | usage DeepSeek | worker ۵s |
 | `logs/telemetry.sqlite` | تاریخچهٔ ۷ روز | ۱s |
+| `logs/ollama-proxy.jsonl` | توکن همهٔ کلاینت‌های proxy | هر درخواست |
 
 ---
 
@@ -91,17 +96,38 @@ DEEPSEEK_PRICE_OUTPUT_PER_M  (default 1.10)
 
 ---
 
-## ۷. تست
+## ۷. proxy توکن‌شمار (همهٔ کلاینت‌ها)
+
+```powershell
+python -m supervisor proxy --port 11435
+```
+
+سپس کلاینت (Ollama app، Cline، curl، …) را به `http://127.0.0.1:11435` وصل کن. مسیرهای زیر پشتیبانی می‌شوند:
+
+- `/api/chat` و `/api/generate` (Ollama native، stream و non-stream)
+- `/v1/chat/completions` و `/v1/completions` (OpenAI-compatible)
+
+برای هر درخواست، `prompt_eval_count`/`eval_count` در `logs/ollama-proxy.jsonl` ثبت می‌شود و telemetry آن را با activity جمع می‌زند. Judge مستقیم به `11434` می‌رود؛ بنابراین double-count نمی‌شود.
+
+---
+
+## ۸. SSE
+
+صفحه به‌صورت پیش‌فرض `EventSource('/api/live/stream')` را باز می‌کند. اگر SSE قطع شود، به polling ۱s برمی‌گردد. برای بازه‌های بلند، ابتدا یک seed از `/api/live?seconds=…` گرفته می‌شود و سپس نمونه‌های SSE به آن اضافه می‌شوند.
+
+---
+
+## ۹. تست
 
 ```powershell
 python -m unittest discover -s tests -q
 ```
 
-پوشش: preflight/guard/gate/runner، token fields، server-log parser، DSH usage، history/cost، HTTP e2e (healthy/missing/down).
+پوشش: preflight/guard/gate/runner، token fields، server-log parser، DSH usage، history/cost، proxy parser/log، HTTP e2e (healthy/missing/down).
 
 ---
 
-## ۸. عیب‌یابی
+## ۱۰. عیب‌یابی
 
 | نشانه | بررسی |
 |---|---|

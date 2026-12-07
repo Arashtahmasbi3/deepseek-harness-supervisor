@@ -496,6 +496,12 @@ def cmd_panel(args) -> int:
     return serve(port=args.port)
 
 
+def cmd_proxy(args) -> int:
+    from .proxy import serve
+
+    return serve(port=args.port)
+
+
 def cmd_web(args) -> int:
     from .weblaunch import launch
 
@@ -577,6 +583,10 @@ def build_parser() -> argparse.ArgumentParser:
     panel_cmd = sub.add_parser("panel", help="پنل زندهٔ فعالیت اولاما")
     panel_cmd.add_argument("--port", type=int, default=8771)
     panel_cmd.set_defaults(func=cmd_panel)
+
+    proxy_cmd = sub.add_parser("proxy", help="proxy توکن‌شمار برای همهٔ کلاینت‌های اولاما")
+    proxy_cmd.add_argument("--port", type=int, default=11435)
+    proxy_cmd.set_defaults(func=cmd_proxy)
 
     loop_cmd = sub.add_parser("loop", help="یک دور f: بررسی، تصمیم، نوشتن دستور بعدی")
     loop_cmd.add_argument("--project", required=True)

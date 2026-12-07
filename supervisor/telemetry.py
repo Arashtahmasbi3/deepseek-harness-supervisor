@@ -21,7 +21,7 @@ import urllib.request
 from collections import deque
 from datetime import datetime
 
-from . import activity, dsh_usage, metrics, serverlog
+from . import activity, dsh_usage, metrics, proxy, serverlog
 from .history import History
 
 OLLAMA = "http://127.0.0.1:11434"
@@ -280,15 +280,21 @@ class Telemetry:
             ollama = self._ollama(system, processes["ollama"])
             deepseek = self._deepseek(processes["deepseek"])
             raw_events = activity.recent(120)
-            events = self._events(raw_events)
-            tokens = self._tokens(raw_events)
-            recent = self._recent_events(raw_events, 60)
+            proxy_events = proxy.recent(120)
+            combined = raw_events + proxy_events
+            combined.sort(key=lambda item: str(item.get("ts") or ""))
+            events = self._events(combined)
+            tokens = self._tokens(combined)
+            recent = self._recent_events(combined, 60)
 
             last_verdict = next(
                 (e for e in raw_events[::-1] if e.get("kind") == "verdict"), None
             )
-            latest = raw_events[-1] if raw_events else None
-            last_error = ollama.get("last_error") or ""
+            latest = combined[-1] if combined else None
+            # A historical 404 in server.log must not keep the red banner on
+            # forever. Only the latest event can make the current state red;
+            # counters still expose the historical error count.
+            last_error = ""
             if latest and latest.get("ok") is False:
                 last_error = (
                     f"{latest.get('ts')} {latest.get('kind')}: "

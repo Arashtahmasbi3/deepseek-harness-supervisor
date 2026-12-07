@@ -100,7 +100,7 @@ def boot(port: int = 3080, open_browser: bool = True, kill_hosts: bool = True) -
     print("  boot: Ollama + sync + panel + browser UI")
     print("=" * 58)
 
-    print("[1/5] closing any other DeepSeek Harness host (protect the log) ...")
+    print("[1/6] closing any other DeepSeek Harness host (protect the log) ...")
     if kill_hosts:
         closed = _close_dsh_hosts()
         if closed:
@@ -110,7 +110,7 @@ def boot(port: int = 3080, open_browser: bool = True, kill_hosts: bool = True) -
     else:
         print("  skipped (--no-kill)")
 
-    print("[2/5] checking the local judge ...")
+    print("[2/6] checking the local judge ...")
     from . import guard
 
     if guard.ensure():
@@ -122,15 +122,19 @@ def boot(port: int = 3080, open_browser: bool = True, kill_hosts: bool = True) -
     # auto-restarts Ollama when it is down, which annoyed the user: closing
     # Ollama made it reappear within 45s. Run `python -m supervisor guard`
     # manually only if you really want that behaviour back.
-    print("[3/5] starting sync watcher ...")
+    print("[3/6] starting sync watcher ...")
     _kill_existing("sync", "supervisor sync-all")
     _spawn("sync", ["-m", "supervisor", "sync-all", "--watch", "--interval", "15"])
 
-    print("[4/5] starting the Ollama activity panel (http://127.0.0.1:8771/) ...")
+    print("[4/6] starting the token proxy (http://127.0.0.1:11435) ...")
+    _kill_existing("proxy", "supervisor proxy")
+    _spawn("proxy", ["-m", "supervisor", "proxy", "--port", "11435"])
+
+    print("[5/6] starting the Ollama activity panel (http://127.0.0.1:8771/) ...")
     _kill_existing("panel", "supervisor panel")
     _spawn("panel", ["-m", "supervisor", "panel", "--port", "8771"])
 
-    print("[5/5] starting the web host and opening both panels in the browser ...")
+    print("[6/6] starting the web host and opening both panels in the browser ...")
     import time
     import webbrowser
 
