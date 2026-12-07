@@ -73,10 +73,10 @@ def _spawn(name: str, args: list[str]) -> None:
 
 def boot(port: int = 3080, open_browser: bool = True) -> int:
     print("=" * 58)
-    print("  boot: Ollama + sync + browser UI")
+    print("  boot: Ollama + sync + panel + browser UI")
     print("=" * 58)
 
-    print("[1/3] checking the local judge ...")
+    print("[1/4] checking the local judge ...")
     from . import guard
 
     if guard.ensure():
@@ -88,12 +88,16 @@ def boot(port: int = 3080, open_browser: bool = True) -> int:
     # auto-restarts Ollama when it is down, which annoyed the user: closing
     # Ollama made it reappear within 45s. Run `python -m supervisor guard`
     # manually only if you really want that behaviour back.
-    print("[2/3] starting sync watcher ...")
+    print("[2/4] starting sync watcher ...")
     _kill_existing("sync", "supervisor sync-all")
     _spawn("sync", ["-m", "supervisor", "sync-all", "--watch", "--interval", "15"])
 
-    print("[3/3] starting the web host ...")
-    print("[3/3] opening the tokenised URL in the browser")
+    print("[3/4] starting the Ollama activity panel (http://127.0.0.1:8771/) ...")
+    _kill_existing("panel", "supervisor panel")
+    _spawn("panel", ["-m", "supervisor", "panel", "--port", "8771"])
+
+    print("[4/4] starting the web host ...")
+    print("[4/4] opening the tokenised URL in the browser")
     from .weblaunch import launch
 
     return launch(port=port, open_browser=open_browser)

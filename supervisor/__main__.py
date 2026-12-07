@@ -481,6 +481,12 @@ def cmd_boot(args) -> int:
     return boot(port=args.port, open_browser=not args.no_open)
 
 
+def cmd_panel(args) -> int:
+    from .ollama_panel import serve
+
+    return serve(port=args.port)
+
+
 def cmd_web(args) -> int:
     from .weblaunch import launch
 
@@ -557,6 +563,10 @@ def build_parser() -> argparse.ArgumentParser:
     boot_cmd.add_argument("--port", type=int, default=3080)
     boot_cmd.add_argument("--no-open", action="store_true")
     boot_cmd.set_defaults(func=cmd_boot)
+
+    panel_cmd = sub.add_parser("panel", help="پنل زندهٔ فعالیت اولاما")
+    panel_cmd.add_argument("--port", type=int, default=8771)
+    panel_cmd.set_defaults(func=cmd_panel)
 
     loop_cmd = sub.add_parser("loop", help="یک دور f: بررسی، تصمیم، نوشتن دستور بعدی")
     loop_cmd.add_argument("--project", required=True)

@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import urllib.error
 import urllib.request
+
+from . import activity
 
 SCHEMA = {
     "type": "object",
@@ -91,6 +94,8 @@ class Judge:
 
     def ask(self, system: str, user: str, schema: dict, num_predict: int = 600) -> dict:
         """Generic structured call used for reviewing a plan, not a step."""
+        activity.begin("review", self.model)
+        started = time.monotonic()
         payload = {
             "model": self.model,
             "stream": False,
@@ -119,10 +124,15 @@ class Judge:
             if parsed is None:
                 last_error = "no parsable JSON"
                 continue
+            verdict = str(parsed.get("verdict") or "review").lower()
+            activity.end("review", self.model, True, verdict, 1.0, time.monotonic() - started, str(parsed.get("reason") or "")[:200])
             return parsed
+        activity.end("review", self.model, False, "error", 0.0, time.monotonic() - started, last_error or "judge unavailable")
         return {"error": last_error or "judge unavailable"}
 
     def verdict(self, digest: str, note: str = "") -> dict:
+        activity.begin("verdict", self.model)
+        started = time.monotonic()
         user = digest if not note else digest + "\n\n" + note
         payload = {
             "model": self.model,
@@ -165,11 +175,14 @@ class Judge:
             except (TypeError, ValueError):
                 confidence = 0.0
             gaps = parsed.get("gaps") if isinstance(parsed.get("gaps"), list) else []
-            return {
+            result = {
                 "verdict": verdict,
                 "confidence": max(0.0, min(1.0, confidence)),
                 "reason": str(parsed.get("reason") or "").strip(),
                 "gaps": [str(g).strip() for g in gaps if str(g).strip()][:3],
                 "raw": content[:500],
             }
+            activity.end("verdict", self.model, True, result["verdict"], result["confidence"], time.monotonic() - started, result["reason"])
+            return result
+        activity.end("verdict", self.model, False, "error", 0.0, time.monotonic() - started, last_error or "judge failed")
         return {"error": last_error or "judge failed"}
