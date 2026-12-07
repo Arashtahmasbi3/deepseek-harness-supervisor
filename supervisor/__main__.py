@@ -478,7 +478,7 @@ def cmd_sync_all(args) -> int:
 def cmd_boot(args) -> int:
     from .boot import boot
 
-    return boot(port=args.port, open_browser=not args.no_open)
+    return boot(port=args.port, open_browser=not args.no_open, kill_hosts=not args.no_kill)
 
 
 def cmd_panel(args) -> int:
@@ -562,6 +562,7 @@ def build_parser() -> argparse.ArgumentParser:
     boot_cmd = sub.add_parser("boot", help="راه‌اندازی کامل: اولاما + نگهبان‌ها + مرورگر")
     boot_cmd.add_argument("--port", type=int, default=3080)
     boot_cmd.add_argument("--no-open", action="store_true")
+    boot_cmd.add_argument("--no-kill", action="store_true", help="هاست‌های دیگر DeepSeek Harness را نبند")
     boot_cmd.set_defaults(func=cmd_boot)
 
     panel_cmd = sub.add_parser("panel", help="پنل زندهٔ فعالیت اولاما")

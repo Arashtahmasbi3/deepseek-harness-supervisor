@@ -71,12 +71,46 @@ def _spawn(name: str, args: list[str]) -> None:
     print(f"  started {name} (pid {proc.pid})")
 
 
-def boot(port: int = 3080, open_browser: bool = True) -> int:
+def _close_dsh_hosts() -> int:
+    """Close any other DeepSeek Harness host sharing this `.dsh` home.
+
+    Two hosts (the desktop app, an older `dsh web`, …) writing to the same home
+    corrupt the session log. The boot therefore closes them before it starts its
+    own web host, so the new host is the only writer. Returns how many were closed.
+    """
+    script = (
+        "$p = Get-CimInstance Win32_Process | "
+        "Where-Object { $_.Name -eq 'DeepSeek Harness.exe' -or $_.Name -eq 'dsh.exe' }; "
+        "$n = $p.Count; "
+        "$p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; "
+        "Write-Output $n"
+    )
+    try:
+        result = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
+        )
+        return int(result.stdout.strip() or 0)
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def boot(port: int = 3080, open_browser: bool = True, kill_hosts: bool = True) -> int:
     print("=" * 58)
     print("  boot: Ollama + sync + panel + browser UI")
     print("=" * 58)
 
-    print("[1/4] checking the local judge ...")
+    print("[1/5] closing any other DeepSeek Harness host (protect the log) ...")
+    if kill_hosts:
+        closed = _close_dsh_hosts()
+        if closed:
+            print(f"  closed {closed} DeepSeek Harness process(es)")
+        else:
+            print("  no other host running")
+    else:
+        print("  skipped (--no-kill)")
+
+    print("[2/5] checking the local judge ...")
     from . import guard
 
     if guard.ensure():
@@ -88,15 +122,15 @@ def boot(port: int = 3080, open_browser: bool = True) -> int:
     # auto-restarts Ollama when it is down, which annoyed the user: closing
     # Ollama made it reappear within 45s. Run `python -m supervisor guard`
     # manually only if you really want that behaviour back.
-    print("[2/4] starting sync watcher ...")
+    print("[3/5] starting sync watcher ...")
     _kill_existing("sync", "supervisor sync-all")
     _spawn("sync", ["-m", "supervisor", "sync-all", "--watch", "--interval", "15"])
 
-    print("[3/4] starting the Ollama activity panel (http://127.0.0.1:8771/) ...")
+    print("[4/5] starting the Ollama activity panel (http://127.0.0.1:8771/) ...")
     _kill_existing("panel", "supervisor panel")
     _spawn("panel", ["-m", "supervisor", "panel", "--port", "8771"])
 
-    print("[4/4] starting the web host and opening both panels in the browser ...")
+    print("[5/5] starting the web host and opening both panels in the browser ...")
     import time
     import webbrowser
 
