@@ -149,7 +149,7 @@ def cmd_retry(args) -> int:
     from .state import STEPS_BLOCKED, STEPS_FAILED, STEPS_PENDING, Store
 
     project = Project(args.project)
-    steps = load_plan(project)
+    _raw, steps = load_plan(project)
     store = Store(project.state_dir, project.name, project.goal_text(), steps)
     if args.step:
         if args.step not in store.data["steps"]:

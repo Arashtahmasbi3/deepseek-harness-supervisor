@@ -1,0 +1,34 @@
+{
+  "steps": [
+    {
+      "id": "s1",
+      "title": "ساخت calc.py با تابع add",
+      "instruction": "فایل calc.py را با تابع add(a, b) بساز که دو عدد را جمع می‌کند.",
+      "acceptance": ["add(2,3)==5", "calc.py موجود است"],
+      "checks": [
+        { "type": "file_exists", "name": "calc.py", "path": "calc.py" },
+        { "type": "command", "name": "add کار می‌کند", "run": "{PY} -c \"from calc import add; assert add(2,3)==5\"", "expect_exit": 0 }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "نوشتن تست unittest",
+      "instruction": "فایل test_calc.py با یک تست برای add بساز.",
+      "acceptance": ["تست پاس می‌شود"],
+      "checks": [
+        { "type": "file_exists", "name": "test_calc.py", "path": "test_calc.py" },
+        { "type": "command", "name": "unittest", "run": "{PY} -m unittest discover -q", "expect_exit": 0 }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "نوشتن README",
+      "instruction": "فایل README.md کوتاه با مثال add(2,3) بنویس.",
+      "acceptance": ["README شامل add(2,3) باشد"],
+      "checks": [
+        { "type": "file_exists", "name": "README.md", "path": "README.md" },
+        { "type": "file_contains", "name": "مثال add", "path": "README.md", "pattern": "add\\(2,3\\)" }
+      ]
+    }
+  ]
+}
