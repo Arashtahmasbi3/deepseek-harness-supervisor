@@ -113,7 +113,7 @@
 | 5.2 | SSE در UI + fallback | صفحه «زنده · SSE»؛ قطع → polling | [x] |
 | 5.3 | حذف بنر خطای قدیمی | فقط آخرین رویداد خطا بنر می‌سازد | [x] |
 | 5.4 | تست proxy | ۵ تست parser/log | [x] |
-| 5.5 | soak کوتاه ۵ دقیقه | بدون رشد حافظه/خطا | [x] |
+| 5.5 | soak یک‌ساعته | ۳۶۰۰ نمونه، ۰ خطا، بدون نشتی | [x] |
 | 5.6 | کلید DeepSeek در AI Desktop | ذخیره با safeStorage؛ activeProvider=deepseek؛ hasKey=true | [x] |
 
 
