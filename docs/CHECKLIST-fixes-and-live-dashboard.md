@@ -90,16 +90,19 @@
 
 | # | کار | معیار پذیرش | وضعیت |
 |---|---|---|---|
-| 4.1 | هشدار VRAM > ۹۰٪ / error > ۲۰٪ / latency > ۳۰s | نوتیفیکیشن در UI | [ ] |
-| 4.2 | تاریخچه در SQLite/JSONL | retention ۷ روز | [ ] |
-| 4.3 | هزینهٔ تخمینی DeepSeek | نمایش input/output/cache | [ ] |
-| 4.4 | `panel.log` بدون `ConnectionAbortedError` | `BrokenPipeError` مدیریت شود | [ ] |
-| 4.5 | تست e2e | healthy + missing + down | [ ] |
-| 4.6 | مستندات `docs/LIVE-DASHBOARD.md` | راه‌اندازی و API | [ ] |
-| 4.7 | commit/push تغییرات AI Desktop | ۳ کامیت جلو + ۱۰ فایل تمیز | [ ] |
+| 4.1 | هشدار VRAM > ۹۰٪ / error > ۲۰٪ / latency > ۳۰s | نوتیفیکیشن در UI | [x] |
+| 4.2 | تاریخچه در SQLite/JSONL | retention ۷ روز | [x] |
+| 4.3 | هزینهٔ تخمینی DeepSeek | نمایش input/output/cache | [x] |
+| 4.4 | `panel.log` بدون `ConnectionAbortedError` | `BrokenPipeError` مدیریت شود | [x] |
+| 4.5 | تست e2e | healthy + missing + down | [x] |
+| 4.6 | مستندات `docs/LIVE-DASHBOARD.md` | راه‌اندازی و API | [x] |
+| 4.7 | commit/push تغییرات AI Desktop | ۳ کامیت جلو + ۱۰ فایل تمیز | [x] |
 | 4.8 | goal/plan جدید | پروژهٔ فعال با چک ماشینی | [ ] |
 
 ---
+
+
+> **فاز ۴ اجرا شد (۲۰۲۶-۱۲-۰۸، ۰۱:۰۵):** هشدارها، SQLite history با retention ۷ روز، cost تخمینی، ۴ تست e2e و مستندات. ۴۴ تست سبز. AI Desktop و این مخزن commit/push شدند. جزئیات: `PHASE4-RESULT-2026-12-08.md`.
 
 ## تست پذیرش نهایی
 

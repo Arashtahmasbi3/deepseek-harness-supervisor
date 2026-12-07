@@ -64,8 +64,10 @@ python -m supervisor panel --port 8771
 
 - `http://127.0.0.1:8771/` — جدول رویدادهای داور
 - `http://127.0.0.1:8771/live` — داشبورد زنده: EEG، ECG، Task Manager، KPI و export
-- `http://127.0.0.1:8771/api/live?seconds=60` — snapshot کامل JSON (۶۰/۳۰۰/۹۰۰)
+- `http://127.0.0.1:8771/api/live?seconds=60` — snapshot کامل JSON (۶۰/۳۰۰/۹۰۰/۳۶۰۰/۲۱۶۰۰/۸۶۴۰۰)
 - `http://127.0.0.1:8771/api/live/stream` — SSE یک‌ثانیه‌ای
+
+راهنمای کامل و تاریخچه/هزینه: [`docs/LIVE-DASHBOARD.md`](docs/LIVE-DASHBOARD.md).
 
 برای متریک‌های پروسه‌ها، `psutil` را از `requirements.txt` نصب کن. بدون آن، پنل کار می‌کند ولی CPU/RSS پروسه‌ها صفر می‌شود. Node.js برای خواندن usage نشست DSH لازم است (از قبل در پروژه استفاده می‌شود).
 

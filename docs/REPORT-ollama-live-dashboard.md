@@ -13,6 +13,8 @@
 > **به‌روزرسانی فاز ۲ (۰۰:۳۰):** token fields، telemetry (Ollama API + server.log + GPU/CPU/RAM + DSH usage)، `/api/live` و SSE پیاده شد. ۳۵ تست سبز. پنل ۸۷۷۱ ری‌استارت شد. جزئیات: [`PHASE2-RESULT-2026-12-08.md`](PHASE2-RESULT-2026-12-08.md).
 >
 > **به‌روزرسانی فاز ۳ (۰۰:۵۰):** صفحهٔ `/live` روی دادهٔ واقعی ساخته شد: EEG دو کانال، ECG رویدادمحور، Task Manager، KPI، بازهٔ ۱/۵/۱۵ دقیقه، Pause و export. اسکرین‌شات: [`docs/img/live-real.png`](img/live-real.png). جزئیات: [`PHASE3-RESULT-2026-12-08.md`](PHASE3-RESULT-2026-12-08.md).
+>
+> **به‌روزرسانی فاز ۴ (۰۱:۰۵):** هشدارهای VRAM/خطا/latency، تاریخچهٔ SQLite با retention ۷ روز و بازه‌های ۱/۶/۲۴ ساعت، cost تخمینی DeepSeek، تست‌های HTTP e2e و راهنمای [`LIVE-DASHBOARD.md`](LIVE-DASHBOARD.md) اضافه شدند. ۴۴ تست سبز؛ هر دو مخزن commit/push شدند. جزئیات: [`PHASE4-RESULT-2026-12-08.md`](PHASE4-RESULT-2026-12-08.md).
 
 ---
 
