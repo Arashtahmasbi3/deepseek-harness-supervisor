@@ -29,6 +29,7 @@ STATUS_FA = {
     "passed": "قبول",
     "failed": "رد",
     "blocked": "متوقف",
+    "unreviewed": "بدون بازبینی",
 }
 
 
@@ -299,16 +300,23 @@ def _force_rmtree(path: Path) -> None:
 
 
 def cmd_plan(args) -> int:
-    from . import planner
+    from . import planner, preflight
 
     project = Project(args.project)
     if not project.goal_text():
         print("goal.md خالی است؛ اول هدف را بنویس.")
         return 1
+    ready, detail = preflight.check(project.section("judge"))
+    if not ready:
+        print(f"[plan] preflight failed: {detail}")
+        print("[plan] پلن ساخته نشد؛ داور/مدل محلی آماده نیست.  ollama list را بررسی کن.")
+        return 2
     print(f"[plan] project={project.name}")
     print(f"[plan] goal: {project.goal_text().splitlines()[0][:100]}")
     result = planner.build(project, rounds=args.rounds, from_raw=args.from_raw)
     plan, cov = result["plan"], result["coverage"]
+    if result.get("unreviewed"):
+        print("\n⚠ هشدار: داور در دسترس نبود؛ پلن بدون بازبینی اولاما ذخیره شد (unreviewed=true).")
 
     print("")
     for phase in plan["phases"]:
@@ -411,11 +419,12 @@ def cmd_sync(args) -> int:
 def cmd_guard(args) -> int:
     from . import guard
 
+    model = args.model or None
     if args.once:
-        ok = guard.ensure()
-        print("[guard] up" if ok else "[guard] FAILED")
+        ok = guard.ensure(model=model)
+        print("[guard] up and ready" if ok else "[guard] NOT READY")
         return 0 if ok else 1
-    guard.watch(interval=args.interval)
+    guard.watch(interval=args.interval, model=model)
     return 0
 
 
@@ -578,6 +587,7 @@ def build_parser() -> argparse.ArgumentParser:
     guard_cmd = sub.add_parser("guard", help="زنده نگه داشتن اولاما (ری‌استارت خودکار)")
     guard_cmd.add_argument("--once", action="store_true")
     guard_cmd.add_argument("--interval", type=int, default=60)
+    guard_cmd.add_argument("--model", default="", help="مدل مورد انتظار داور (مثلاً qwen3:4b)")
     guard_cmd.set_defaults(func=cmd_guard)
 
     sync_all = sub.add_parser("sync-all", help="همگام‌سازی همهٔ چت‌های دارای سشن")

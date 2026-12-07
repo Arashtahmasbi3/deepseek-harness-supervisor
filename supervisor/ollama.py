@@ -50,6 +50,23 @@ def _post(url: str, payload: dict, timeout: float) -> dict:
         return json.loads(response.read().decode("utf-8"))
 
 
+def _usage(reply: dict) -> dict:
+    """Normalise Ollama's nanosecond counters into the event schema."""
+    def seconds(key: str) -> float:
+        try:
+            return round(float(reply.get(key) or 0) / 1e9, 3)
+        except (TypeError, ValueError):
+            return 0.0
+
+    return {
+        "prompt_eval_count": int(reply.get("prompt_eval_count") or 0),
+        "eval_count": int(reply.get("eval_count") or 0),
+        "eval_duration_s": seconds("eval_duration"),
+        "total_duration_s": seconds("total_duration"),
+        "load_duration_s": seconds("load_duration"),
+    }
+
+
 def _extract_json(text: str) -> dict | None:
     text = (text or "").strip()
     if not text:
@@ -125,7 +142,11 @@ class Judge:
                 last_error = "no parsable JSON"
                 continue
             verdict = str(parsed.get("verdict") or "review").lower()
-            activity.end("review", self.model, True, verdict, 1.0, time.monotonic() - started, str(parsed.get("reason") or "")[:200])
+            activity.end(
+                "review", self.model, True, verdict, 1.0,
+                time.monotonic() - started, str(parsed.get("reason") or "")[:200],
+                **_usage(reply),
+            )
             return parsed
         activity.end("review", self.model, False, "error", 0.0, time.monotonic() - started, last_error or "judge unavailable")
         return {"error": last_error or "judge unavailable"}
@@ -182,7 +203,10 @@ class Judge:
                 "gaps": [str(g).strip() for g in gaps if str(g).strip()][:3],
                 "raw": content[:500],
             }
-            activity.end("verdict", self.model, True, result["verdict"], result["confidence"], time.monotonic() - started, result["reason"])
+            activity.end(
+                "verdict", self.model, True, result["verdict"], result["confidence"],
+                time.monotonic() - started, result["reason"], **_usage(reply),
+            )
             return result
         activity.end("verdict", self.model, False, "error", 0.0, time.monotonic() - started, last_error or "judge failed")
         return {"error": last_error or "judge failed"}

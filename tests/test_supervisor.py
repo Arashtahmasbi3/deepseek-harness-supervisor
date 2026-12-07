@@ -9,12 +9,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import supervisor.settings as settings  # noqa: E402
-from supervisor import evidence, executor, gate, loop, plan, sandbox  # noqa: E402
+from supervisor import evidence, executor, gate, guard, loop, plan, preflight, sandbox  # noqa: E402
 from supervisor.settings import Project  # noqa: E402
 
 
@@ -100,8 +101,15 @@ class TestGate(unittest.TestCase):
         self.assertTrue(passed)
         self.assertEqual(note, ["g1"])
 
-    def test_advisor_tolerates_down_judge(self):
+    def test_advisor_blocks_down_judge_by_default(self):
         passed, note = gate.decide({"mode": "advisor"}, True, None, judge_error={"error": "down"})
+        self.assertFalse(passed)
+        self.assertTrue(any("بدون بازبینی" in n for n in note))
+
+    def test_advisor_can_opt_out_of_model_requirement(self):
+        passed, note = gate.decide(
+            {"mode": "advisor", "require_model": False}, True, None, judge_error={"error": "down"}
+        )
         self.assertTrue(passed)
         self.assertTrue(any("در دسترس نبود" in n for n in note))
 
@@ -129,6 +137,15 @@ class TestEnsureRepo(unittest.TestCase):
 
 
 class TestAdvisorRole(unittest.TestCase):
+    def setUp(self):
+        # The real preflight would call Ollama. Tests must be hermetic.
+        self._preflight = patch("supervisor.loop.preflight.check", return_value=(True, "test"))
+        self._preflight.start()
+        self.addCleanup(self._preflight.stop)
+        self._activity = patch("supervisor.loop.activity.note")
+        self._activity.start()
+        self.addCleanup(self._activity.stop)
+
     def test_negative_judge_does_not_block(self):
         class NegativeJudge:
             def verdict(self, digest, note=""):
@@ -143,7 +160,19 @@ class TestAdvisorRole(unittest.TestCase):
         finally:
             loop.Judge.verdict = original_judge
 
-    def test_down_judge_does_not_block(self):
+    def test_missing_model_blocks_and_marks_unreviewed(self):
+        with patch("supervisor.loop.preflight.check", return_value=(False, "model missing")):
+            summary = loop.tick(make_project(judge_mode="advisor"))
+        self.assertFalse(summary["passed"], summary)
+        self.assertEqual(summary.get("blocked_by"), "judge_unavailable")
+        self.assertTrue(summary.get("unreviewed"))
+        state = json.loads(
+            (settings.ROOT / "projects" / "t" / "state" / "state.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(state["steps"]["s1"]["status"], "unreviewed")
+        self.assertEqual(state["steps"]["s1"]["attempts"], 0)
+
+    def test_judge_goes_down_mid_tick_marks_unreviewed(self):
         class DownJudge:
             def verdict(self, digest, note=""):
                 return {"error": "connection refused"}
@@ -152,11 +181,16 @@ class TestAdvisorRole(unittest.TestCase):
         loop.Judge.verdict = DownJudge.verdict
         try:
             summary = loop.tick(make_project(judge_mode="advisor"))
-            self.assertTrue(summary["passed"], summary)
-            self.assertFalse(summary.get("blocked_by"))
-            self.assertTrue(summary.get("advisor"))
         finally:
             loop.Judge.verdict = original_judge
+        self.assertFalse(summary["passed"], summary)
+        self.assertEqual(summary.get("blocked_by"), "judge_unavailable")
+        self.assertTrue(summary.get("unreviewed"))
+        state = json.loads(
+            (settings.ROOT / "projects" / "t" / "state" / "state.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(state["steps"]["s1"]["status"], "unreviewed")
+        self.assertEqual(state["steps"]["s1"]["attempts"], 0)
 
     def test_commit_failure_fails_the_step(self):
         original_judge = loop.Judge.verdict
@@ -171,6 +205,89 @@ class TestAdvisorRole(unittest.TestCase):
         finally:
             loop.Judge.verdict = original_judge
             evidence.commit_step = original
+
+
+class _FakeResponse:
+    def __init__(self, payload):
+        self._payload = json.dumps(payload).encode("utf-8")
+
+    def read(self):
+        return self._payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+class TestGuard(unittest.TestCase):
+    def test_tags_and_model_readiness(self):
+        payload = {"models": [{"name": "qwen3:4b"}]}
+        with patch("supervisor.guard.urllib.request.urlopen", return_value=_FakeResponse(payload)):
+            self.assertEqual(guard.models(), payload["models"])
+            self.assertTrue(guard.is_up())
+            ok, detail = guard.is_ready("qwen3:4b")
+            self.assertTrue(ok, detail)
+            ok, detail = guard.is_ready("qwen3:8b")
+            self.assertFalse(ok)
+            self.assertIn("missing", detail)
+
+    def test_unreachable_api(self):
+        with patch("supervisor.guard.urllib.request.urlopen", side_effect=OSError("down")):
+            self.assertIsNone(guard.models())
+            self.assertFalse(guard.is_up())
+
+    def test_up_but_model_missing_does_not_restart(self):
+        with patch("supervisor.guard.is_up", return_value=True), \
+             patch("supervisor.guard.is_ready", return_value=(False, "model missing")), \
+             patch("supervisor.guard.start_app") as start:
+            self.assertFalse(guard.ensure(model="qwen3:8b"))
+            start.assert_not_called()
+
+    def test_start_app_does_not_spawn_a_second_process(self):
+        with patch("supervisor.guard._ollama_process_running", return_value=True), \
+             patch("supervisor.guard.subprocess.Popen") as popen:
+            self.assertFalse(guard.start_app())
+            popen.assert_not_called()
+
+
+class TestPreflight(unittest.TestCase):
+    def test_disabled_judge_is_ready(self):
+        ok, _ = preflight.check({"enabled": False})
+        self.assertTrue(ok)
+
+    def test_require_model_false_is_ready(self):
+        ok, _ = preflight.check({"require_model": False})
+        self.assertTrue(ok)
+
+    def test_missing_model_is_not_ready_and_recorded(self):
+        class FakeJudge:
+            model = "qwen3:8b"
+
+            def ping(self):
+                return False, "model 'qwen3:8b' missing"
+
+        with patch("supervisor.preflight.Judge", return_value=FakeJudge()), \
+             patch("supervisor.preflight.activity.end") as record:
+            ok, detail = preflight.check({"model": "qwen3:8b"})
+        self.assertFalse(ok)
+        self.assertIn("missing", detail)
+        record.assert_called_once()
+
+
+class TestRunnerPreflight(unittest.TestCase):
+    def test_run_blocks_before_executor_when_judge_missing(self):
+        from supervisor.runner import Supervisor
+
+        project = make_project(judge_mode="advisor", git_enabled=False)
+        with patch("supervisor.runner.preflight.check", return_value=(False, "model missing")):
+            supervisor = Supervisor(project)
+            supervisor.run()
+        snapshot = supervisor.snapshot()
+        self.assertEqual(snapshot["phase"], "blocked")
+        self.assertEqual(snapshot["stats"]["executor_calls"], 0)
+        self.assertTrue((project.state_dir / "NEXT-ACTION.md").is_file())
 
 
 if __name__ == "__main__":

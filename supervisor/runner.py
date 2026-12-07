@@ -7,11 +7,20 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import docs, evidence, executor, gate
+from . import docs, evidence, executor, gate, preflight
 from .ollama import Judge
 from .plan import load_plan, validate
 from .settings import Project
-from .state import STEPS_BLOCKED, STEPS_FAILED, STEPS_PASSED, STEPS_PENDING, STEPS_RUNNING, Store, now
+from .state import (
+    STEPS_BLOCKED,
+    STEPS_FAILED,
+    STEPS_PASSED,
+    STEPS_PENDING,
+    STEPS_RUNNING,
+    STEPS_UNREVIEWED,
+    Store,
+    now,
+)
 
 PHASE_FA_NAME = {
     "idle": "آماده",
@@ -67,6 +76,32 @@ class Supervisor:
         self.t0 = time.monotonic()
         self.store.data["started_at"] = self.store.data.get("started_at") or now()
         self.store.set_phase("running", "")
+        judge_cfg = self.project.section("judge")
+        current = next((s for s in self.steps if self.store.step(s.id)["status"] != STEPS_PASSED), None)
+        if self.judge.enabled and current is not None:
+            ready, detail = preflight.check(judge_cfg, use_judge=True)
+            if not ready:
+                action = preflight.write_action(self.project, current.id, current.title, detail)
+                self.store.set_phase("blocked", f"داور در دسترس نیست: {str(detail)[:200]}")
+                self.store.log("preflight", f"{current.id}: {str(detail)[:200]}")
+                self.store.data["preflight_action"] = str(action)
+                self.store.save()
+                self._write_report()
+                return
+            # The judge is back: reopen steps that were left unreviewed by an
+            # earlier infrastructure failure so they can be reviewed now.
+            reopened = False
+            for step in self.steps:
+                state = self.store.step(step.id)
+                if state["status"] == STEPS_UNREVIEWED:
+                    state["status"] = STEPS_PENDING
+                    state["reason"] = ""
+                    state["gaps"] = []
+                    state["finished_at"] = None
+                    reopened = True
+            if reopened:
+                self.store.save()
+                self.store.log("preflight", "reopened unreviewed step(s) after judge recovery")
         if self.git_cfg.get("enabled", True):
             repo_ok, repo_msg = evidence.ensure_repo(self.project.workspace, self.git_cfg)
             self.store.log("git", repo_msg)
@@ -101,6 +136,9 @@ class Supervisor:
             state = self.store.step(step.id)
             if state["status"] == STEPS_PASSED:
                 continue
+            if state["status"] == STEPS_UNREVIEWED:
+                self._finish("blocked", "داور در دسترس نیست — مرحله بدون بازبینی است")
+                return False
             if self._over_budget():
                 return False
             while state["attempts"] < int(self.limits.get("max_attempts_per_step", 2)):
@@ -108,6 +146,9 @@ class Supervisor:
                     return False
                 self._attempt(step)
                 state = self.store.step(step.id)
+                if state["status"] == STEPS_UNREVIEWED:
+                    self._finish("blocked", "داور در دسترس نیست — مرحله بدون بازبینی است")
+                    return False
                 if self.fatal:
                     self._finish("error", self.fatal)
                     return False
@@ -281,6 +322,21 @@ class Supervisor:
             self.project.section("judge"), result.ok and machine_ok, verdict, judge_error
         )
         state["advisor"] = advisor_note
+
+        judge_cfg = self.project.section("judge")
+        require_model = bool(judge_cfg.get("require_model", True))
+        if judge_error and require_model:
+            detail = str(judge_error.get("error") or "judge unavailable")
+            state["status"] = STEPS_UNREVIEWED
+            state["verdict"] = "error"
+            state["confidence"] = 0.0
+            state["reason"] = "داور در دسترس نبود — بدون بازبینی"
+            state["gaps"] = [detail[:200]]
+            state["finished_at"] = now()
+            self.store.save()
+            self.store.log("unreviewed", f"{step.id}: {detail[:200]}")
+            self._record_attempt(step, state, result, files, False)
+            return
 
         state["verdict"] = verdict.get("verdict")
         state["confidence"] = verdict.get("confidence")
@@ -519,7 +575,8 @@ class Supervisor:
             counts = self.store.counts()
             lines.append(
                 f"مراحل: {counts['total']} | قبول {counts['passed']} | رد {counts['failed']} "
-                f"| متوقف {counts['blocked']} | باقی {counts['pending']}"
+                f"| متوقف {counts['blocked']} | بدون بازبینی {counts.get('unreviewed', 0)} "
+                f"| باقی {counts['pending']}"
             )
             stats = self.store.data["stats"]
             lines.append(

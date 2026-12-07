@@ -1,0 +1,4 @@
+# Runtime dependencies for the live telemetry panel.
+# Node.js 22+ is also required for the DSH session usage parser
+# (supervisor/zstd_usage.js); the harness already depends on it.
+psutil>=5.9

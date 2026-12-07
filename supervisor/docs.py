@@ -25,6 +25,7 @@ STATUS_FA = {
     "passed": "قبول",
     "failed": "رد",
     "blocked": "متوقف",
+    "unreviewed": "بدون بازبینی",
 }
 
 MASTER_TEMPLATE = """# مستر پرامپت پروژه
@@ -174,7 +175,7 @@ def write_checklist(project, steps, store) -> None:
         (sid, gap)
         for sid, state in data["steps"].items()
         for gap in (state.get("gaps") or [])
-        if state["status"] in {"failed", "blocked"}
+        if state["status"] in {"failed", "blocked", "unreviewed"}
     ]
     lines += ["## ۳. ایرادهای باز (از دید داور و بررسی ماشینی)", ""]
     if open_gaps:

@@ -1,8 +1,14 @@
-"""Keep the local judge alive.
+"""Keep the local judge alive — and make sure it is actually usable.
 
-Ollama died twice today on its own; every death turned a supervisor tick into
-"judge unavailable" and the loop stalled. This guard checks the API every
-`interval` seconds and restarts the app when it is down.
+The old guard only checked `/api/version`. That endpoint answers 200 even when
+the model registry is empty, so the guard happily printed "ollama is back"
+while every judge call returned 404. This version:
+
+- checks `/api/tags` (the API health that matters for the judge),
+- verifies the expected model when one is supplied,
+- never spawns a second Ollama process when one is already running,
+- does not restart a healthy API just because a model is missing,
+- backs off on repeated failures instead of restarting every 45 seconds.
 """
 
 from __future__ import annotations
@@ -33,16 +39,64 @@ def _resolve() -> list[str] | None:
     return None
 
 
-def is_up(timeout: float = 4.0) -> bool:
+def models(timeout: float = 4.0) -> list[dict] | None:
+    """Return the local model list, or None when the API is unreachable."""
     try:
-        with urllib.request.urlopen(BASE + "/api/version", timeout=timeout) as response:
-            json.loads(response.read().decode("utf-8"))
-        return True
+        with urllib.request.urlopen(BASE + "/api/tags", timeout=timeout) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except Exception:  # noqa: BLE001 - health check must never crash the watcher
+        return None
+    items = data.get("models")
+    return items if isinstance(items, list) else []
+
+
+def is_up(timeout: float = 4.0) -> bool:
+    """True when the API answers AND the model registry is readable."""
+    return models(timeout) is not None
+
+
+def is_ready(model: str | None = None, timeout: float = 4.0) -> tuple[bool, str]:
+    """Check the API and, when model is set, that the model is installed."""
+    items = models(timeout)
+    if items is None:
+        return False, f"Ollama unreachable at {BASE}"
+    names = [str(item.get("name") or "") for item in items if isinstance(item, dict)]
+    if not model:
+        if not names:
+            return False, "Ollama is up but the model registry is empty"
+        return True, f"Ollama ready ({len(names)} local model(s): {', '.join(names)})"
+    if model not in names:
+        return False, f"model {model!r} missing; installed: {', '.join(names) or 'none'}"
+    return True, f"{model} ready ({len(names)} local models)"
+
+
+def _process_running(image: str) -> bool:
+    """Best-effort Windows process check without adding a dependency."""
+    if os.name != "nt":
+        return False
+    try:
+        result = subprocess.run(
+            ["tasklist", "/FI", f"IMAGENAME eq {image}", "/NH"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=8,
+        )
     except Exception:  # noqa: BLE001
         return False
+    return image.lower() in (result.stdout or "").lower()
+
+
+def _ollama_process_running() -> bool:
+    return _process_running("ollama app.exe") or _process_running("ollama.exe")
 
 
 def start_app() -> bool:
+    """Start Ollama only when no Ollama process is already alive."""
+    if _ollama_process_running():
+        print("[guard] an Ollama process is already running; not spawning another")
+        return False
     command = _resolve()
     if command is None:
         print(
@@ -63,30 +117,63 @@ def start_app() -> bool:
         return False
 
 
-def ensure(timeout: float = 25.0) -> bool:
-    """Return True when the API answers, restarting the app if needed."""
+def ensure(timeout: float = 25.0, model: str | None = None) -> bool:
+    """Return True only when the API is up and the model is usable.
+
+    A live API with a missing model is *not* restarted: restarting cannot
+    recreate a model, and it only drops keep-alive/loaded models. It is
+    reported as not ready instead.
+    """
     if is_up():
-        return True
+        ok, detail = is_ready(model)
+        if ok:
+            return True
+        print(f"[guard] ollama is up but not ready: {detail}")
+        return False
+
     print("[guard] ollama is down — restarting ...")
-    start_app()
+    if _ollama_process_running():
+        print("[guard] ollama process exists but the API is down; waiting for it")
+    else:
+        start_app()
+
     deadline = time.time() + timeout
+    last = ""
     while time.time() < deadline:
         time.sleep(1.5)
         if is_up():
-            print("[guard] ollama is back")
-            return True
-    print("[guard] restart timed out")
+            ok, detail = is_ready(model)
+            if ok:
+                print("[guard] ollama is back and ready")
+                return True
+            last = detail
+    print(f"[guard] restart timed out ({last or 'API did not become ready'})")
     return False
 
 
-def watch(interval: int = 60) -> None:
-    print(f"[guard] watching {BASE} every {interval}s")
+def watch(interval: int = 60, model: str | None = None) -> None:
+    """Watch forever with exponential backoff on repeated failures."""
+    failures = 0
+    delay = max(15, int(interval))
+    print(f"[guard] watching {BASE} every {delay}s" + (f"; model={model}" if model else ""))
     while True:
         try:
-            ensure()
+            ok = ensure(model=model)
         except KeyboardInterrupt:
             print("\n[guard] stopped")
             return
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 - keep the watcher alive
             print(f"[guard] error: {exc}")
-        time.sleep(max(15, interval))
+            ok = False
+        if ok:
+            failures = 0
+            delay = max(15, int(interval))
+        else:
+            failures += 1
+            delay = min(300, max(15, int(interval)) * (2 ** min(failures, 4)))
+        print(f"[guard] next check in {delay}s")
+        try:
+            time.sleep(delay)
+        except KeyboardInterrupt:
+            print("\n[guard] stopped")
+            return

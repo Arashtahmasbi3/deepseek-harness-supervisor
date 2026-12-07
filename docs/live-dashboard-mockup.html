@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پنل زندهٔ فعالیت — DeepSeek × Ollama (پیش‌نمایش)</title>
+<style>
+  @font-face{font-family:'Vazirmatn';src:url('./fonts/Vazirmatn-400.woff2') format('woff2');font-weight:400;font-display:swap}
+  @font-face{font-family:'Vazirmatn';src:url('./fonts/Vazirmatn-700.woff2') format('woff2');font-weight:700;font-display:swap}
+  @font-face{font-family:'Vazirmatn Latin';src:url('./fonts/Vazirmatn-Latin-400.woff2') format('woff2');font-weight:400;font-display:swap}
+
+  :root{
+    --bg:#070d18; --card:#0f1726; --card2:#111c2e; --line:#1e2b40;
+    --ink:#e6eefb; --muted:#8fa0b8; --dim:#5f7088;
+    --violet:#a78bfa; --teal:#2dd4bf; --amber:#fbbf24; --red:#f87171;
+    --green:#34d399; --blue:#60a5fa;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Vazirmatn,'Segoe UI',Tahoma,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 600px at 82% -10%, rgba(124,58,237,.16), transparent 62%),
+      radial-gradient(900px 520px at 8% 112%, rgba(20,184,166,.11), transparent 62%),
+      var(--bg);
+    min-height:100vh;
+    font-size:13px;
+    overflow-x:hidden;
+  }
+  .app{max-width:1580px;margin:0 auto;padding:12px 18px 8px}
+  .num{font-family:'Vazirmatn Latin',Vazirmatn,monospace;font-variant-numeric:tabular-nums}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:8px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:38px;height:38px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(135deg,rgba(167,139,250,.22),rgba(45,212,191,.16));
+    border:1px solid rgba(167,139,250,.35);
+    display:grid;place-items:center;box-shadow:0 0 24px rgba(124,58,237,.18)
+  }
+  .logo svg{width:22px;height:22px}
+  h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+  .sub{color:var(--muted);font-size:11.5px;margin-top:3px;white-space:nowrap}
+  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .ctl{
+    background:rgba(17,28,46,.85);color:var(--ink);border:1px solid var(--line);
+    border-radius:9px;padding:7px 10px;font-family:inherit;font-size:11.5px;outline:none;cursor:pointer
+  }
+  .ctl:hover{border-color:#2b3d59}
+  .live{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11.5px}
+  .live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+  .clock{font-size:12px;color:var(--muted);letter-spacing:.4px}
+
+  /* ---------- status strip ---------- */
+  .strip{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    background:linear-gradient(180deg,rgba(17,28,46,.72),rgba(15,23,38,.72));
+    border:1px solid var(--line);border-radius:12px;padding:7px 10px;margin-bottom:10px;
+  }
+  .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:11.5px;color:var(--muted);background:rgba(7,13,24,.35)}
+  .pill b{color:var(--ink);font-weight:700}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:0 0 auto}
+  .pill.ok .dot{background:var(--green);box-shadow:0 0 8px rgba(52,211,153,.8)}
+  .pill.warn .dot{background:var(--amber);box-shadow:0 0 8px rgba(251,191,36,.8)}
+  .pill.bad .dot{background:var(--red);box-shadow:0 0 8px rgba(248,113,113,.8)}
+  .pill.ok b{color:var(--green)} .pill.warn b{color:var(--amber)} .pill.bad b{color:var(--red)}
+  .strip .spacer{flex:1}
+
+  /* ---------- layout ---------- */
+  main{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:12px}
+  .left{display:grid;grid-template-rows:240px 150px 240px;gap:12px;min-width:0}
+  .right{display:grid;grid-template-rows:auto minmax(220px,1fr) auto;gap:12px;min-width:0}
+  .card{
+    background:linear-gradient(180deg,rgba(17,28,46,.92),rgba(12,20,34,.92));
+    border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden;
+    box-shadow:0 18px 40px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.03)
+  }
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px 0}
+  .card-t{font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px}
+  .card-t .tag{font-size:10px;color:var(--dim);font-weight:400;border:1px solid var(--line);border-radius:999px;padding:2px 7px}
+  .legend{display:flex;gap:10px;align-items:center;font-size:10.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .sw{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+  /* ---------- KPI ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .kpi{
+    background:linear-gradient(180deg,rgba(17,28,46,.9),rgba(12,20,34,.9));
+    border:1px solid var(--line);border-radius:11px;padding:8px 10px;min-width:0
+  }
+  .kpi .l{color:var(--muted);font-size:10.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .kpi .v{font-size:17px;font-weight:700;margin-top:3px;letter-spacing:-.3px;white-space:nowrap}
+  .kpi .s{font-size:10px;color:var(--dim);margin-top:2px;white-space:nowrap}
+  .kpi.violet .v{color:var(--violet)} .kpi.teal .v{color:var(--teal)} .kpi.amber .v{color:var(--amber)}
+  .kpi.red .v{color:var(--red)} .kpi.green .v{color:var(--green)} .kpi.blue .v{color:var(--blue)}
+
+  /* ---------- charts ---------- */
+  .chartwrap{position:absolute;inset:34px 8px 6px 8px;direction:ltr}
+  canvas{display:block;width:100%;height:100%}
+  .eeg-row{position:absolute;left:10px;right:10px;display:grid;grid-template-columns:1fr;gap:0}
+  .eeg-row.a{top:36px;height:84px}
+  .eeg-row.b{top:142px;height:84px}
+  .eeg-label{position:absolute;top:-2px;right:0;display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--muted);z-index:2}
+  .eeg-label b{font-size:11px;color:var(--ink)}
+  .eeg-val{font-size:11px;color:var(--violet);font-weight:700;margin-right:6px}
+  .eeg-row.b .eeg-val{color:var(--teal)}
+  .eeg-sub{position:absolute;left:0;top:-1px;font-size:10px;color:var(--dim)}
+  .eeg-canvas{position:absolute;inset:14px 0 0 0;direction:ltr}
+  .divider{position:absolute;left:14px;right:14px;top:132px;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+
+  .ecg-meta{position:absolute;top:30px;left:14px;z-index:2;direction:ltr;display:flex;align-items:baseline;gap:8px}
+  .ecg-meta .bpm{font-size:26px;font-weight:700;color:var(--teal);letter-spacing:-1px;line-height:1}
+  .ecg-meta .unit{font-size:10px;color:var(--dim);letter-spacing:1px}
+  .ecg-meta .rhythm{font-size:10px;color:var(--muted);margin-right:8px}
+
+  .task-legend{display:flex;gap:10px;align-items:center;font-size:10.5px;color:var(--muted)}
+  .task-canvas{position:absolute;left:10px;right:160px;top:32px;bottom:58px;direction:ltr}
+  .vram-box{position:absolute;right:10px;top:34px;width:138px;font-size:10.5px;color:var(--muted)}
+  .vram-box .t{display:flex;justify-content:space-between;margin-bottom:5px}
+  .vram-box .t b{color:var(--ink);font-size:11px}
+  .meter{height:9px;border-radius:999px;background:#16233a;overflow:hidden;border:1px solid #223047}
+  .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:999px;transition:width .5s}
+  .procs{position:absolute;left:12px;right:12px;bottom:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+  .proc{display:grid;grid-template-columns:52px 1fr 40px;align-items:center;gap:7px;font-size:10.5px;color:var(--muted)}
+  .proc .bar{height:5px;border-radius:999px;background:#16233a;overflow:hidden}
+  .proc .bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:999px;transition:width .5s}
+  .proc b{color:var(--ink);font-weight:400;text-align:left;direction:ltr}
+
+  /* ---------- right column ---------- */
+  .models{padding-bottom:10px}
+  .model{display:flex;align-items:center;justify-content:space-between;padding:7px 13px;border-top:1px solid rgba(30,43,64,.55);font-size:11.5px}
+  .model:first-of-type{border-top:0}
+  .model .name{display:flex;align-items:center;gap:7px;min-width:0}
+  .model .name b{font-weight:700;font-size:11.5px}
+  .model .meta{color:var(--dim);font-size:10px}
+  .state{font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid}
+  .state.ok{color:var(--green);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+  .state.no{color:var(--red);border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08)}
+  .state.warn{color:var(--amber);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+  .registry{display:flex;align-items:center;justify-content:space-between;padding:8px 13px;border-top:1px solid rgba(30,43,64,.55);color:var(--muted);font-size:10.5px}
+  .registry b{color:var(--red)}
+
+  .feed{display:flex;flex-direction:column;min-height:0}
+  .feed-h{display:flex;align-items:center;justify-content:space-between;padding:10px 13px 8px;border-bottom:1px solid rgba(30,43,64,.6)}
+  .feed-list{overflow:auto;padding:2px 6px 6px;min-height:0;scrollbar-width:thin;scrollbar-color:#24344d transparent}
+  .ev{
+    display:grid;grid-template-columns:58px 1fr 52px 46px;gap:6px;align-items:center;
+    padding:7px 7px;border-radius:8px;font-size:10.8px;color:var(--muted);
+    border-bottom:1px solid rgba(30,43,64,.38)
+  }
+  .ev:hover{background:rgba(30,43,64,.25)}
+  .ev .t{color:var(--dim);font-size:10px;direction:ltr;text-align:left}
+  .ev .k{display:flex;align-items:center;gap:6px;min-width:0}
+  .ev .k b{color:var(--ink);font-weight:700;font-size:10.8px}
+  .ev .k .tag{font-size:9px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 5px;white-space:nowrap}
+  .ev .s{font-weight:700;text-align:center;font-size:10px}
+  .ev .s.pass{color:var(--green)} .ev .s.fail{color:var(--amber)} .ev .s.error{color:var(--red)}
+  .ev .lat{color:var(--muted);font-size:10px;text-align:left;direction:ltr}
+  .ev.new{animation:flash .9s ease-out}
+  @keyframes flash{0%{background:rgba(167,139,250,.22)}100%{background:transparent}}
+
+  .notes{padding:10px 13px 12px;color:var(--muted);font-size:10.8px;line-height:1.75}
+  .notes b{color:var(--ink)}
+  .notes .kbd{font-family:'Vazirmatn Latin',monospace;background:#0b1422;border:1px solid var(--line);border-radius:4px;padding:1px 4px;font-size:10px;color:var(--ink);direction:ltr;display:inline-block}
+
+  /* ---------- alert ---------- */
+  .alert{
+    display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;padding:9px 12px;border-radius:11px;
+    border:1px solid rgba(248,113,113,.38);background:linear-gradient(90deg,rgba(248,113,113,.13),rgba(248,113,113,.04));
+    color:#ffd9d9;font-size:11.5px;line-height:1.7
+  }
+  .alert.warn{border-color:rgba(251,191,36,.38);background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.03));color:#ffe9b3}
+  .alert.hidden{display:none}
+  .alert .ic{width:24px;height:24px;border-radius:8px;background:rgba(248,113,113,.18);display:grid;place-items:center;flex:0 0 auto;font-size:13px}
+  .alert.warn .ic{background:rgba(251,191,36,.18)}
+  .alert b{color:#fff}
+  .alert .small{display:block;color:rgba(255,255,255,.62);font-size:10.5px;margin-top:2px}
+
+  footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;color:var(--dim);font-size:10px}
+  .sim{display:inline-flex;align-items:center;gap:6px;border:1px dashed #2a3b56;border-radius:999px;padding:3px 8px;color:var(--muted)}
+  .sim i{width:6px;height:6px;border-radius:50%;background:var(--amber)}
+
+  @media (max-width:1180px){
+    main{grid-template-columns:1fr}
+    .right{grid-template-rows:auto auto auto}
+    .left{grid-template-rows:300px 190px 300px}
+    .kpis{grid-template-columns:repeat(3,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- top -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="url(#g)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs>
+          <path d="M3 12h3l2-5 3 10 2.5-7 2 4H21"/>
+        </svg>
+      </div>
+      <div>
+        <h1>پنل زندهٔ فعالیت — DeepSeek × Ollama</h1>
+        <div class="sub">موج مغز، ضربان رویدادها، و Task Manager در یک نگاه · نسخهٔ پیش‌نمایش طراحی</div>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="live"><i></i> زنده</span>
+      <span class="clock num" id="clock">--:--:--</span>
+      <select class="ctl" id="scenario" aria-label="سناریو">
+        <option value="healthy">سناریو: سلامت</option>
+        <option value="missing" selected>سناریو: مدل گم‌شده</option>
+        <option value="heavy">سناریو: بار سنگین</option>
+        <option value="down">سناریو: قطعی سرویس</option>
+      </select>
+      <select class="ctl" id="range" aria-label="بازهٔ زمانی">
+        <option value="60">۱ دقیقه</option>
+        <option value="300">۵ دقیقه</option>
+      </select>
+      <button class="ctl" id="pause" type="button">توقف</button>
+    </div>
+  </div>
+
+  <!-- status -->
+  <div class="strip">
+    <span class="pill bad" id="ollama-pill"><i class="dot"></i> اولاما: <b id="ollama-pill-t">سرویس بالا · ۰ مدل</b></span>
+    <span class="pill ok" id="judge-pill"><i class="dot"></i> داور: <b id="judge-pill-t">در دسترس نیست</b></span>
+    <span class="pill ok" id="ds-pill"><i class="dot"></i> DeepSeek: <b id="ds-pill-t">فعال · deepseek-flash</b></span>
+    <span class="pill warn" id="gpu-pill"><i class="dot"></i> GPU: <b id="gpu-pill-t">0% · 0/6144 MB</b></span>
+    <span class="spacer"></span>
+    <span class="pill"><i class="dot"></i> حالت: <b>advisor</b></span>
+    <span class="pill"><i class="dot"></i> پنل: <b>127.0.0.1:8771</b></span>
+  </div>
+
+  <!-- alert -->
+  <div class="alert" id="alert">
+    <div class="ic">!</div>
+    <div>
+      <b id="alert-title">مدل qwen3:8b در مخزن نیست</b>
+      <span class="small" id="alert-sub">هر فراخوانی داور ۴۰۴ می‌شود و در حالت advisor بی‌صدا skip می‌شود؛ تا وقتی مدل برنگردد، موج Ollama صفر می‌ماند.</span>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi violet"><div class="l"><span class="sw" style="background:var(--violet)"></span> توکن DeepSeek</div><div class="v num" id="kpi-ds">۰</div><div class="s" id="kpi-ds-s">input + output</div></div>
+    <div class="kpi teal"><div class="l"><span class="sw" style="background:var(--teal)"></span> توکن Ollama</div><div class="v num" id="kpi-ol">۰</div><div class="s" id="kpi-ol-s">prompt + eval</div></div>
+    <div class="kpi green"><div class="l"><span class="sw" style="background:var(--green)"></span> رویداد / دقیقه</div><div class="v num" id="kpi-ev">۰</div><div class="s">داوری + review</div></div>
+    <div class="kpi red"><div class="l"><span class="sw" style="background:var(--red)"></span> نرخ خطا</div><div class="v num" id="kpi-err">۰٪</div><div class="s" id="kpi-err-s">۴۰۴ / timeout</div></div>
+    <div class="kpi amber"><div class="l"><span class="sw" style="background:var(--amber)"></span> VRAM</div><div class="v num" id="kpi-vram">۰٪</div><div class="s" id="kpi-vram-s">0 / 6144 MB</div></div>
+    <div class="kpi blue"><div class="l"><span class="sw" style="background:var(--blue)"></span> آخرین latency</div><div class="v num" id="kpi-lat">—</div><div class="s">ثانیه</div></div>
+  </div>
+
+  <!-- main -->
+  <main>
+    <section class="left">
+
+      <!-- EEG -->
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">نوار مغز — فعالیت شناختی <span class="tag">EEG</span></div>
+          <div class="legend">
+            <span><i class="sw" style="background:var(--violet)"></i> DeepSeek</span>
+            <span><i class="sw" style="background:var(--teal)"></i> Ollama</span>
+            <span style="color:var(--dim)">شاخص ۰–۱۰۰</span>
+          </div>
+        </div>
+        <div class="eeg-row a">
+          <div class="eeg-label"><b>DeepSeek</b><span class="eeg-val num" id="eeg-ds-val">۰</span><span style="color:var(--dim)">فکر/ابزار</span></div>
+          <div class="eeg-sub num" id="eeg-ds-sub">0 tok/s</div>
+          <div class="eeg-canvas"><canvas id="eeg-ds"></canvas></div>
+        </div>
+        <div class="divider"></div>
+        <div class="eeg-row b">
+          <div class="eeg-label"><b>Ollama</b><span class="eeg-val num" id="eeg-ol-val">۰</span><span style="color:var(--dim)">داور محلی</span></div>
+          <div class="eeg-sub num" id="eeg-ol-sub">0 tok/s</div>
+          <div class="eeg-canvas"><canvas id="eeg-ol"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ECG -->
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">نوار ضربان — رویدادها <span class="tag">ECG · Lead II</span></div>
+          <div class="legend">
+            <span><i class="sw" style="background:var(--green)"></i> pass</span>
+            <span><i class="sw" style="background:var(--red)"></i> error</span>
+            <span style="color:var(--dim)">ارتفاع = latency</span>
+          </div>
+        </div>
+        <div class="ecg-meta">
+          <span class="bpm num" id="bpm">۰</span><span class="unit">BPM</span>
+          <span class="rhythm" id="rhythm">—</span>
+        </div>
+        <div class="chartwrap"><canvas id="ecg"></canvas></div>
+      </div>
+
+      <!-- Task Manager -->
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">Task Manager — فشار منابع <span class="tag">System</span></div>
+          <div class="task-legend">
+            <span><i class="sw" style="background:var(--amber)"></i> CPU</span>
+            <span><i class="sw" style="background:var(--blue)"></i> RAM</span>
+            <span><i class="sw" style="background:var(--teal)"></i> GPU</span>
+          </div>
+        </div>
+        <div class="task-canvas"><canvas id="task"></canvas></div>
+        <div class="vram-box">
+          <div class="t"><span>VRAM</span><b class="num" id="vram-t">0 / 6144</b></div>
+          <div class="meter"><i id="vram-bar"></i></div>
+          <div class="t" style="margin-top:8px"><span>فشار کل</span><b class="num" id="pressure">۰٪</b></div>
+          <div class="meter"><i id="pressure-bar" style="background:linear-gradient(90deg,var(--blue),var(--red))"></i></div>
+        </div>
+        <div class="procs">
+          <div class="proc"><span>Ollama</span><div class="bar"><i id="p-ol"></i></div><b id="p-ol-v">0%</b></div>
+          <div class="proc"><span>DSH</span><div class="bar"><i id="p-ds" style="background:var(--violet)"></i></div><b id="p-ds-v">0%</b></div>
+          <div class="proc"><span>Chrome</span><div class="bar"><i id="p-ch" style="background:var(--amber)"></i></div><b id="p-ch-v">0%</b></div>
+          <div class="proc"><span>Python</span><div class="bar"><i id="p-py" style="background:var(--teal)"></i></div><b id="p-py-v">0%</b></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="right">
+      <!-- models -->
+      <div class="card models">
+        <div class="card-h">
+          <div class="card-t">وضعیت مدل‌ها <span class="tag">registry</span></div>
+          <span class="state no" id="registry-state">۰ مدل</span>
+        </div>
+        <div id="model-list">
+          <div class="model"><div class="name"><b>qwen3:8b</b><span class="meta">۵٫۲۲GB · Q4_K_M</span></div><span class="state no">نصب نیست</span></div>
+          <div class="model"><div class="name"><b>qwen3:4b</b><span class="meta">۲٫۵GB · Q4_K_M</span></div><span class="state no">نصب نیست</span></div>
+          <div class="model"><div class="name"><b>qwen2.5-coder:14b</b><span class="meta">۱۴B · برای ۶GB مناسب نیست</span></div><span class="state no">نصب نیست</span></div>
+        </div>
+        <div class="registry"><span>مخزن مؤثر</span><b class="num" style="font-size:10px">C:\Users\Arash\.ollama\models</b></div>
+      </div>
+
+      <!-- feed -->
+      <div class="card feed">
+        <div class="feed-h">
+          <div class="card-t">آخرین رویدادها <span class="tag">judge</span></div>
+          <span style="font-size:10px;color:var(--dim)">logs/ollama-activity.jsonl</span>
+        </div>
+        <div class="feed-list" id="feed"></div>
+      </div>
+
+      <!-- notes -->
+      <div class="card notes">
+        <b>چرا این سه لایه؟</b><br>
+        موج مغز «حجم فکر» را نشان می‌دهد، ضربان «ریتم و سنگینی رویداد» را، و Task Manager «هزینهٔ واقعی منابع» را.
+        عددهای خام (<span class="kbd">tok/s</span>، <span class="kbd">latency</span>، <span class="kbd">VRAM</span>) کنار موج‌ها می‌آیند تا نمودار قابل راستی‌آزمایی باشد.
+        <div style="margin-top:6px;color:var(--dim)">این صفحه دادهٔ شبیه‌سازی‌شده دارد؛ نسخهٔ واقعی از <span class="kbd">/api/live</span> و SSE می‌خواند.</div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span class="sim"><i></i> پیش‌نمایش طراحی — دادهٔ شبیه‌سازی‌شده (Simulation)</span>
+    <span>DeepSeek × Ollama · Local only · 127.0.0.1</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const fmt = new Intl.NumberFormat('en-US');
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const rand = (a,b) => a + Math.random()*(b-a);
+
+  const COL = {
+    violet:'#a78bfa', teal:'#2dd4bf', amber:'#fbbf24', red:'#f87171',
+    green:'#34d399', blue:'#60a5fa', grid:'rgba(148,163,184,.075)', dim:'#5f7088'
+  };
+
+  const S = {
+    scenario:'missing', paused:false, windowSec:60,
+    now:0, t0:0, nextBeat:0,
+    series:{ds:[],ol:[],cpu:[],ram:[],gpu:[],vram:[]},
+    beats:[], events:[],
+    tokens:{dsIn:0,dsOut:0,dsCache:0,olPrompt:0,olEval:0},
+    last:{dsOut:0,olEval:0,t:0},
+    bpm:0, lastLatency:null, requests:0, errors:0,
+    models:{q8:false,q4:false,q14:false}
+  };
+
+  const SCEN = {
+    healthy:{ds:[35,85],ol:[30,78],cpu:[14,36],ram:[40,48],gpu:[18,72],vram:[25,70],bpm:64,
+      dsIn:[900,2200],dsOut:[120,420],olEval:[60,240],olPrompt:[300,900],
+      evMin:7,evMax:11, errRatio:0.02, models:{q8:true,q4:true,q14:false}},
+    missing:{ds:[28,62],ol:[0,3],cpu:[4,10],ram:[36,42],gpu:[0,2],vram:[0,2],bpm:14,
+      dsIn:[400,1200],dsOut:[60,220],olEval:[0,0],olPrompt:[0,0],
+      evMin:4,evMax:7, errRatio:0.75, models:{q8:false,q4:false,q14:false}},
+    heavy:{ds:[55,96],ol:[62,96],cpu:[62,88],ram:[58,68],gpu:[82,99],vram:[88,97],bpm:112,
+      dsIn:[2200,5200],dsOut:[500,1400],olEval:[300,900],olPrompt:[1200,3200],
+      evMin:1.6,evMax:3.2, errRatio:0.12, models:{q8:true,q4:true,q14:false}},
+    down:{ds:[20,45],ol:[0,0],cpu:[3,7],ram:[34,40],gpu:[0,0],vram:[0,0],bpm:0,
+      dsIn:[200,700],dsOut:[30,140],olEval:[0,0],olPrompt:[0,0],
+      evMin:12,evMax:20, errRatio:1, models:{q8:false,q4:false,q14:false}}
+  };
+
+  /* ---------- canvas plumbing ---------- */
+  const canvases = {};
+  function fitCanvas(c){
+    const r = c.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.max(1, Math.round(r.width*dpr));
+    c.height = Math.max(1, Math.round(r.height*dpr));
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    c._w = r.width; c._h = r.height;
+    return ctx;
+  }
+  function ready(){
+    for (const id of ['eeg-ds','eeg-ol','ecg','task']){
+      const c = $(id);
+      canvases[id] = {el:c, ctx:fitCanvas(c)};
+    }
+    const ro = new ResizeObserver(() => {
+      for (const id in canvases){
+        const o = canvases[id];
+        o.ctx = fitCanvas(o.el);
+      }
+    });
+    for (const id in canvases) ro.observe(canvases[id].el);
+  }
+
+  function xOf(t, w){
+    const start = S.now - S.windowSec;
+    return ((t - start) / S.windowSec) * w;
+  }
+  function grid(ctx,w,h,rows=4,cols=8){
+    ctx.save();
+    ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
+    for(let i=0;i<=rows;i++){const y=Math.round(i*h/rows)+.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    for(let i=0;i<=cols;i++){const x=Math.round(i*w/cols)+.5;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+    ctx.restore();
+  }
+  function drawEEG(id, arr, color, baseline){
+    const o = canvases[id]; if(!o) return;
+    const {ctx,el} = o, w=el._w, h=el._h;
+    ctx.clearRect(0,0,w,h);
+    grid(ctx,w,h,2,8);
+    const pad = 6, mid = h*0.55, amp = h*0.36;
+    const pts = [];
+    for(const p of arr){
+      if(p.t < S.now - S.windowSec - 2) continue;
+      const x = xOf(p.t,w);
+      if(x < -20 || x > w+20) continue;
+      const y = mid - (p.v/100)*amp
+        + Math.sin(x*0.055 + p.t*1.7)*1.5
+        + Math.sin(x*0.17 + p.t*0.6)*0.7
+        + Math.sin(x*0.014 + p.t*0.23)*0.9;
+      pts.push([x, y]);
+    }
+    if(pts.length < 2) return;
+    // last live point
+    const lx = Math.min(w, xOf(S.now,w));
+    const lastV = arr.length ? arr[arr.length-1].v : 0;
+    pts.push([lx, mid - (lastV/100)*amp]);
+
+    const grad = ctx.createLinearGradient(0,mid-amp,0,mid+amp);
+    grad.addColorStop(0, color+'44'); grad.addColorStop(1, color+'00');
+
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length-1;i++){
+      const xc=(pts[i][0]+pts[i+1][0])/2, yc=(pts[i][1]+pts[i+1][1])/2;
+      ctx.quadraticCurveTo(pts[i][0],pts[i][1],xc,yc);
+    }
+    ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
+    ctx.strokeStyle=color; ctx.lineWidth=1.8; ctx.shadowColor=color; ctx.shadowBlur=9; ctx.stroke();
+    ctx.shadowBlur=0;
+    // fill
+    ctx.lineTo(pts[pts.length-1][0], h);
+    ctx.lineTo(pts[0][0], h);
+    ctx.closePath();
+    ctx.fillStyle=grad; ctx.fill();
+
+    // baseline
+    ctx.save();
+    ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(148,163,184,.18)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,mid); ctx.lineTo(w,mid); ctx.stroke();
+    ctx.restore();
+
+    // live dot
+    const ly = mid - (lastV/100)*amp;
+    ctx.beginPath(); ctx.arc(lx, ly, 3, 0, Math.PI*2);
+    ctx.fillStyle=color; ctx.shadowColor=color; ctx.shadowBlur=12; ctx.fill(); ctx.shadowBlur=0;
+  }
+
+  function beatShape(ctx, x, base, amp, color){
+    ctx.beginPath();
+    ctx.moveTo(x-11,base);
+    ctx.lineTo(x-8,base-amp*0.10);
+    ctx.lineTo(x-6,base);
+    ctx.lineTo(x-3,base+amp*0.14);
+    ctx.lineTo(x-1,base-amp);
+    ctx.lineTo(x+1.6,base+amp*0.28);
+    ctx.lineTo(x+4,base);
+    ctx.lineTo(x+7,base-amp*0.20);
+    ctx.lineTo(x+11,base);
+    ctx.strokeStyle=color; ctx.lineWidth=2; ctx.lineJoin='round';
+    ctx.shadowColor=color; ctx.shadowBlur=11; ctx.stroke(); ctx.shadowBlur=0;
+  }
+
+  function drawECG(){
+    const o = canvases.ecg; if(!o) return;
+    const {ctx,el}=o, w=el._w, h=el._h;
+    ctx.clearRect(0,0,w,h);
+    grid(ctx,w,h,4,10);
+    const base = h*0.62;
+    // baseline noise
+    ctx.beginPath();
+    for(let x=0;x<=w;x+=3){
+      const y = base + Math.sin(x*0.08 + S.now*2.2)*1.1 + Math.sin(x*0.31)*0.6;
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle='rgba(45,212,191,.22)'; ctx.lineWidth=1; ctx.stroke();
+
+    // beats
+    for(const b of S.beats){
+      if(b.t < S.now - S.windowSec - 1) continue;
+      const x = xOf(b.t,w);
+      if(x < -15 || x > w+15) continue;
+      const amp = b.amp;
+      const color = b.kind==='error' ? COL.red : (b.kind==='heavy' ? COL.amber : COL.teal);
+      beatShape(ctx,x,base,amp,color);
+    }
+    // sweep
+    const sx = xOf(S.now,w);
+    ctx.save();
+    const g = ctx.createLinearGradient(sx-40,0,sx,0);
+    g.addColorStop(0,'rgba(45,212,191,0)'); g.addColorStop(1,'rgba(45,212,191,.20)');
+    ctx.fillStyle=g; ctx.fillRect(sx-40,0,40,h);
+    ctx.strokeStyle='rgba(45,212,191,.55)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(sx,0); ctx.lineTo(sx,h); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTask(){
+    const o = canvases.task; if(!o) return;
+    const {ctx,el}=o, w=el._w, h=el._h;
+    ctx.clearRect(0,0,w,h);
+    grid(ctx,w,h,4,8);
+    const map = (v)=> h - (clamp(v,0,100)/100)*h;
+
+    function area(arr,color,fill){
+      if(arr.length<2) return;
+      const pts=[];
+      for(const p of arr){
+        if(p.t < S.now - S.windowSec - 2) continue;
+        const x=xOf(p.t,w); if(x<-20||x>w+20) continue;
+        pts.push([x,map(p.v)]);
+      }
+      if(pts.length<2) return;
+      const lx=Math.min(w,xOf(S.now,w)), lv=map(arr[arr.length-1].v);
+      pts.push([lx,lv]);
+      ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+      for(let i=1;i<pts.length-1;i++){
+        const xc=(pts[i][0]+pts[i+1][0])/2, yc=(pts[i][1]+pts[i+1][1])/2;
+        ctx.quadraticCurveTo(pts[i][0],pts[i][1],xc,yc);
+      }
+      ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
+      ctx.strokeStyle=color; ctx.lineWidth=1.6;
+      ctx.shadowColor=color; ctx.shadowBlur=7; ctx.stroke(); ctx.shadowBlur=0;
+      if(fill){
+        ctx.lineTo(pts[pts.length-1][0],h); ctx.lineTo(pts[0][0],h); ctx.closePath();
+        const g=ctx.createLinearGradient(0,0,0,h);
+        g.addColorStop(0,color+'22'); g.addColorStop(1,color+'00');
+        ctx.fillStyle=g; ctx.fill();
+      }
+    }
+    area(S.series.ram, COL.blue, true);
+    area(S.series.cpu, COL.amber, true);
+    area(S.series.gpu, COL.teal, true);
+
+    // 100% and 0 labels
+    ctx.fillStyle='rgba(143,160,184,.55)'; ctx.font='9px "Vazirmatn Latin", monospace';
+    ctx.fillText('100',4,10); ctx.fillText('0',4,h-4);
+  }
+
+  /* ---------- sampling ---------- */
+  function push(key, v){ S.series[key].push({t:S.now, v}); }
+
+  function seed(){
+    const sc = SCEN[S.scenario];
+    const start = S.now - 300;
+    for(let i=0;i<300;i++){
+      const t = start + i;
+      const w = 0.55 + 0.45*Math.sin(i/18 + (S.scenario==='missing'?0.4:0));
+      S.series.ds.push({t, v: clamp(rand(sc.ds[0],sc.ds[1])*w + rand(-4,4),0,100)});
+      S.series.ol.push({t, v: clamp(rand(sc.ol[0],sc.ol[1])*w + rand(-3,3),0,100)});
+      S.series.cpu.push({t, v: clamp(rand(sc.cpu[0],sc.cpu[1]) + rand(-2,2),0,100)});
+      S.series.ram.push({t, v: clamp(rand(sc.ram[0],sc.ram[1]) + rand(-1,1),0,100)});
+      S.series.gpu.push({t, v: clamp(rand(sc.gpu[0],sc.gpu[1]) + rand(-2,2),0,100)});
+      S.series.vram.push({t, v: clamp(rand(sc.vram[0],sc.vram[1]),0,100)});
+    }
+    // seed events
+    S.events = [];
+    S.beats = [];
+    const n = S.scenario==='missing' ? 5 : 4;
+    for(let i=0;i<n;i++){
+      const t = S.now - 12 - i*11;
+      const isErr = S.scenario==='missing' ? (i%2===0) : (S.scenario==='down');
+      S.events.push({
+        t, kind:'verdict', model:'qwen3:8b',
+        status: isErr ? 'error' : 'pass',
+        latency: isErr ? 0.03 : rand(3.2,6.5),
+        prompt: isErr?0:Math.round(rand(700,1300)), eval: isErr?0:Math.round(rand(60,180))
+      });
+      S.beats.push({t, amp: isErr?34:rand(18,28), kind:isErr?'error':'pass'});
+    }
+    for(let t = S.now - 300; t < S.now; t += 60/sc.bpm){
+      S.beats.push({t, amp:rand(14,22), kind:'pass'});
+    }
+    // tokens seed
+    S.tokens = {dsIn: 118400, dsOut: 17200, dsCache: 286000,
+                olPrompt: S.scenario==='missing'||S.scenario==='down'?0:86400,
+                olEval: S.scenario==='missing'||S.scenario==='down'?0:22800};
+    S.last = {dsOut:S.tokens.dsOut, olEval:S.tokens.olEval, t:S.now};
+    S.requests = 28; S.errors = S.scenario==='missing'?7:(S.scenario==='down'?9:1);
+    S.lastLatency = S.events.find(e=>e.status==='pass')?.latency ?? null;
+    S.nextBeat = S.now;
+    renderFeed();
+  }
+
+  function sample(){
+    const sc = SCEN[S.scenario];
+    const w = 0.6 + 0.4*Math.sin(S.now/9);
+    push('ds', clamp(rand(sc.ds[0],sc.ds[1])*w + rand(-4,4),0,100));
+    push('ol', clamp(rand(sc.ol[0],sc.ol[1])*w + rand(-3,3),0,100));
+    push('cpu', clamp(rand(sc.cpu[0],sc.cpu[1]) + rand(-2,2),0,100));
+    push('ram', clamp(rand(sc.ram[0],sc.ram[1]) + rand(-1,1),0,100));
+    push('gpu', clamp(rand(sc.gpu[0],sc.gpu[1]) + rand(-2,2),0,100));
+    push('vram', clamp(rand(sc.vram[0],sc.vram[1]),0,100));
+
+    S.tokens.dsIn += rand(sc.dsIn[0],sc.dsIn[1]);
+    S.tokens.dsOut += rand(sc.dsOut[0],sc.dsOut[1]);
+    S.tokens.dsCache += rand(sc.dsIn[0],sc.dsIn[1])*0.7;
+    S.tokens.olPrompt += rand(sc.olPrompt[0],sc.olPrompt[1]);
+    S.tokens.olEval += rand(sc.olEval[0],sc.olEval[1]);
+
+    // baseline beats
+    const interval = 60/Math.max(1,sc.bpm);
+    if(S.scenario!=='down'){
+      while(S.nextBeat <= S.now){
+        S.beats.push({t:S.nextBeat, amp:rand(14,22), kind:'pass'});
+        S.nextBeat += interval;
+      }
+    }
+
+    // random events
+    if(Math.random() < 1/rand(sc.evMin,sc.evMax)){
+      const err = Math.random() < sc.errRatio;
+      const ev = {
+        t:S.now, kind:'verdict', model:'qwen3:8b',
+        status: err?'error':'pass',
+        latency: err?0.03:rand(3.0,9.0),
+        prompt: err?0:Math.round(rand(700,1500)), eval: err?0:Math.round(rand(60,220))
+      };
+      S.events.unshift(ev);
+      S.beats.push({t:S.now, amp:err?36:rand(18,30), kind:err?'error':'pass'});
+      S.requests++; if(err) S.errors++;
+      S.lastLatency = ev.latency;
+      renderFeed();
+    }
+    if(S.events.length>60) S.events.length=60;
+    const cut = S.now - 320;
+    for(const k in S.series) S.series[k] = S.series[k].filter(p=>p.t>=cut);
+    S.beats = S.beats.filter(b=>b.t>=cut);
+  }
+
+  /* ---------- UI ---------- */
+  function renderFeed(){
+    const el = $('feed');
+    const rows = S.events.slice(0,8);
+    el.innerHTML = rows.map((e,i)=>{
+      const d = new Date(Date.now() - (S.now - e.t)*1000);
+      const hh = String(d.getHours()).padStart(2,'0'), mm=String(d.getMinutes()).padStart(2,'0'), ss=String(d.getSeconds()).padStart(2,'0');
+      const cls = e.status==='error'?'error':(e.status==='fail'?'fail':'pass');
+      const label = e.status==='error'?'error':(e.status==='fail'?'fail':'pass');
+      return `<div class="ev${i===0?' new':''}">
+        <span class="t num">${hh}:${mm}:${ss}</span>
+        <span class="k"><b>${e.kind}</b><span class="tag">${e.model}${e.eval?` · ${e.eval}t`:''}</span></span>
+        <span class="s ${cls}">${label}</span>
+        <span class="lat num">${e.status==='error'?'—':e.latency.toFixed(2)+'s'}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function renderStatus(){
+    const sc = SCEN[S.scenario];
+    S.models = sc.models;
+    const n = S.scenario==='down' ? '؟' : (S.models.q8||S.models.q4 ? (S.models.q8&&S.models.q4?'۲':'۱') : '۰');
+    const ollamaPill = $('ollama-pill');
+    ollamaPill.className = 'pill ' + (S.scenario==='down'?'bad':(S.models.q8||S.models.q4?'ok':'bad'));
+    $('ollama-pill-t').textContent = S.scenario==='down' ? 'قطع' : (S.models.q8||S.models.q4 ? `سرویس بالا · ${n} مدل` : 'سرویس بالا · ۰ مدل');
+
+    const judgePill = $('judge-pill');
+    judgePill.className = 'pill ' + ((S.models.q8||S.models.q4)?'ok':'bad');
+    $('judge-pill-t').textContent = (S.models.q8||S.models.q4) ? 'در دسترس' : 'در دسترس نیست';
+
+    const gpu = S.series.gpu.length ? S.series.gpu[S.series.gpu.length-1].v : 0;
+    const vram = S.series.vram.length ? S.series.vram[S.series.vram.length-1].v : 0;
+    $('gpu-pill-t').textContent = `${Math.round(gpu)}% · ${Math.round(vram/100*6144)}/6144 MB`;
+    $('gpu-pill').className = 'pill ' + (vram>88?'bad':(vram>65?'warn':'ok'));
+
+    const alert = $('alert');
+    if(S.scenario==='missing'){
+      alert.className='alert';
+      $('alert-title').textContent='مدل qwen3:8b در مخزن نیست';
+      $('alert-sub').textContent='هر فراخوانی داور ۴۰۴ می‌شود و در حالت advisor بی‌صدا skip می‌شود؛ تا وقتی مدل برنگردد، موج Ollama صفر می‌ماند.';
+    } else if(S.scenario==='down'){
+      alert.className='alert';
+      $('alert-title').textContent='سرویس اولاما پاسخ نمی‌دهد';
+      $('alert-sub').textContent='اتصال 11434 قطع است؛ داور در دسترس نیست و پنل باید وضعیت reconnect را نشان دهد.';
+    } else if(S.scenario==='heavy'){
+      alert.className='alert warn';
+      $('alert-title').textContent='VRAM در آستانهٔ اشباع است';
+      $('alert-sub').textContent='با ۶GB VRAM و مدل ۸b، latency بالا می‌رود و احتمال سرریز به CPU/OOM وجود دارد.';
+    } else {
+      alert.className='alert hidden';
+    }
+
+    $('registry-state').textContent = S.scenario==='down' ? 'نامشخص' : (S.models.q8||S.models.q4 ? `${(S.models.q8?1:0)+(S.models.q4?1:0)} مدل` : '۰ مدل');
+    $('registry-state').className = 'state ' + (S.models.q8||S.models.q4?'ok':'no');
+    const list = $('model-list');
+    const row = (name,meta,ok,note='') => `<div class="model"><div class="name"><b>${name}</b><span class="meta">${meta}</span></div><span class="state ${ok?'ok':'no'}">${ok?'آماده':(S.scenario==='down'?'نامشخص':'نصب نیست')}</span></div>`;
+    if(S.scenario==='down'){
+      list.innerHTML = row('qwen3:8b','۵٫۲۲GB · Q4_K_M',false)+row('qwen3:4b','۲٫۵GB · Q4_K_M',false)+row('qwen2.5-coder:14b','۱۴B · برای ۶GB مناسب نیست',false);
+    } else {
+      list.innerHTML = row('qwen3:8b','۵٫۲۲GB · Q4_K_M',S.models.q8)+row('qwen3:4b','۲٫۵GB · Q4_K_M',S.models.q4)+row('qwen2.5-coder:14b','۱۴B · برای ۶GB مناسب نیست',S.models.q14);
+    }
+    $('rhythm').textContent = S.scenario==='missing' ? 'ریتم: خطاهای ۴۰۴' : S.scenario==='down' ? 'ریتم: بدون سیگنال' : S.scenario==='heavy' ? 'ریتم: فشار بالا' : 'ریتم: پایدار';
+  }
+
+  function renderKPI(){
+    const ds = S.tokens.dsIn + S.tokens.dsOut;
+    const ol = S.tokens.olPrompt + S.tokens.olEval;
+    $('kpi-ds').textContent = fmt.format(Math.round(ds));
+    $('kpi-ol').textContent = fmt.format(Math.round(ol));
+    const dt = Math.max(1, S.now - S.last.t);
+    const dsRate = Math.max(0, (S.tokens.dsOut - S.last.dsOut)/dt*60);
+    const olRate = Math.max(0, (S.tokens.olEval - S.last.olEval)/dt*60);
+    $('kpi-ds-s').textContent = `${fmt.format(Math.round(dsRate))} tok/min out`;
+    $('kpi-ol-s').textContent = `${fmt.format(Math.round(olRate))} tok/min eval`;
+    const windowEvents = S.events.filter(e=>e.t >= S.now-60);
+    $('kpi-ev').textContent = fmt.format(windowEvents.length);
+    const errRate = S.requests? (S.errors/S.requests*100):0;
+    $('kpi-err').textContent = `${Math.round(errRate)}٪`;
+    $('kpi-err-s').textContent = `${S.errors} از ${S.requests} درخواست`;
+    const vram = S.series.vram.length?S.series.vram[S.series.vram.length-1].v:0;
+    $('kpi-vram').textContent = `${Math.round(vram)}٪`;
+    $('kpi-vram-s').textContent = `${Math.round(vram/100*6144)} / 6144 MB`;
+    $('kpi-lat').textContent = S.lastLatency==null?'—':S.lastLatency.toFixed(2);
+    $('eeg-ds-val').textContent = Math.round(S.series.ds[S.series.ds.length-1]?.v||0);
+    $('eeg-ol-val').textContent = Math.round(S.series.ol[S.series.ol.length-1]?.v||0);
+    $('eeg-ds-sub').textContent = `${fmt.format(Math.round(dsRate))} tok/min`;
+    $('eeg-ol-sub').textContent = `${fmt.format(Math.round(olRate))} tok/min`;
+    $('bpm').textContent = S.scenario==='down'?'0':Math.round(SCEN[S.scenario].bpm);
+    const vramBar = $('vram-bar'); vramBar.style.width = `${clamp(vram,0,100)}%`;
+    $('vram-t').textContent = `${Math.round(vram/100*6144)} / 6144`;
+    const pressure = clamp(0.6*vram + 0.25*(S.series.cpu.at(-1)?.v||0) + 0.15*(S.series.ram.at(-1)?.v||0),0,100);
+    $('pressure').textContent = `${Math.round(pressure)}٪`;
+    $('pressure-bar').style.width = `${pressure}%`;
+    const olv = S.scenario==='down'||S.scenario==='missing'?0.3:SCEN[S.scenario].cpu[0]*0.9;
+    const dsv = S.scenario==='down'?0.8:clamp((S.series.ds.at(-1)?.v||0)*0.04,0,8);
+    const chv = clamp(6 + (S.series.cpu.at(-1)?.v||0)*0.22,0,30);
+    const pyv = 1.2;
+    $('p-ol').style.width = `${clamp(olv,2,100)}%`; $('p-ol-v').textContent = `${olv.toFixed(1)}%`;
+    $('p-ds').style.width = `${clamp(dsv,2,100)}%`; $('p-ds-v').textContent = `${dsv.toFixed(1)}%`;
+    $('p-ch').style.width = `${clamp(chv,2,100)}%`; $('p-ch-v').textContent = `${chv.toFixed(1)}%`;
+    $('p-py').style.width = `${pyv}%`; $('p-py-v').textContent = `${pyv.toFixed(1)}%`;
+    S.last = {dsOut:S.tokens.dsOut, olEval:S.tokens.olEval, t:S.now};
+  }
+
+  /* ---------- loop ---------- */
+  let lastSample = 0;
+  function loop(){
+    if(!S.paused){
+      S.now = performance.now()/1000;
+      if(S.now - lastSample >= 1){ lastSample = S.now; sample(); renderKPI(); }
+    }
+    drawEEG('eeg-ds', S.series.ds, COL.violet);
+    drawEEG('eeg-ol', S.series.ol, COL.teal);
+    drawECG();
+    drawTask();
+    requestAnimationFrame(loop);
+  }
+
+  function setScenario(name){
+    S.scenario = name;
+    S.now = performance.now()/1000;
+    S.t0 = S.now;
+    S.series = {ds:[],ol:[],cpu:[],ram:[],gpu:[],vram:[]};
+    S.events = []; S.beats = [];
+    S.requests = 18; S.errors = 0;
+    seed();
+    renderStatus();
+    renderKPI();
+  }
+
+  function boot(){
+    ready();
+    S.now = performance.now()/1000;
+    const q = new URLSearchParams(location.search);
+    const initial = q.get('scenario') || 'missing';
+    $('scenario').value = ['healthy','missing','heavy','down'].includes(initial)?initial:'missing';
+    setScenario($('scenario').value);
+    $('scenario').addEventListener('change', e => setScenario(e.target.value));
+    $('range').addEventListener('change', e => { S.windowSec = Number(e.target.value); });
+    $('pause').addEventListener('click', () => {
+      S.paused = !S.paused;
+      $('pause').textContent = S.paused ? 'ادامه' : 'توقف';
+      $('pause').style.borderColor = S.paused ? 'var(--amber)' : '';
+      $('pause').style.color = S.paused ? 'var(--amber)' : '';
+    });
+    setInterval(() => {
+      const d = new Date();
+      $('clock').textContent = d.toLocaleTimeString('en-GB', {hour12:false});
+    }, 1000);
+    requestAnimationFrame(loop);
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+</body>
+</html>
+

@@ -319,7 +319,7 @@ def draft(project, log=print, from_raw: bool = False) -> dict:
     return plan
 
 
-def critique(project, plan: dict, judge: Judge | None = None) -> list[str]:
+def critique(project, plan: dict, judge: Judge | None = None) -> list[str] | None:
     judge = judge or Judge(project.section("judge"))
     user = "\n".join(
         [
@@ -333,7 +333,7 @@ def critique(project, plan: dict, judge: Judge | None = None) -> list[str]:
     )
     reply = judge.ask(CRITIC_SYSTEM, user, REVIEW_SCHEMA, num_predict=400)
     if "error" in reply:
-        return []
+        return None
     gaps = [str(g).strip() for g in (reply.get("gaps") or []) if str(g).strip()]
     return gaps[:5]
 
@@ -372,7 +372,7 @@ def revise(project, plan: dict, gaps: list[str]) -> dict:
 
 
 # ---------------------------------------------------------------- persistence
-def write_plan(project, plan: dict) -> Path:
+def write_plan(project, plan: dict, unreviewed: bool = False) -> Path:
     target: Path = project.plan_path
     if target.is_file():
         backup = target.with_suffix(".prev.json")
@@ -397,6 +397,7 @@ def write_plan(project, plan: dict) -> Path:
     payload = {
         "goal": project.goal_text()[:400],
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "unreviewed": bool(unreviewed),
         "phases": plan.get("phases") or [],
         "waived": plan.get("waived") or {},
         "steps": steps,
@@ -408,8 +409,18 @@ def write_plan(project, plan: dict) -> Path:
 def build(project, rounds: int = 2, log=print, from_raw: bool = False) -> dict:
     log("  drafting plan with DeepSeek ...")
     plan = draft(project, log=log, from_raw=from_raw)
+    if not project.section("judge").get("enabled", True):
+        log("  judge disabled — plan will be saved UNREVIEWED")
+        report = coverage(plan)
+        write_plan(project, plan, unreviewed=True)
+        return {"plan": plan, "coverage": report, "unreviewed": True}
+    unreviewed = False
     for attempt in range(1, rounds + 1):
         gaps = critique(project, plan)
+        if gaps is None:
+            log(f"  auditor unavailable (round {attempt}) — plan will be saved UNREVIEWED")
+            unreviewed = True
+            break
         if not gaps:
             log(f"  auditor: no gaps (round {attempt})")
             break
@@ -418,5 +429,5 @@ def build(project, rounds: int = 2, log=print, from_raw: bool = False) -> dict:
             log(f"    - {gap}")
         plan = revise(project, plan, gaps)
     report = coverage(plan)
-    write_plan(project, plan)
-    return {"plan": plan, "coverage": report}
+    write_plan(project, plan, unreviewed=unreviewed)
+    return {"plan": plan, "coverage": report, "unreviewed": unreviewed}

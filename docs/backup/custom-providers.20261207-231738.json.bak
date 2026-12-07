@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "providers": [
+    {
+      "id": "ollama-local",
+      "label": "Ollama (local)",
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "model": "qwen2.5-coder:14b",
+      "createdAt": 1796002560971,
+      "updatedAt": 1796002560971
+    }
+  ]
+}

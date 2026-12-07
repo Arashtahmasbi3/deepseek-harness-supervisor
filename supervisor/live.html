@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پنل زندهٔ فعالیت — DeepSeek × Ollama</title>
+<style>
+  @font-face{font-family:'Vazirmatn';src:url('/fonts/Vazirmatn-400.woff2') format('woff2');font-weight:400;font-display:swap}
+  @font-face{font-family:'Vazirmatn';src:url('/fonts/Vazirmatn-700.woff2') format('woff2');font-weight:700;font-display:swap}
+  @font-face{font-family:'Vazirmatn Latin';src:url('/fonts/Vazirmatn-Latin-400.woff2') format('woff2');font-weight:400;font-display:swap}
+  :root{
+    --bg:#070d18; --card:#0f1726; --line:#1e2b40;
+    --ink:#e6eefb; --muted:#8fa0b8; --dim:#5f7088;
+    --violet:#a78bfa; --teal:#2dd4bf; --amber:#fbbf24; --red:#f87171;
+    --green:#34d399; --blue:#60a5fa;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Vazirmatn,'Segoe UI',Tahoma,Arial,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(1100px 600px at 82% -10%, rgba(124,58,237,.16), transparent 62%),
+      radial-gradient(900px 520px at 8% 112%, rgba(20,184,166,.11), transparent 62%),
+      var(--bg);
+    min-height:100vh;font-size:13px;overflow-x:hidden;
+  }
+  .app{max-width:1580px;margin:0 auto;padding:12px 18px 8px}
+  .num{font-family:'Vazirmatn Latin',Vazirmatn,monospace;font-variant-numeric:tabular-nums}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{width:38px;height:38px;border-radius:12px;flex:0 0 auto;background:linear-gradient(135deg,rgba(167,139,250,.22),rgba(45,212,191,.16));border:1px solid rgba(167,139,250,.35);display:grid;place-items:center;box-shadow:0 0 24px rgba(124,58,237,.18)}
+  .logo svg{width:22px;height:22px}
+  h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+  .sub{color:var(--muted);font-size:11.5px;margin-top:3px;white-space:nowrap}
+  .controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+  .ctl{background:rgba(17,28,46,.85);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-family:inherit;font-size:11px;outline:none;cursor:pointer}
+  .ctl:hover{border-color:#2b3d59}
+  .live{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
+  .live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  .live.off i{background:var(--red);box-shadow:0 0 10px var(--red)}
+  .live.pause i{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+  .clock{font-size:11.5px;color:var(--muted);letter-spacing:.3px}
+
+  .strip{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(17,28,46,.72),rgba(15,23,38,.72));border:1px solid var(--line);border-radius:12px;padding:7px 10px;margin-bottom:9px}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:11px;color:var(--muted);background:rgba(7,13,24,.35)}
+  .pill b{color:var(--ink);font-weight:700}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:0 0 auto}
+  .pill.ok .dot{background:var(--green);box-shadow:0 0 8px rgba(52,211,153,.8)}
+  .pill.warn .dot{background:var(--amber);box-shadow:0 0 8px rgba(251,191,36,.8)}
+  .pill.bad .dot{background:var(--red);box-shadow:0 0 8px rgba(248,113,113,.8)}
+  .strip .spacer{flex:1}
+
+  main{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:12px}
+  .left{display:grid;grid-template-rows:240px 150px 240px;gap:12px;min-width:0}
+  .right{display:grid;grid-template-rows:auto minmax(220px,1fr) auto;gap:12px;min-width:0}
+  .card{background:linear-gradient(180deg,rgba(17,28,46,.92),rgba(12,20,34,.92));border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.03)}
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px 0}
+  .card-t{font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px}
+  .card-t .tag{font-size:10px;color:var(--dim);font-weight:400;border:1px solid var(--line);border-radius:999px;padding:2px 7px}
+  .legend{display:flex;gap:10px;align-items:center;font-size:10.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .sw{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+  .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .kpi{background:linear-gradient(180deg,rgba(17,28,46,.9),rgba(12,20,34,.9));border:1px solid var(--line);border-radius:11px;padding:7px 9px;min-width:0}
+  .kpi .l{color:var(--muted);font-size:10.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .kpi .v{font-size:17px;font-weight:700;margin-top:3px;letter-spacing:-.3px;white-space:nowrap}
+  .kpi .s{font-size:10px;color:var(--dim);margin-top:2px;white-space:nowrap}
+  .kpi.violet .v{color:var(--violet)} .kpi.teal .v{color:var(--teal)} .kpi.amber .v{color:var(--amber)} .kpi.red .v{color:var(--red)} .kpi.green .v{color:var(--green)} .kpi.blue .v{color:var(--blue)}
+
+  .chartwrap{position:absolute;inset:34px 8px 6px 8px;direction:ltr}
+  canvas{display:block;width:100%;height:100%}
+  .eeg-row{position:absolute;left:10px;right:10px;display:grid;grid-template-columns:1fr;gap:0}
+  .eeg-row.a{top:36px;height:84px}
+  .eeg-row.b{top:142px;height:84px}
+  .eeg-label{position:absolute;top:-2px;right:0;display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--muted);z-index:2}
+  .eeg-label b{font-size:11px;color:var(--ink)}
+  .eeg-val{font-size:11px;color:var(--violet);font-weight:700;margin-right:6px}
+  .eeg-row.b .eeg-val{color:var(--teal)}
+  .eeg-sub{position:absolute;left:0;top:-1px;font-size:10px;color:var(--dim)}
+  .eeg-canvas{position:absolute;inset:14px 0 0 0;direction:ltr}
+  .divider{position:absolute;left:14px;right:14px;top:132px;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+
+  .ecg-meta{position:absolute;top:30px;left:14px;z-index:2;direction:ltr;display:flex;align-items:baseline;gap:8px}
+  .ecg-meta .bpm{font-size:26px;font-weight:700;color:var(--teal);letter-spacing:-1px;line-height:1}
+  .ecg-meta .unit{font-size:10px;color:var(--dim);letter-spacing:1px}
+  .ecg-meta .rhythm{font-size:10px;color:var(--muted);margin-right:8px}
+
+  .task-canvas{position:absolute;left:10px;right:160px;top:32px;bottom:58px;direction:ltr}
+  .vram-box{position:absolute;right:10px;top:34px;width:138px;font-size:10.5px;color:var(--muted)}
+  .vram-box .t{display:flex;justify-content:space-between;margin-bottom:5px}
+  .vram-box .t b{color:var(--ink);font-size:11px}
+  .meter{height:9px;border-radius:999px;background:#16233a;overflow:hidden;border:1px solid #223047}
+  .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:999px;transition:width .4s}
+  .procs{position:absolute;left:12px;right:12px;bottom:6px;display:grid;grid-template-columns:1fr 1fr;gap:5px 14px}
+  .proc{display:grid;grid-template-columns:52px 1fr 40px;align-items:center;gap:7px;font-size:10.5px;color:var(--muted)}
+  .proc .bar{height:5px;border-radius:999px;background:#16233a;overflow:hidden}
+  .proc .bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:999px;transition:width .4s}
+  .proc b{color:var(--ink);font-weight:400;text-align:left;direction:ltr}
+
+  .models{padding-bottom:8px}
+  .model{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;border-top:1px solid rgba(30,43,64,.55);font-size:11.5px}
+  .model:first-of-type{border-top:0}
+  .model .name{display:flex;align-items:center;gap:7px;min-width:0}
+  .model .name b{font-weight:700;font-size:11.5px}
+  .model .meta{color:var(--dim);font-size:10px}
+  .state{font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid}
+  .state.ok{color:var(--green);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+  .state.no{color:var(--red);border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08)}
+  .state.warn{color:var(--amber);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+  .registry{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-top:1px solid rgba(30,43,64,.55);color:var(--muted);font-size:10.5px}
+
+  .feed{display:flex;flex-direction:column;min-height:0}
+  .feed-h{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 7px;border-bottom:1px solid rgba(30,43,64,.6)}
+  .feed-list{overflow:auto;padding:2px 6px 6px;min-height:0;scrollbar-width:thin;scrollbar-color:#24344d transparent}
+  .ev{display:grid;grid-template-columns:52px 1fr 42px 42px;gap:5px;align-items:center;padding:6px;border-radius:8px;font-size:10.5px;color:var(--muted);border-bottom:1px solid rgba(30,43,64,.38)}
+  .ev:hover{background:rgba(30,43,64,.25)}
+  .ev .t{color:var(--dim);font-size:9.5px;direction:ltr;text-align:left}
+  .ev .k{display:flex;align-items:center;gap:5px;min-width:0}
+  .ev .k b{color:var(--ink);font-weight:700;font-size:10.5px;white-space:nowrap}
+  .ev .k .tag{font-size:9px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ev .s{font-weight:700;text-align:center;font-size:9.5px}
+  .ev .s.pass{color:var(--green)} .ev .s.fail{color:var(--amber)} .ev .s.error{color:var(--red)} .ev .s.info{color:var(--blue)}
+  .ev .lat{color:var(--muted);font-size:9.5px;text-align:left;direction:ltr}
+
+  .notes{padding:9px 12px 10px;color:var(--muted);font-size:10.5px;line-height:1.7}
+  .notes b{color:var(--ink)}
+  .notes .kbd{font-family:'Vazirmatn Latin',monospace;background:#0b1422;border:1px solid var(--line);border-radius:4px;padding:1px 4px;font-size:9.5px;color:var(--ink);direction:ltr;display:inline-block}
+
+  .alert{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px;padding:7px 11px;border-radius:11px;border:1px solid rgba(248,113,113,.38);background:linear-gradient(90deg,rgba(248,113,113,.13),rgba(248,113,113,.04));color:#ffd9d9;font-size:11px;line-height:1.6}
+  .alert.warn{border-color:rgba(251,191,36,.38);background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.03));color:#ffe9b3}
+  .alert.hidden{display:none}
+  .alert .ic{width:22px;height:22px;border-radius:7px;background:rgba(248,113,113,.18);display:grid;place-items:center;flex:0 0 auto;font-size:12px}
+  .alert.warn .ic{background:rgba(251,191,36,.18)}
+  .alert b{color:#fff}
+  .alert .small{display:block;color:rgba(255,255,255,.62);font-size:10px;margin-top:1px}
+
+  footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;color:var(--dim);font-size:9.5px}
+  .toasts{position:fixed;left:18px;bottom:18px;display:flex;flex-direction:column;gap:7px;z-index:50;max-width:340px}
+  .toast{background:#111c2e;border:1px solid rgba(251,191,36,.45);border-radius:10px;padding:7px 10px;color:#ffe9b3;font-size:10.5px;line-height:1.55;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .toast.bad{border-color:rgba(248,113,113,.55);color:#ffd9d9;background:#1a1118}
+  .toast b{display:block;color:#fff;font-size:11px;margin-bottom:1px}
+  .tagline{display:inline-flex;align-items:center;gap:6px;border:1px dashed #2a3b56;border-radius:999px;padding:3px 8px;color:var(--muted)}
+  @media (max-width:1180px){
+    main{grid-template-columns:1fr}
+    .right{grid-template-rows:auto auto auto}
+    .left{grid-template-rows:260px 180px 280px}
+    .kpis{grid-template-columns:repeat(3,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="url(#g)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs>
+          <path d="M3 12h3l2-5 3 10 2.5-7 2 4H21"/>
+        </svg>
+      </div>
+      <div>
+        <h1>پنل زندهٔ فعالیت — DeepSeek × Ollama</h1>
+        <div class="sub">دادهٔ واقعی از <span class="num">/api/live</span> · نوار مغز، ضربان رویدادها، و Task Manager</div>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="live" id="live"><i></i><span id="live-text">زنده</span></span>
+      <span class="clock num" id="clock">—</span>
+      <select class="ctl" id="range" aria-label="بازهٔ زمانی">
+        <option value="60">۱ دقیقه</option>
+        <option value="300">۵ دقیقه</option>
+        <option value="900">۱۵ دقیقه</option>
+        <option value="3600">۱ ساعت</option>
+        <option value="21600">۶ ساعت</option>
+        <option value="86400">۲۴ ساعت</option>
+      </select>
+      <button class="ctl" id="pause" type="button">توقف</button>
+      <button class="ctl" id="export-json" type="button">JSON</button>
+      <button class="ctl" id="export-csv" type="button">CSV</button>
+    </div>
+  </div>
+
+  <div class="strip">
+    <span class="pill" id="ollama-pill"><i class="dot"></i> اولاما: <b id="ollama-pill-t">در حال اتصال…</b></span>
+    <span class="pill" id="judge-pill"><i class="dot"></i> داور: <b id="judge-pill-t">—</b></span>
+    <span class="pill" id="ds-pill"><i class="dot"></i> DeepSeek: <b id="ds-pill-t">—</b></span>
+    <span class="pill" id="gpu-pill"><i class="dot"></i> GPU: <b id="gpu-pill-t">—</b></span>
+    <span class="spacer"></span>
+    <span class="pill"><i class="dot"></i> حالت: <b>advisor</b></span>
+    <span class="pill"><i class="dot"></i> پنل: <b>127.0.0.1:8771</b></span>
+  </div>
+
+  <div class="alert hidden" id="alert">
+    <div class="ic">!</div>
+    <div><b id="alert-title">—</b><span class="small" id="alert-sub"></span></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi violet"><div class="l"><span class="sw" style="background:var(--violet)"></span> توکن DeepSeek</div><div class="v num" id="kpi-ds">—</div><div class="s" id="kpi-ds-s">—</div></div>
+    <div class="kpi teal"><div class="l"><span class="sw" style="background:var(--teal)"></span> توکن Ollama</div><div class="v num" id="kpi-ol">—</div><div class="s" id="kpi-ol-s">—</div></div>
+    <div class="kpi green"><div class="l"><span class="sw" style="background:var(--green)"></span> رویداد / دقیقه</div><div class="v num" id="kpi-ev">—</div><div class="s" id="kpi-ev-s">BPM</div></div>
+    <div class="kpi red"><div class="l"><span class="sw" style="background:var(--red)"></span> خطای مدل</div><div class="v num" id="kpi-err">—</div><div class="s" id="kpi-err-s">—</div></div>
+    <div class="kpi amber"><div class="l"><span class="sw" style="background:var(--amber)"></span> VRAM</div><div class="v num" id="kpi-vram">—</div><div class="s" id="kpi-vram-s">—</div></div>
+    <div class="kpi blue"><div class="l"><span class="sw" style="background:var(--blue)"></span> آخرین latency</div><div class="v num" id="kpi-lat">—</div><div class="s" id="kpi-lat-s">ثانیه</div></div>
+  </div>
+
+  <main>
+    <section class="left">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">نوار مغز — فعالیت شناختی <span class="tag">EEG</span></div>
+          <div class="legend"><span><i class="sw" style="background:var(--violet)"></i> DeepSeek</span><span><i class="sw" style="background:var(--teal)"></i> Ollama</span><span style="color:var(--dim)">شاخص ۰–۱۰۰</span></div>
+        </div>
+        <div class="eeg-row a">
+          <div class="eeg-label"><b>DeepSeek</b><span class="eeg-val num" id="eeg-ds-val">۰</span><span style="color:var(--dim)">توکن/ثانیه</span></div>
+          <div class="eeg-sub num" id="eeg-ds-sub">0 tok/s</div>
+          <div class="eeg-canvas"><canvas id="eeg-ds"></canvas></div>
+        </div>
+        <div class="divider"></div>
+        <div class="eeg-row b">
+          <div class="eeg-label"><b>Ollama</b><span class="eeg-val num" id="eeg-ol-val">۰</span><span style="color:var(--dim)">داور محلی</span></div>
+          <div class="eeg-sub num" id="eeg-ol-sub">0 tok/s</div>
+          <div class="eeg-canvas"><canvas id="eeg-ol"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">نوار ضربان — رویدادها <span class="tag">ECG · Lead II</span></div>
+          <div class="legend"><span><i class="sw" style="background:var(--green)"></i> pass</span><span><i class="sw" style="background:var(--red)"></i> error</span><span style="color:var(--dim)">ارتفاع = latency</span></div>
+        </div>
+        <div class="ecg-meta"><span class="bpm num" id="bpm">۰</span><span class="unit">BPM</span><span class="rhythm" id="rhythm">—</span></div>
+        <div class="chartwrap"><canvas id="ecg"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">Task Manager — فشار منابع <span class="tag">System</span></div>
+          <div class="legend"><span><i class="sw" style="background:var(--amber)"></i> CPU</span><span><i class="sw" style="background:var(--blue)"></i> RAM</span><span><i class="sw" style="background:var(--teal)"></i> GPU</span></div>
+        </div>
+        <div class="task-canvas"><canvas id="task"></canvas></div>
+        <div class="vram-box">
+          <div class="t"><span>VRAM</span><b class="num" id="vram-t">—</b></div>
+          <div class="meter"><i id="vram-bar"></i></div>
+          <div class="t" style="margin-top:7px"><span>فشار کل</span><b class="num" id="pressure">—</b></div>
+          <div class="meter"><i id="pressure-bar" style="background:linear-gradient(90deg,var(--blue),var(--red))"></i></div>
+        </div>
+        <div class="procs">
+          <div class="proc"><span>Ollama</span><div class="bar"><i id="p-ol"></i></div><b id="p-ol-v">—</b></div>
+          <div class="proc"><span>DSH</span><div class="bar"><i id="p-ds" style="background:var(--violet)"></i></div><b id="p-ds-v">—</b></div>
+          <div class="proc"><span>Chrome</span><div class="bar"><i id="p-ch" style="background:var(--amber)"></i></div><b id="p-ch-v">—</b></div>
+          <div class="proc"><span>Python</span><div class="bar"><i id="p-py" style="background:var(--teal)"></i></div><b id="p-py-v">—</b></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="card models">
+        <div class="card-h"><div class="card-t">وضعیت مدل‌ها <span class="tag">registry</span></div><span class="state no" id="registry-state">—</span></div>
+        <div id="model-list"></div>
+        <div class="registry"><span>خطای ابری</span><b class="num" id="cloud-errors" style="font-size:10px">—</b></div>
+      </div>
+
+      <div class="card feed">
+        <div class="feed-h"><div class="card-t">آخرین رویدادها <span class="tag">judge + lifecycle</span></div><span style="font-size:9.5px;color:var(--dim)" id="feed-note">—</span></div>
+        <div class="feed-list" id="feed"></div>
+      </div>
+
+      <div class="card notes">
+        <b>چرا این سه لایه؟</b><br>
+        موج مغز «حجم فکر» (نرخ توکن)، ضربان «ریتم و سنگینی رویداد»، و Task Manager «هزینهٔ واقعی منابع» را نشان می‌دهد.
+        <div style="margin-top:5px;color:var(--dim)" id="notes-live">—</div>
+        <div style="margin-top:4px;color:var(--dim)">خروجی خام: <span class="kbd">/api/live</span> · جریان: <span class="kbd">/api/live/stream</span></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span class="tagline"><i style="width:6px;height:6px;border-radius:50%;background:var(--teal)"></i> Live · polling 1s · بدون دادهٔ شبیه‌سازی‌شده</span>
+    <span id="footer-state">—</span>
+  </footer>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const fmt = new Intl.NumberFormat('en-US');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const COL = {violet:'#a78bfa',teal:'#2dd4bf',amber:'#fbbf24',red:'#f87171',green:'#34d399',blue:'#60a5fa',grid:'rgba(148,163,184,.075)'};
+  const S = {data:null, range:60, paused:false, error:null, timer:null, at:0};
+
+  /* ---------- canvas ---------- */
+  const canvases = {};
+  function fit(c){
+    const r=c.getBoundingClientRect();
+    const dpr=Math.min(2, window.devicePixelRatio||1);
+    c.width=Math.max(1,Math.round(r.width*dpr));
+    c.height=Math.max(1,Math.round(r.height*dpr));
+    const ctx=c.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    c._w=r.width; c._h=r.height;
+    return ctx;
+  }
+  function setup(){
+    for(const id of ['eeg-ds','eeg-ol','ecg','task']){
+      const c=$(id);
+      canvases[id]={el:c,ctx:fit(c)};
+    }
+    const ro=new ResizeObserver(()=>{for(const id in canvases){canvases[id].ctx=fit(canvases[id].el);} draw();});
+    for(const id in canvases) ro.observe(canvases[id].el);
+  }
+  function grid(ctx,w,h,rows=4,cols=8){
+    ctx.save(); ctx.strokeStyle=COL.grid; ctx.lineWidth=1;
+    for(let i=0;i<=rows;i++){const y=Math.round(i*h/rows)+.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    for(let i=0;i<=cols;i++){const x=Math.round(i*w/cols)+.5;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+    ctx.restore();
+  }
+  function xOf(t,w){
+    const d=S.data;
+    if(!d) return w;
+    const start=d.ts - S.range;
+    return ((t-start)/S.range)*w;
+  }
+  function text(ctx,msg,x,y,color='rgba(143,160,184,.75)',size=10){
+    ctx.save(); ctx.fillStyle=color; ctx.font=`${size}px "Vazirmatn Latin", "Vazirmatn", monospace`; ctx.fillText(msg,x,y); ctx.restore();
+  }
+
+  function drawEEG(id, points, color){
+    const o=canvases[id]; if(!o) return;
+    const {ctx,el}=o, w=el._w, h=el._h;
+    ctx.clearRect(0,0,w,h); grid(ctx,w,h,2,8);
+    const mid=h*0.58, amp=h*0.36;
+    if(!points || points.length<2){
+      ctx.save(); ctx.strokeStyle='rgba(143,160,184,.28)'; ctx.setLineDash([4,5]);
+      ctx.beginPath(); ctx.moveTo(0,mid); ctx.lineTo(w,mid); ctx.stroke(); ctx.restore();
+      text(ctx,'در انتظار داده…',8,h-7);
+      return;
+    }
+    const pts=[];
+    for(const p of points){
+      const x=xOf(p.t,w); if(x<-20||x>w+20) continue;
+      pts.push([x, mid - (clamp(p.v,0,100)/100)*amp]);
+    }
+    if(pts.length<2) return;
+    const lx=w, lv=pts[pts.length-1][1];
+    pts.push([lx,lv]);
+    const grad=ctx.createLinearGradient(0,mid-amp,0,mid+amp);
+    grad.addColorStop(0,color+'44'); grad.addColorStop(1,color+'00');
+    ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length-1;i++){
+      const xc=(pts[i][0]+pts[i+1][0])/2, yc=(pts[i][1]+pts[i+1][1])/2;
+      ctx.quadraticCurveTo(pts[i][0],pts[i][1],xc,yc);
+    }
+    ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
+    ctx.strokeStyle=color; ctx.lineWidth=1.8; ctx.shadowColor=color; ctx.shadowBlur=9; ctx.stroke(); ctx.shadowBlur=0;
+    ctx.lineTo(pts[pts.length-1][0],h); ctx.lineTo(pts[0][0],h); ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+    ctx.save(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(148,163,184,.16)'; ctx.beginPath(); ctx.moveTo(0,mid); ctx.lineTo(w,mid); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.arc(lx,lv,3,0,Math.PI*2); ctx.fillStyle=color; ctx.shadowColor=color; ctx.shadowBlur=12; ctx.fill(); ctx.shadowBlur=0;
+  }
+
+  function beatShape(ctx,x,base,amp,color){
+    ctx.beginPath();
+    ctx.moveTo(x-9,base); ctx.lineTo(x-7,base-amp*.10); ctx.lineTo(x-5,base);
+    ctx.lineTo(x-3,base+amp*.14); ctx.lineTo(x-1,base-amp); ctx.lineTo(x+1.4,base+amp*.28);
+    ctx.lineTo(x+3.5,base); ctx.lineTo(x+6,base-amp*.20); ctx.lineTo(x+9,base);
+    ctx.strokeStyle=color; ctx.lineWidth=2; ctx.lineJoin='round'; ctx.shadowColor=color; ctx.shadowBlur=10; ctx.stroke(); ctx.shadowBlur=0;
+  }
+
+  function eventEpoch(e){
+    const raw=String(e.ts||'').replace(' ','T');
+    const ms=Date.parse(raw);
+    return Number.isFinite(ms)?ms/1000:0;
+  }
+
+  function drawECG(){
+    const o=canvases.ecg; if(!o) return;
+    const {ctx,el}=o, w=el._w, h=el._h;
+    ctx.clearRect(0,0,w,h); grid(ctx,w,h,4,10);
+    const base=h*.62;
+    ctx.beginPath();
+    for(let x=0;x<=w;x+=3){
+      const y=base+Math.sin(x*.08+(S.data?S.data.ts:0)*2.2)*1.1+Math.sin(x*.31)*.6;
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle='rgba(45,212,191,.22)'; ctx.lineWidth=1; ctx.stroke();
+    if(!S.data){return;}
+    const start=S.data.ts-S.range;
+    const evs=(S.data.events||[]).filter(e=>{
+      const t=eventEpoch(e);
+      return t>=start && t<=S.data.ts+2 && ['verdict','review','preflight','model_missing'].includes(e.kind);
+    });
+    if(!evs.length) text(ctx,'در انتظار رویداد…',8,h-6);
+    for(const e of evs){
+      const t=eventEpoch(e); if(!t) continue;
+      const x=xOf(t,w); if(x<-15||x>w+15) continue;
+      const isErr=e.ok===false || e.verdict==='error';
+      const amp=clamp(18+(Number(e.latency_s)||0)*2.2,18,42);
+      beatShape(ctx,x,base,amp,isErr?COL.red:COL.teal);
+    }
+    const sx=xOf(S.data.ts,w);
+    ctx.save();
+    const g=ctx.createLinearGradient(sx-40,0,sx,0); g.addColorStop(0,'rgba(45,212,191,0)'); g.addColorStop(1,'rgba(45,212,191,.20)');
+    ctx.fillStyle=g; ctx.fillRect(sx-40,0,40,h);
+    ctx.strokeStyle='rgba(45,212,191,.55)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(sx,0); ctx.lineTo(sx,h); ctx.stroke(); ctx.restore();
+  }
+
+  function area(ctx,series,key,color,fill=true){
+    const t=series.t; if(!t || t.length<2) return;
+    const w=ctx.canvas._w, h=ctx.canvas._h;
+    const pts=[];
+    for(let i=0;i<t.length;i++){
+      const x=xOf(t[i],w); if(x<-20||x>w+20) continue;
+      const v=clamp(Number(series[key][i])||0,0,100);
+      pts.push([x,h-(v/100)*h]);
+    }
+    if(pts.length<2) return;
+    const lx=w, lv=pts[pts.length-1][1]; pts.push([lx,lv]);
+    ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length-1;i++){const xc=(pts[i][0]+pts[i+1][0])/2,yc=(pts[i][1]+pts[i+1][1])/2;ctx.quadraticCurveTo(pts[i][0],pts[i][1],xc,yc);}
+    ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
+    ctx.strokeStyle=color; ctx.lineWidth=1.6; ctx.shadowColor=color; ctx.shadowBlur=7; ctx.stroke(); ctx.shadowBlur=0;
+    if(fill){ctx.lineTo(pts[pts.length-1][0],h);ctx.lineTo(pts[0][0],h);ctx.closePath();const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,color+'22');g.addColorStop(1,color+'00');ctx.fillStyle=g;ctx.fill();}
+  }
+
+  function drawTask(){
+    const o=canvases.task; if(!o) return;
+    const {ctx,el}=o, w=el._w, h=el._h;
+    ctx.clearRect(0,0,w,h); grid(ctx,w,h,4,8);
+    if(!S.data||!S.data.series){return;}
+    area(ctx,S.data.series,'system_ram',COL.blue,true);
+    area(ctx,S.data.series,'system_cpu',COL.amber,true);
+    area(ctx,S.data.series,'system_gpu',COL.teal,true);
+    text(ctx,'100',3,9); text(ctx,'0',3,h-3);
+  }
+
+  function activitySeries(key, scale){
+    const s=S.data && S.data.series;
+    if(!s||!s.t||s.t.length<2) return [];
+    const out=[]; let smooth=0;
+    for(let i=1;i<s.t.length;i++){
+      const dt=clamp(s.t[i]-s.t[i-1],.5,5.0);
+      const rate=Math.max(0,(Number(s[key][i])-Number(s[key][i-1]))/dt);
+      const act=100*Math.tanh(rate/scale);
+      smooth=smooth*.55+act*.45;
+      out.push({t:s.t[i],v:smooth});
+    }
+    const cur = key==='ollama_eval' ? Number(S.data.rates.ollama_eval_per_s)||0 : Number(S.data.rates.deepseek_output_per_s)||0;
+    if(cur>0) out.push({t:S.data.ts,v:100*Math.tanh(cur/scale)});
+    return out;
+  }
+
+  /* ---------- DOM ---------- */
+  function pill(id, cls, text){
+    const el=$(id); el.className='pill '+cls; $('#'+id+'-t');
+  }
+  function setPill(id, cls, text){
+    const el=$(id); el.className='pill '+cls; $(id+'-t').textContent=text;
+  }
+  function fmtTokens(n){
+    n=Number(n)||0;
+    if(n>=1e6) return (n/1e6).toFixed(1)+'M';
+    if(n>=1e3) return (n/1e3).toFixed(1)+'K';
+    return fmt.format(Math.round(n));
+  }
+  function bytes(n){ n=Number(n)||0; return n>=1e9?(n/1e9).toFixed(1)+'GB':(n/1e6).toFixed(0)+'MB'; }
+
+  function render(){
+    const d=S.data;
+    if(!d) return;
+    const o=d.ollama||{}, ds=d.deepseek||{}, sys=d.system||{}, rates=d.rates||{};
+    const models=o.models||[];
+    const loaded=o.loaded||[];
+    const modelCount=o.model_count||models.length||0;
+    const up=o.up===true;
+    const vramPct=sys.vram_total_mb? (Number(sys.vram_used_mb)||0)/Number(sys.vram_total_mb)*100 :0;
+
+    if(!up) setPill('ollama-pill','bad','قطع');
+    else if(!modelCount) setPill('ollama-pill','bad','سرویس بالا · ۰ مدل');
+    else setPill('ollama-pill','ok',`سرویس بالا · ${modelCount} مدل`);
+
+    const lastErr=d.last_error||'';
+    if(!up || !modelCount || lastErr) setPill('judge-pill','bad', lastErr?'خطا':'در دسترس نیست');
+    else setPill('judge-pill','ok','در دسترس');
+
+    if(ds.available) setPill('ds-pill','ok',`فعال · ${ds.model||'—'}`);
+    else setPill('ds-pill','warn','در حال بارگذاری…');
+
+    const gpuCls = vramPct>90?'bad':(vramPct>70?'warn':'ok');
+    setPill('gpu-pill',gpuCls,`${Math.round(Number(sys.gpu_pct)||0)}% · ${Math.round(Number(sys.vram_used_mb)||0)}/${Math.round(Number(sys.vram_total_mb)||0)} MB`);
+
+    const alert=$('alert');
+    if(!up){
+      alert.className='alert'; $('alert-title').textContent='سرویس اولاما پاسخ نمی‌دهد';
+      $('alert-sub').textContent=lastErr||'اتصال 11434 برقرار نیست؛ داور در دسترس نیست.';
+    }else if(!modelCount){
+      alert.className='alert'; $('alert-title').textContent='هیچ مدلی در مخزن نیست';
+      $('alert-sub').textContent='هر فراخوانی داور 404 می‌شود؛ preflight اجرا را متوقف می‌کند.';
+    }else if(lastErr){
+      alert.className='alert'; $('alert-title').textContent='خطای مدل/داور';
+      $('alert-sub').textContent=lastErr;
+    }else if(vramPct>90){
+      alert.className='alert warn'; $('alert-title').textContent='VRAM در آستانهٔ اشباع';
+      $('alert-sub').textContent='با نزدیک‌شدن VRAM به سقف، latency بالا می‌رود و احتمال سرریز به CPU/OOM وجود دارد.';
+    }else{
+      alert.className='alert hidden';
+    }
+
+    const olTokens=o.tokens||{prompt:0,eval:0,total:0};
+    const dsTokens=ds.tokens||{input:0,output:0,cache_read:0,total:0};
+    const seriesDelta=(key)=>{
+      const s=d.series;
+      if(!s||!s.t||s.t.length<2) return 0;
+      return Math.max(0,(Number(s[key][s.t.length-1])||0)-(Number(s[key][0])||0));
+    };
+    const windowMin=Math.max(1,S.range/60);
+    const dsPerMin=seriesDelta('ds_out')/windowMin;
+    const olPerMin=seriesDelta('ollama_eval')/windowMin;
+    const dsRate=dsPerMin/60;
+    const olRate=olPerMin/60;
+    $('kpi-ds').textContent=fmtTokens(dsTokens.total);
+    $('kpi-ds-s').textContent=`${fmt.format(Math.round(dsPerMin))} tok/min out`;
+    $('kpi-ol').textContent=fmtTokens(olTokens.total);
+    $('kpi-ol-s').textContent=`${fmt.format(Math.round(olPerMin))} tok/min eval`;
+    $('kpi-ev').textContent=fmt.format(Number(rates.events_per_min)||0);
+    $('kpi-ev-s').textContent=`BPM ${Math.round(Number(rates.bpm)||0)}`;
+    const err=Number(o.requests&&o.requests.errors)||0, chat=Number(o.requests&&o.requests.chat)||0;
+    const errPct=(chat+err)>0? (err/(chat+err)*100):0;
+    $('kpi-err').textContent=`${Math.round(errPct)}٪`;
+    $('kpi-err-s').textContent=`${err} خطا از ${chat} chat`;
+    $('kpi-vram').textContent=`${Math.round(vramPct)}٪`;
+    $('kpi-vram-s').textContent=`${Math.round(Number(sys.vram_used_mb)||0)} / ${Math.round(Number(sys.vram_total_mb)||0)} MB`;
+    const lv=o.last_verdict||{};
+    const lastLatency=Number(lv.latency_s)||0;
+    $('kpi-lat').textContent=lv.latency_s!=null?Number(lv.latency_s).toFixed(2):'—';
+    $('kpi-lat-s').textContent=lv.model?`${lv.model} · ${lv.verdict||''}`:'ثانیه';
+
+    const alerts=[];
+    if(vramPct>90){
+      alerts.push({level:'bad',title:'VRAM در آستانهٔ اشباع',body:`${Math.round(vramPct)}٪ از VRAM مصرف شده؛ خطر سرریز به CPU و OOM.`});
+    }
+    if((chat+err)>=3 && errPct>20){
+      alerts.push({level:'',title:'نرخ خطای مدل بالا',body:`${Math.round(errPct)}٪ از درخواست‌های مدل خطا داده‌اند (${err} از ${chat+err}).`});
+    }
+    if(lastLatency>30){
+      alerts.push({level:'',title:'latency بالاست',body:`آخرین داوری ${lastLatency.toFixed(1)} ثانیه طول کشیده؛ VRAM/صف را بررسی کن.`});
+    }
+    $('toasts').innerHTML=alerts.map(a=>`<div class="toast ${a.level}" role="status"><b>${escapeHtml(a.title)}</b>${escapeHtml(a.body)}</div>`).join('');
+
+    $('registry-state').textContent=up?(modelCount?`${modelCount} مدل`:'۰ مدل'):'نامشخص';
+    $('registry-state').className='state '+(modelCount?'ok':'no');
+    const list=$('model-list');
+    if(!models.length){
+      list.innerHTML='<div class="model"><div class="name"><b>هیچ مدلی نصب نیست</b></div><span class="state no">خالی</span></div>';
+    }else{
+      list.innerHTML=models.slice(0,4).map(m=>{
+        const load=loaded.find(l=>l.name===m.name);
+        const state=load?`<span class="state ok">${load.processor||'loaded'}</span>`:'<span class="state ok">آماده</span>';
+        return `<div class="model"><div class="name"><b>${escapeHtml(m.name)}</b><span class="meta">${bytes(m.size)}</span></div>${state}</div>`;
+      }).join('');
+    }
+    $('cloud-errors').textContent=String((o.requests&&o.requests.cloud_errors)||0);
+
+    const feed=$('feed');
+    const evs=(d.events||[]).slice(0,10);
+    feed.innerHTML=evs.length?evs.map((e,i)=>{
+      const st=e.ok===false?'error':(e.verdict==='pass'?'pass':(e.verdict==='fail'?'fail':'info'));
+      const label=e.ok===false?'error':(e.verdict||e.kind||'');
+      const time=String(e.ts||'').slice(11,19)||'—';
+      const toks=e.eval_count!=null?`${e.eval_count}t`:'—';
+      return `<div class="ev"><span class="t num">${time}</span><span class="k"><b>${escapeHtml(e.kind||'')}</b><span class="tag">${escapeHtml(e.model||'')}</span></span><span class="s ${st}">${escapeHtml(label)}</span><span class="lat num">${e.latency_s!=null&&e.ok!==false?Number(e.latency_s).toFixed(2)+'s':toks}</span></div>`;
+    }).join(''):'<div class="ev"><span class="t">—</span><span class="k" style="color:var(--dim)">رویدادی نیست</span></div>';
+    $('feed-note').textContent=`${evs.length} رویداد`;
+
+    $('eeg-ds-sub').textContent=`${fmt.format(Math.round(dsPerMin))} tok/min`;
+    $('eeg-ol-sub').textContent=`${fmt.format(Math.round(olPerMin))} tok/min`;
+    $('eeg-ds-val').textContent=Math.round(100*Math.tanh(dsRate/40));
+    $('eeg-ol-val').textContent=Math.round(100*Math.tanh(olRate/60));
+    $('bpm').textContent=Math.round(Number(rates.bpm)||0);
+    $('rhythm').textContent=!up?'بدون سیگنال':(!modelCount?'مدل ندارد':(err?'خطا دارد':'پایدار'));
+
+    const vramBar=$('vram-bar'); vramBar.style.width=clamp(vramPct,0,100)+'%';
+    $('vram-t').textContent=`${Math.round(Number(sys.vram_used_mb)||0)} / ${Math.round(Number(sys.vram_total_mb)||0)}`;
+    const pressure=clamp(0.6*vramPct+0.25*(Number(sys.cpu_pct)||0)+0.15*(Number(sys.ram_pct)||0),0,100);
+    $('pressure').textContent=Math.round(pressure)+'٪';
+    $('pressure-bar').style.width=pressure+'%';
+
+    const procs=d.processes||{};
+    const p=(key)=>({cpu:Number(procs[key]&&procs[key].cpu_pct)||0,rss:Number(procs[key]&&procs[key].rss_mb)||0});
+    for(const [key,id] of [['ollama','p-ol'],['deepseek','p-ds'],['chrome','p-ch'],['python','p-py']]){
+      const v=p(key); $(id).style.width=clamp(v.cpu,0,100)+'%'; $(id+'-v').textContent=v.cpu.toFixed(1)+'%';
+    }
+
+    $('notes-live').textContent=`حالت: ${up?'Ollama up':'Ollama down'} · مدل: ${modelCount} · DeepSeek: ${ds.available?'active':'loading'} · خطای ابری: ${Number(o.requests&&o.requests.cloud_errors)||0} · هزینهٔ تخمینی: $${(Number(ds.cost_usd)||0).toFixed(4)}`;
+    const rangeLabel=S.range>=3600?(S.range/3600)+'h':S.range+'s';
+    $('footer-state').textContent=`آخرین به‌روزرسانی: ${new Date(d.ts*1000).toLocaleTimeString('en-GB',{hour12:false})} · ${rangeLabel}`;
+    $('clock').textContent=new Date(d.ts*1000).toLocaleTimeString('en-GB',{hour12:false});
+
+    draw();
+  }
+
+  function draw(){
+    if(!S.data){ return; }
+    const dsAct=activitySeries('ds_out',40);
+    const olAct=activitySeries('ollama_eval',60);
+    drawEEG('eeg-ds',dsAct,COL.violet);
+    drawEEG('eeg-ol',olAct,COL.teal);
+    drawECG();
+    drawTask();
+  }
+
+  function escapeHtml(s){
+    return String(s==null?'':s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  async function fetchLive(){
+    if(S.paused) return;
+    try{
+      const res=await fetch(`/api/live?seconds=${S.range}`,{cache:'no-store'});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      S.data=await res.json(); S.at=Date.now(); S.error=null;
+      $('live').className='live'; $('live-text').textContent='زنده';
+      render();
+    }catch(err){
+      S.error=String(err&&err.message||err);
+      $('live').className='live off'; $('live-text').textContent='قطع اتصال';
+      $('footer-state').textContent='قطع اتصال به پنل — تلاش دوباره…';
+    }
+  }
+
+  function download(name, content, type){
+    const blob=new Blob([content],{type});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function exportJSON(){
+    if(!S.data) return;
+    download(`live-${Date.now()}.json`,JSON.stringify(S.data,null,2),'application/json');
+  }
+  function exportCSV(){
+    const s=S.data&&S.data.series; if(!s||!s.t) return;
+    const keys=['t','ollama_cpu','ollama_eval','ds_out','system_cpu','system_ram','system_gpu','vram'];
+    const lines=[keys.join(',')];
+    for(let i=0;i<s.t.length;i++) lines.push(keys.map(k=>s[k]?s[k][i]:'').join(','));
+    download(`live-${Date.now()}.csv`,lines.join('\n'),'text/csv;charset=utf-8');
+  }
+
+  function boot(){
+    setup();
+    $('range').value=String(S.range);
+    $('range').addEventListener('change',(e)=>{S.range=Number(e.target.value)||60; fetchLive();});
+    $('pause').addEventListener('click',()=>{
+      S.paused=!S.paused;
+      $('pause').textContent=S.paused?'ادامه':'توقف';
+      $('pause').style.borderColor=S.paused?'var(--amber)':'';
+      $('pause').style.color=S.paused?'var(--amber)':'';
+      $('live').className='live '+(S.paused?'pause':'');
+      $('live-text').textContent=S.paused?'متوقف':'زنده';
+      if(!S.paused) fetchLive();
+    });
+    $('export-json').addEventListener('click',exportJSON);
+    $('export-csv').addEventListener('click',exportCSV);
+    fetchLive();
+    S.timer=setInterval(fetchLive,1000);
+  }
+  document.addEventListener('DOMContentLoaded',boot);
+})();
+</script>
+</body>
+</html>

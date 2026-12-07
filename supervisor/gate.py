@@ -20,8 +20,13 @@ def decide(judge_cfg: dict, deterministic_ok: bool, verdict: dict | None, judge_
         return False, advisor_note
 
     advisor_mode = judge_cfg.get("mode", "advisor") == "advisor"
+    require_model = bool(judge_cfg.get("require_model", True))
     if advisor_mode:
         if judge_error:
+            if require_model:
+                # A missing judge is an infrastructure failure, not a work
+                # failure. Do not let the step pass as if it was reviewed.
+                return False, ["داور در دسترس نبود — مرحله بدون بازبینی است"]
             advisor_note = ["داور در دسترس نبود — مرحله فقط با چک ماشینی سنجیده شد"]
         elif verdict and verdict.get("verdict") != "pass":
             advisor_note = (verdict.get("gaps") or [str(verdict.get("reason"))])[:3]

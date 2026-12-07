@@ -13,6 +13,7 @@ STEPS_RUNNING = "running"
 STEPS_PASSED = "passed"
 STEPS_FAILED = "failed"
 STEPS_BLOCKED = "blocked"
+STEPS_UNREVIEWED = "unreviewed"
 
 
 def now() -> str:
@@ -174,7 +175,7 @@ class Store:
 
     def counts(self) -> dict:
         steps = self.data["steps"].values()
-        out = {"total": 0, "passed": 0, "failed": 0, "blocked": 0, "pending": 0, "running": 0}
+        out = {"total": 0, "passed": 0, "failed": 0, "blocked": 0, "pending": 0, "running": 0, "unreviewed": 0}
         for step in steps:
             out["total"] += 1
             status = step.get("status") or STEPS_PENDING

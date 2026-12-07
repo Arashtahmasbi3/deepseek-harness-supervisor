@@ -21,6 +21,7 @@ DEFAULTS = {
     },
     "judge": {
         "enabled": True,
+        "require_model": True,
         "base_url": "http://127.0.0.1:11434",
         "model": "qwen3:8b",
         "num_ctx": 8192,

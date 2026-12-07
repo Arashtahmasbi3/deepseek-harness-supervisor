@@ -9,10 +9,21 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 from . import activity
+from .telemetry import TELEMETRY
+
+LIVE_PAGE = Path(__file__).with_name("live.html")
+FONT_DIR = Path(__file__).resolve().parents[1] / "docs" / "fonts"
+FONT_NAMES = {
+    "Vazirmatn-400.woff2",
+    "Vazirmatn-700.woff2",
+    "Vazirmatn-Latin-400.woff2",
+}
 
 PAGE = """<!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
@@ -37,6 +48,7 @@ PAGE = """<!doctype html>
   #foot{color:#5a6478;font-size:11px;margin-top:16px}
 </style></head><body>
 <h1>ناظر اولاما <span class="sub">— فعالیت زندهٔ داور محلی</span></h1>
+<div style="margin:0 0 14px"><a href="/live" style="color:#2dd4bf;text-decoration:none;font-size:13px">داشبورد زنده — EEG / ECG / Task Manager ←</a></div>
 <div id="indicator"><span id="dot"></span><span id="state">در حال اتصال…</span></div>
 <div class="cards">
   <div class="card"><div class="n ok" id="c-pass">0</div><div class="l">قبول</div></div>
@@ -77,6 +89,12 @@ setInterval(refresh, 2000);
 
 
 class Handler(BaseHTTPRequestHandler):
+    def handle_one_request(self):
+        try:
+            super().handle_one_request()
+        except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+            self.close_connection = True
+
     def _json(self, obj):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(200)
@@ -93,12 +111,78 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _live_page(self):
+        try:
+            body = LIVE_PAGE.read_bytes()
+        except OSError as exc:
+            self.send_error(500, f"live page missing: {exc}")
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _font(self, name: str):
+        if name not in FONT_NAMES:
+            self.send_error(404, "font not found")
+            return
+        path = FONT_DIR / name
+        try:
+            body = path.read_bytes()
+        except OSError:
+            self.send_error(404, "font not found")
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "font/woff2")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "public, max-age=31536000, immutable")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _stream(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "keep-alive")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+        try:
+            while True:
+                try:
+                    payload = json.dumps(TELEMETRY.snapshot(), ensure_ascii=False)
+                except Exception as exc:  # noqa: BLE001 - keep the stream alive
+                    payload = json.dumps({"error": str(exc)}, ensure_ascii=False)
+                self.wfile.write(f"data: {payload}\n\n".encode("utf-8"))
+                self.wfile.flush()
+                time.sleep(1.0)
+        except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError, OSError):
+            return
+
     def do_GET(self):
         path = self.path.split("?")[0]
         if path == "/activity":
             self._json(activity.recent(60))
         elif path == "/status":
             self._json(activity.status())
+        elif path in {"/live", "/live/"}:
+            self._live_page()
+        elif path.startswith("/fonts/"):
+            self._font(path.rsplit("/", 1)[-1])
+        elif path == "/api/live":
+            query = parse_qs(urlparse(self.path).query)
+            try:
+                seconds = int(query.get("seconds", ["120"])[0])
+            except (TypeError, ValueError):
+                seconds = 120
+            snap = TELEMETRY.snapshot()
+            if seconds != 120:
+                snap = dict(snap)
+                snap["series"] = TELEMETRY.history(seconds)
+            self._json(snap)
+        elif path == "/api/live/stream":
+            self._stream()
         else:
             self._page()
 
@@ -107,6 +191,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(port: int = 8771) -> int:
+    TELEMETRY.start_sampler()
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"
     print(f"[panel] Ollama activity panel: {url}")

@@ -52,8 +52,22 @@ python -m supervisor web  --port 3080     # فقط رابط وب (بدون watch
 | `status --project X` | وضعیت فعلی پروژه |
 | `docs --project X` | ساخت/به‌روزرسانی مستر پرامپت، تاریخچه، چک‌لیست |
 | `doctor --project X` | بررسی آمادگی سیستم (اولاما، مسیرها، فایل‌ها) |
-| `guard` | زنده نگه داشتن اولاما (ری‌استارت خودکار) |
+| `guard` | زنده نگه داشتن اولاما (چک `/api/tags` + مدل؛ `--model qwen3:4b`) |
 | `sync` / `sync-all` | همگام‌سازی تاریخچهٔ سشن‌ها با فایل‌های پروژه |
+| `panel` | پنل فعالیت داور + API زنده: `/api/live` و `/api/live/stream` |
+
+### پنل زندهٔ فعالیت
+
+```powershell
+python -m supervisor panel --port 8771
+```
+
+- `http://127.0.0.1:8771/` — جدول رویدادهای داور
+- `http://127.0.0.1:8771/live` — داشبورد زنده: EEG، ECG، Task Manager، KPI و export
+- `http://127.0.0.1:8771/api/live?seconds=60` — snapshot کامل JSON (۶۰/۳۰۰/۹۰۰)
+- `http://127.0.0.1:8771/api/live/stream` — SSE یک‌ثانیه‌ای
+
+برای متریک‌های پروسه‌ها، `psutil` را از `requirements.txt` نصب کن. بدون آن، پنل کار می‌کند ولی CPU/RSS پروسه‌ها صفر می‌شود. Node.js برای خواندن usage نشست DSH لازم است (از قبل در پروژه استفاده می‌شود).
 
 ### تفاوت `run` و `loop`
 
@@ -72,6 +86,8 @@ python -m supervisor web  --port 3080     # فقط رابط وب (بدون watch
 | `supervisor/loop.py` | یک tick: چک ماشینی → مشاور → تصمیم → کامیت |
 | `supervisor/evidence.py` | چک‌های قابل اندازه‌گیری + شاهد + کامیت گیت |
 | `supervisor/ollama.py` | داور محلی با خروجی JSON اجباری |
+| `supervisor/preflight.py` | fail-fast وجود مدل داور + نوشتن NEXT-ACTION |
+| `supervisor/telemetry.py` | جمع‌آوری `/api/live`: Ollama + system + DSH + activity |
 | `supervisor/executor.py` | آداپتور `script` و `dsh` |
 | `supervisor/guard.py` | ری‌استارت خودکار اولاما |
 | `supervisor/boot.py` + `web.cmd` | راه‌اندازی یک‌کلیک |
@@ -90,7 +106,8 @@ python -m supervisor web  --port 3080     # فقط رابط وب (بدون watch
 
 - چک ماشینی سبز → مرحله قبول و commit می‌شود، حتی اگر داور مخالف باشد؛
   نظر داور فقط به‌عنوان «توصیهٔ غیرمسدودکننده» ثبت می‌شود.
-- اولاما در دسترس نباشد → مرحله فقط با چک ماشینی سنجیده می‌شود (متوقف نمی‌شود).
+- اولاما در دسترس نباشد → preflight متوقف می‌کند، مرحله `unreviewed` می‌ماند و **هیچ تلاشی مصرف نمی‌شود** (پیش‌فرض امن).
+- برای رفتار قدیمی (فقط چک ماشینی) `judge.require_model=false` را در `config.json` پروژه بگذار؛ این یک opt-out صریح است.
 - حالت سخت‌گیرانهٔ قدیمی با `"judge": {"mode": "gate"}` در دسترس است.
 
 **چرا؟** در تست‌های واقعی، داورِ ۸ میلیاردی بارها شمردن را اشتباه می‌کرد، فایل

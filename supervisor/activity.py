@@ -30,7 +30,16 @@ def begin(kind: str, model: str) -> None:
     _write_status({"working": True, "kind": kind, "model": model, "started_at": time.time()})
 
 
-def end(kind: str, model: str, ok: bool, verdict: str, confidence: float, latency_s: float, detail: str) -> None:
+def end(
+    kind: str,
+    model: str,
+    ok: bool,
+    verdict: str,
+    confidence: float,
+    latency_s: float,
+    detail: str,
+    **extra,
+) -> None:
     event = {
         "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
         "model": model,
@@ -41,11 +50,21 @@ def end(kind: str, model: str, ok: bool, verdict: str, confidence: float, latenc
         "latency_s": round(float(latency_s), 2),
         "detail": (detail or "")[:220],
     }
+    # Optional metrics (token counts, durations, …). Never let a caller
+    # overwrite the fixed keys above.
+    for key, value in extra.items():
+        if key not in event and value is not None:
+            event[key] = value
     LOGS.mkdir(parents=True, exist_ok=True)
     with _lock:
         with ACTIVITY.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(event, ensure_ascii=False) + "\n")
     _write_status({"working": False, "last": event, "updated_at": time.time()})
+
+
+def note(kind: str, detail: str, model: str = "", ok: bool = True, **extra) -> None:
+    """Record a lifecycle event without pretending it was a judge call."""
+    end(kind, model, ok, "info" if ok else "error", 0.0, 0.0, detail, **extra)
 
 
 def recent(limit: int = 60) -> list[dict]:

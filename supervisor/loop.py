@@ -13,10 +13,10 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from . import docs, evidence, executor, gate
+from . import activity, docs, evidence, executor, gate, preflight
 from .ollama import Judge
 from .plan import load_plan
-from .state import STEPS_BLOCKED, STEPS_FAILED, STEPS_PASSED, Store, now
+from .state import STEPS_BLOCKED, STEPS_FAILED, STEPS_PASSED, STEPS_UNREVIEWED, Store, now
 
 
 def _pseudo_result(project):
@@ -72,19 +72,60 @@ def tick(project, dry: bool = False, judge_enabled: bool = True, use_judge: bool
             "title": current.title,
             "message": "این مرحله قبلاً متوقف شده؛ نیاز به تصمیم انسان دارد",
         }
+
+    judge_cfg = project.section("judge")
+    judge_enabled = judge_cfg.get("enabled", True)
+    require_model = bool(judge_cfg.get("require_model", True))
+    if use_judge and judge_enabled:
+        ready, detail = preflight.check(judge_cfg, use_judge=True)
+        if not ready:
+            action = preflight.write_action(
+                project, current.id, current.title, detail, preview=dry
+            )
+            if not dry:
+                blocked = store.step(current.id)
+                blocked["status"] = STEPS_UNREVIEWED
+                blocked["reason"] = "داور در دسترس نبود — بدون بازبینی"
+                blocked["gaps"] = [str(detail)[:200]]
+                blocked["finished_at"] = now()
+                store.save()
+                store.log("preflight", f"{current.id}: {str(detail)[:200]}")
+            return {
+                "step": current.id,
+                "title": current.title,
+                "machine_ok": None,
+                "checks": [],
+                "verdict": None,
+                "passed": False,
+                "blocked_by": "judge_unavailable",
+                "unreviewed": True,
+                "error": str(detail)[:200],
+                "action_file": str(action),
+            }
+
     if not dry and store.data.get("phase") in {None, "", "idle"}:
         store.set_phase("running", "")
 
     state = store.step(current.id)
+    if not dry:
+        activity.note("tick_start", f"{current.id} attempt {int(state['attempts']) + 1}")
     values = executor.placeholders(project, current, int(state["attempts"]) + 1)
     checks = evidence.run_checks(project.workspace, current, values)
     state["checks"] = checks
     machine_ok = bool(checks) and all(check["ok"] for check in checks)
+    if not machine_ok and not dry:
+        activity.note(
+            "checks_failed",
+            f"{current.id}: {sum(1 for c in checks if not c['ok'])} check(s) failed",
+            ok=False,
+        )
 
-    judge_cfg = project.section("judge")
     advisor_mode = judge_cfg.get("mode", "advisor") == "advisor"
     verdict = None
     judge_error = None
+    if not use_judge or not judge_cfg.get("enabled", True):
+        if not dry:
+            activity.note("judge_skipped", "judge disabled or use_judge=false")
     if machine_ok and use_judge and judge_cfg.get("enabled", True):
         files = evidence.changed_files(project.workspace)
         digest = evidence.build_digest(
@@ -142,6 +183,31 @@ def tick(project, dry: bool = False, judge_enabled: bool = True, use_judge: bool
             "blocked_by": "judge_unavailable",
             "error": str(judge_error["error"])[:200],
             "action_file": str(project.state_dir / "NEXT-ACTION.md"),
+        }
+
+    if judge_error and advisor_mode and require_model:
+        detail = str(judge_error.get("error") or "judge unavailable")
+        action = preflight.write_action(project, current.id, current.title, detail, preview=dry)
+        if not dry:
+            state["status"] = STEPS_UNREVIEWED
+            state["reason"] = "داور در دسترس نبود — بدون بازبینی"
+            state["verdict"] = "error"
+            state["confidence"] = 0.0
+            state["gaps"] = [detail[:200]]
+            state["finished_at"] = now()
+            store.save()
+            store.log("unreviewed", f"{current.id}: {detail[:200]}")
+        return {
+            "step": current.id,
+            "title": current.title,
+            "machine_ok": machine_ok,
+            "checks": checks,
+            "verdict": None,
+            "passed": False,
+            "blocked_by": "judge_unavailable",
+            "unreviewed": True,
+            "error": detail[:200],
+            "action_file": str(action),
         }
 
     passed, advisor_note = gate.decide(judge_cfg, machine_ok, verdict, judge_error)
@@ -241,11 +307,14 @@ def render(summary: dict) -> str:
             "یا بدون --step برای بازگشایی همهٔ مراحل متوقف."
         )
     if summary.get("blocked_by") == "judge_unavailable":
+        machine = summary.get("machine_ok")
+        machine_text = "—" if machine is None else ("✓ قبول" if machine else "✗ رد")
         return (
             f"مرحله: {summary['step']} — {summary['title']}\n"
-            "چک ماشینی: ✓ قبول\n"
-            "داور در دسترس نیست (اتصال اولاما) — تلاش مصرف نشد.\n"
-            f"خطا: {summary.get('error', '')}"
+            f"چک ماشینی: {machine_text}\n"
+            "داور در دسترس نیست (اتصال/مدل اولاما) — مرحله بدون بازبینی ماند و تلاش مصرف نشد.\n"
+            f"خطا: {summary.get('error', '')}\n"
+            "برای رفع: ollama list و python -m supervisor doctor --project <نام>"
         )
     lines = [
         f"مرحله: {summary['step']} — {summary['title']}",
