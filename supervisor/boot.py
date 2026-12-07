@@ -96,8 +96,13 @@ def boot(port: int = 3080, open_browser: bool = True) -> int:
     _kill_existing("panel", "supervisor panel")
     _spawn("panel", ["-m", "supervisor", "panel", "--port", "8771"])
 
-    print("[4/4] starting the web host ...")
-    print("[4/4] opening the tokenised URL in the browser")
+    print("[4/4] starting the web host and opening both panels in the browser ...")
+    import time
+    import webbrowser
+
+    if open_browser:
+        time.sleep(1.0)  # let the panel bind its port before opening the tab
+        webbrowser.open("http://127.0.0.1:8771/")
     from .weblaunch import launch
 
     return launch(port=port, open_browser=open_browser)
