@@ -95,12 +95,19 @@ def _close_dsh_hosts() -> int:
         return 0
 
 
-def boot(port: int = 3080, open_browser: bool = True, kill_hosts: bool = True) -> int:
+def boot(
+    port: int = 3080,
+    open_browser: bool = True,
+    kill_hosts: bool = True,
+    start_guard: bool = True,
+    start_watch: bool = True,
+    guard_model: str = "qwen3:4b",
+) -> int:
     print("=" * 58)
-    print("  boot: Ollama + sync + panel + browser UI")
+    print("  boot: Ollama + guard + observer + sync + panel + browser UI")
     print("=" * 58)
 
-    print("[1/6] closing any other DeepSeek Harness host (protect the log) ...")
+    print("[1/8] closing any other DeepSeek Harness host (protect the log) ...")
     if kill_hosts:
         closed = _close_dsh_hosts()
         if closed:
@@ -110,31 +117,44 @@ def boot(port: int = 3080, open_browser: bool = True, kill_hosts: bool = True) -
     else:
         print("  skipped (--no-kill)")
 
-    print("[2/6] checking the local judge ...")
+    print(f"[2/8] checking the local judge (model {guard_model}) ...")
     from . import guard
 
-    if guard.ensure():
+    if guard.ensure(model=guard_model):
         print("  ollama: ready")
     else:
         print("  ollama: NOT available — the judge will report unavailable")
 
-    # NOTE: we deliberately do NOT start the guard watcher here. The guard
-    # auto-restarts Ollama when it is down, which annoyed the user: closing
-    # Ollama made it reappear within 45s. Run `python -m supervisor guard`
-    # manually only if you really want that behaviour back.
-    print("[3/6] starting sync watcher ...")
+    print("[3/8] starting the guard (auto-restart; pause with logs/guard.pause) ...")
+    if start_guard:
+        _kill_existing("guard", "supervisor guard")
+        _spawn(
+            "guard",
+            ["-m", "supervisor", "guard", "--interval", "60", "--model", guard_model],
+        )
+    else:
+        print("  skipped (--no-guard)")
+
+    print("[4/8] starting sync watcher ...")
     _kill_existing("sync", "supervisor sync-all")
     _spawn("sync", ["-m", "supervisor", "sync-all", "--watch", "--interval", "15"])
 
-    print("[4/6] starting the token proxy (http://127.0.0.1:11435) ...")
+    print("[5/8] starting the project observer (watch) ...")
+    if start_watch:
+        _kill_existing("watch", "supervisor watch")
+        _spawn("watch", ["-m", "supervisor", "watch", "--interval", "15"])
+    else:
+        print("  skipped (--no-watch)")
+
+    print("[6/8] starting the token proxy (http://127.0.0.1:11435) ...")
     _kill_existing("proxy", "supervisor proxy")
     _spawn("proxy", ["-m", "supervisor", "proxy", "--port", "11435"])
 
-    print("[5/6] starting the Ollama activity panel (http://127.0.0.1:8771/) ...")
+    print("[7/8] starting the Ollama activity panel (http://127.0.0.1:8771/) ...")
     _kill_existing("panel", "supervisor panel")
     _spawn("panel", ["-m", "supervisor", "panel", "--port", "8771"])
 
-    print("[6/6] starting the web host and opening both panels in the browser ...")
+    print("[8/8] starting the web host and opening both panels in the browser ...")
     import time
     import webbrowser
 

@@ -4,7 +4,7 @@
   "workspace": "workspace",
   "state_dir": "state",
   "executor": { "mode": "dsh" },
-  "judge": { "enabled": true, "model": "qwen3:8b", "mode": "advisor", "min_confidence": 0.5 },
+  "judge": { "enabled": true, "model": "qwen3:4b", "mode": "advisor", "min_confidence": 0.5 },
   "limits": { "max_attempts_per_step": 2, "max_total_minutes": 30 },
   "git": { "enabled": true, "user_name": "supervisor", "user_email": "supervisor@local" }
 }

@@ -8,7 +8,7 @@
   },
   "judge": {
     "enabled": true,
-    "model": "qwen3:8b"
+    "model": "qwen3:4b"
   },
   "limits": {
     "max_attempts_per_step": 2,

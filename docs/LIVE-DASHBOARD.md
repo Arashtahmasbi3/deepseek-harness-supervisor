@@ -33,11 +33,20 @@ python -m supervisor proxy --port 11435   # اختیاری: همهٔ کلاین�
 
 ```powershell
 python -m supervisor guard --interval 60 --model qwen3:4b
+python -m supervisor guard --pause     # توقف موقت (اولاما دیگر خودکار بالا نمی‌آید)
+python -m supervisor guard --resume
 ```
 
 اگر سرویس `11434` پایین بیاید، حداکثر بعد از ۶۰ ثانیه دوباره بالا می‌آید.
+`boot` این guard را خودکار بالا می‌آورد؛ برای خاموش‌کردنش `boot --no-guard`.
 - `/api/live/stream` — SSE؛ صفحه به‌صورت پیش‌فرض SSE را مصرف می‌کند و در صورت خطا به polling ۱s برمی‌گردد.
 - `http://127.0.0.1:11435` — proxy برای همهٔ کلاینت‌های Ollama (app/CLI/curl/Cline)؛ توکن‌ها در `logs/ollama-proxy.jsonl` ثبت می‌شوند و با activity ادغام می‌شوند.
+- **ناظر خودکار:** `python -m supervisor watch --interval 15` (یا `boot` بدون `--no-watch`). فقط پروژهٔ دارای مرحلهٔ باز را پس از settle داوری می‌کند.
+- **تست سلامت:** `python -m supervisor health` — کل زنجیرهٔ DSH → چک → Ollama را واقعی تست می‌کند.
+
+> پنل «دفتر فعالیت داور» است، نه observer ترافیک DSH. اگر هیچ پروژهٔ در جریانی
+> نباشد، `Ollama tok` و نمودارها صاف می‌مانند؛ این خرابی نیست. برای دیدن فعالیت،
+> `watch`/`loop` را روی پروژه‌ای با مرحلهٔ باز اجرا کن.
 
 ---
 

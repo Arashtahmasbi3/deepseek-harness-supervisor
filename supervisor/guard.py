@@ -22,6 +22,8 @@ import urllib.request
 from pathlib import Path
 
 BASE = "http://127.0.0.1:11434"
+LOGS = Path(__file__).resolve().parents[1] / "logs"
+PAUSE = LOGS / "guard.pause"
 
 
 def _resolve() -> list[str] | None:
@@ -156,7 +158,19 @@ def watch(interval: int = 60, model: str | None = None) -> None:
     failures = 0
     delay = max(15, int(interval))
     print(f"[guard] watching {BASE} every {delay}s" + (f"; model={model}" if model else ""))
+    paused = False
     while True:
+        if PAUSE.exists():
+            if not paused:
+                print(f"[guard] paused by {PAUSE} — not restarting Ollama")
+                paused = True
+            try:
+                time.sleep(max(15, int(interval)))
+            except KeyboardInterrupt:
+                print("\n[guard] stopped")
+                return
+            continue
+        paused = False
         try:
             ok = ensure(model=model)
         except KeyboardInterrupt:

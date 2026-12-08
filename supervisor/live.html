@@ -198,7 +198,7 @@
   </div>
 
   <div class="kpis">
-    <div class="kpi violet"><div class="l"><span class="sw" style="background:var(--violet)"></span> توکن DeepSeek</div><div class="v num" id="kpi-ds">—</div><div class="s" id="kpi-ds-s">—</div></div>
+    <div class="kpi violet"><div class="l"><span class="sw" style="background:var(--violet)"></span> توکن خروجی DeepSeek</div><div class="v num" id="kpi-ds">—</div><div class="s" id="kpi-ds-s">—</div></div>
     <div class="kpi teal"><div class="l"><span class="sw" style="background:var(--teal)"></span> توکن Ollama</div><div class="v num" id="kpi-ol">—</div><div class="s" id="kpi-ol-s">—</div></div>
     <div class="kpi green"><div class="l"><span class="sw" style="background:var(--green)"></span> رویداد / دقیقه</div><div class="v num" id="kpi-ev">—</div><div class="s" id="kpi-ev-s">BPM</div></div>
     <div class="kpi red"><div class="l"><span class="sw" style="background:var(--red)"></span> خطای مدل</div><div class="v num" id="kpi-err">—</div><div class="s" id="kpi-err-s">—</div></div>
@@ -484,6 +484,7 @@
     const loaded=o.loaded||[];
     const modelCount=o.model_count||models.length||0;
     const up=o.up===true;
+    const judge=d.judge||{};
     const vramPct=sys.vram_total_mb? (Number(sys.vram_used_mb)||0)/Number(sys.vram_total_mb)*100 :0;
 
     if(!up) setPill('ollama-pill','bad','قطع');
@@ -510,6 +511,12 @@
     }else if(lastErr){
       alert.className='alert'; $('alert-title').textContent='خطای مدل/داور';
       $('alert-sub').textContent=lastErr;
+    }else if(judge.idle){
+      alert.className='alert warn';
+      $('alert-title').textContent='داور در حال حاضر فراخوانی نمی‌شود';
+      $('alert-sub').textContent = judge.last_ts
+        ? `آخرین داوری ${judge.idle_minutes} دقیقه پیش بود؛ برای فعال‌شدن ناظر، watch/loop را اجرا کن یا یک پروژهٔ در جریان بساز.`
+        : 'هنوز هیچ داوری ثبت نشده؛ watch/loop را اجرا کن یا یک پروژهٔ در جریان بساز.';
     }else if(vramPct>90){
       alert.className='alert warn'; $('alert-title').textContent='VRAM در آستانهٔ اشباع';
       $('alert-sub').textContent='با نزدیک‌شدن VRAM به سقف، latency بالا می‌رود و احتمال سرریز به CPU/OOM وجود دارد.';
@@ -529,16 +536,17 @@
     const olPerMin=seriesDelta('ollama_eval')/windowMin;
     const dsRate=dsPerMin/60;
     const olRate=olPerMin/60;
-    $('kpi-ds').textContent=fmtTokens(dsTokens.total);
-    $('kpi-ds-s').textContent=`${fmt.format(Math.round(dsPerMin))} tok/min out`;
+    $('kpi-ds').textContent=fmtTokens(dsTokens.output);
+    $('kpi-ds-s').textContent=`${fmt.format(Math.round(dsPerMin))} tok/min out · total ${fmtTokens(dsTokens.total)} (cache ${fmtTokens(dsTokens.cache_read)})`;
     $('kpi-ol').textContent=fmtTokens(olTokens.total);
-    $('kpi-ol-s').textContent=`${fmt.format(Math.round(olPerMin))} tok/min eval`;
+    $('kpi-ol-s').textContent=`${fmt.format(Math.round(olPerMin))} tok/min eval · ${Number(judge.calls)||0} داوری`;
     $('kpi-ev').textContent=fmt.format(Number(rates.events_per_min)||0);
     $('kpi-ev-s').textContent=`BPM ${Math.round(Number(rates.bpm)||0)}`;
-    const err=Number(o.requests&&o.requests.errors)||0, chat=Number(o.requests&&o.requests.chat)||0;
-    const errPct=(chat+err)>0? (err/(chat+err)*100):0;
-    $('kpi-err').textContent=`${Math.round(errPct)}٪`;
-    $('kpi-err-s').textContent=`${err} خطا از ${chat} chat`;
+    const req=o.requests||{};
+    const err=Number(req.errors)||0, chat=Number(req.chat)||0;
+    const errPct=(req.error_pct===null||req.error_pct===undefined)?null:Number(req.error_pct);
+    $('kpi-err').textContent=errPct===null?'—':`${Math.round(errPct)}٪`;
+    $('kpi-err-s').textContent=req.error_label||`${err} خطا از ${chat} chat`;
     $('kpi-vram').textContent=`${Math.round(vramPct)}٪`;
     $('kpi-vram-s').textContent=`${Math.round(Number(sys.vram_used_mb)||0)} / ${Math.round(Number(sys.vram_total_mb)||0)} MB`;
     const lv=o.last_verdict||{};
@@ -550,8 +558,8 @@
     if(vramPct>90){
       alerts.push({level:'bad',title:'VRAM در آستانهٔ اشباع',body:`${Math.round(vramPct)}٪ از VRAM مصرف شده؛ خطر سرریز به CPU و OOM.`});
     }
-    if((chat+err)>=3 && errPct>20){
-      alerts.push({level:'',title:'نرخ خطای مدل بالا',body:`${Math.round(errPct)}٪ از درخواست‌های مدل خطا داده‌اند (${err} از ${chat+err}).`});
+    if(chat>=3 && errPct!==null && errPct>20){
+      alerts.push({level:'',title:'نرخ خطای مدل بالا',body:`${Math.round(errPct)}٪ از درخواست‌های مدل خطا داده‌اند (${err} از ${chat}).`});
     }
     if(lastLatency>30){
       alerts.push({level:'',title:'latency بالاست',body:`آخرین داوری ${lastLatency.toFixed(1)} ثانیه طول کشیده؛ VRAM/صف را بررسی کن.`});

@@ -80,6 +80,71 @@ class TestServerLog(unittest.TestCase):
         log.poll()
         self.assertEqual(log.snapshot()["total"], 4)
 
+    def test_tags_health_error_is_not_a_model_error(self):
+        tmp = Path(tempfile.mkdtemp(prefix="dsh-serverlog-tags-"))
+        path = tmp / "server.log"
+        path.write_text(
+            '[GIN] 2026/12/08 - 07:00:00 | 500 |   9.85ms | 127.0.0.1 | GET      "/api/tags"\n'
+            '[GIN] 2026/12/08 - 07:00:01 | 200 |    1.00s | 127.0.0.1 | POST     "/api/chat"\n',
+            encoding="utf-8",
+        )
+        log = serverlog.ServerLog(path)
+        log.poll()
+        snap = log.snapshot()
+        self.assertEqual(snap["model_errors"], 0)
+        self.assertEqual(snap["errors"], 1)
+        self.assertEqual(snap["chat_count"], 1)
+
+
+class TestOllamaProbeAndErrorRate(unittest.TestCase):
+    class FakeProbe:
+        def __init__(self, data):
+            self.data = data
+            self.at = time.time()
+
+        def get(self):
+            return self.data, self.at
+
+        def start(self):
+            return None
+
+    def test_no_chat_means_error_rate_is_none(self):
+        client = telemetry.Telemetry()
+        client._probe_started = True
+        client.probe = self.FakeProbe({"tags": {"models": [{"name": "qwen3:4b"}]}, "ps": None, "version": {"version": "0.40.19"}})
+        with patch.object(client.log, "snapshot", return_value={
+            "total": 1, "chat_count": 0, "model_errors": 1, "errors": 1,
+            "cloud_errors": 0, "bad_manifest": 0, "corrupt": 0,
+            "last_error": "", "last_model_error": "", "last_ts": "",
+            "requests": {}, "errors_by_path": {"/api/tags": 1}, "chat_latencies": [],
+        }):
+            snap = client._ollama({"gpu_pct": 0.0, "vram_used_mb": 0.0, "vram_total_mb": 0.0}, {"cpu_pct": 0.0, "rss_mb": 0.0})
+        self.assertIsNone(snap["requests"]["error_pct"])
+        self.assertIn("هیچ درخواست chat", snap["requests"]["error_label"])
+        self.assertTrue(snap["up"])
+
+    def test_error_rate_uses_chat_denominator(self):
+        client = telemetry.Telemetry()
+        client._probe_started = True
+        client.probe = self.FakeProbe({"tags": {"models": []}, "ps": None, "version": None})
+        with patch.object(client.log, "snapshot", return_value={
+            "total": 4, "chat_count": 4, "model_errors": 1, "errors": 1,
+            "cloud_errors": 0, "bad_manifest": 0, "corrupt": 0,
+            "last_error": "", "last_model_error": "", "last_ts": "",
+            "requests": {}, "errors_by_path": {"/api/chat": 1}, "chat_latencies": [],
+        }):
+            snap = client._ollama({"gpu_pct": 0.0, "vram_used_mb": 0.0, "vram_total_mb": 0.0}, {"cpu_pct": 0.0, "rss_mb": 0.0})
+        self.assertEqual(snap["requests"]["error_pct"], 25.0)
+        self.assertEqual(snap["requests"]["error_label"], "1 خطا از 4 chat")
+
+    def test_probe_get_is_nonblocking_without_data(self):
+        probe = telemetry.OllamaProbe(timeout=5)
+        started = time.monotonic()
+        data, at = probe.get()
+        self.assertIsNone(data)
+        self.assertEqual(at, 0.0)
+        self.assertLess(time.monotonic() - started, 0.1)
+
 
 class TestTelemetrySnapshot(unittest.TestCase):
     def test_snapshot_shape_and_token_sum(self):

@@ -23,7 +23,7 @@ DEFAULTS = {
         "enabled": True,
         "require_model": True,
         "base_url": "http://127.0.0.1:11434",
-        "model": "qwen3:8b",
+        "model": "qwen3:4b",
         "num_ctx": 8192,
         "num_predict": 320,
         "temperature": 0.1,

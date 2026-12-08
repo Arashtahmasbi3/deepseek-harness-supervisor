@@ -21,8 +21,6 @@ GIN_RE = re.compile(
 MODEL_PATHS = {
     "/api/chat",
     "/api/show",
-    "/api/tags",
-    "/api/ps",
     "/api/generate",
     "/api/embed",
     "/api/pull",

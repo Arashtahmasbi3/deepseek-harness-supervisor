@@ -55,6 +55,49 @@ def _get(path: str, timeout: float = 2.5) -> dict | None:
         return None
 
 
+class OllamaProbe:
+    """Background probe for the Ollama API.
+
+    A down Ollama on this host takes ~2 s per refused connect. Probing three
+    endpoints inside a panel request made `/api/live` take 6–18 s. The probe
+    runs on its own daemon thread and the snapshot only reads the last result,
+    so the dashboard stays responsive even while the judge is down.
+    """
+
+    def __init__(self, timeout: float = 1.2, interval: float = 1.0):
+        self.timeout = max(0.3, float(timeout))
+        self.interval = max(0.5, float(interval))
+        self._lock = threading.Lock()
+        self._data: dict | None = None
+        self._at = 0.0
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        if self._thread is not None:
+            return
+        self._thread = threading.Thread(target=self._loop, name="ollama-probe", daemon=True)
+        self._thread.start()
+
+    def get(self) -> tuple[dict | None, float]:
+        with self._lock:
+            return self._data, self._at
+
+    def _loop(self) -> None:
+        while not self._stop.is_set():
+            try:
+                tags = _get("/api/tags", timeout=self.timeout)
+                ps = _get("/api/ps", timeout=self.timeout)
+                version = _get("/api/version", timeout=self.timeout)
+                data = {"tags": tags, "ps": ps, "version": version}
+            except Exception:  # noqa: BLE001 - a probe must never kill its thread
+                data = {"tags": None, "ps": None, "version": None}
+            with self._lock:
+                self._data = data
+                self._at = time.time()
+            self._stop.wait(self.interval)
+
+
 def _event_epoch(value: str | None) -> float | None:
     if not value:
         return None
@@ -84,12 +127,19 @@ class Telemetry:
         self._ds_started = False
         self._ds_stop = threading.Event()
         self._sampler_started = False
-        self._version: dict | None = None
-        self._version_at = 0.0
+        self.probe = OllamaProbe()
+        self._probe_started = False
         try:
             self.history_db: History | None = History()
         except Exception:  # noqa: BLE001 - the panel works without persistence
             self.history_db = None
+
+    def _ensure_probe(self) -> None:
+        """Start the non-blocking Ollama probe once."""
+        if self._probe_started:
+            return
+        self._probe_started = True
+        self.probe.start()
 
     def _ensure_ds_worker(self) -> None:
         """Decompress the DSH session off the request thread (5s cadence)."""
@@ -100,11 +150,13 @@ class Telemetry:
         thread.start()
 
     def start(self) -> None:
-        """Pre-warm the DSH worker (called by the panel at startup)."""
+        """Pre-warm the probe and DSH worker (called by the panel at startup)."""
+        self._ensure_probe()
         self._ensure_ds_worker()
 
     def start_sampler(self, interval: float = 1.0) -> None:
         """Continuously sample so `/live` opens with history, not an empty chart."""
+        self._ensure_probe()
         self._ensure_ds_worker()
         if self._sampler_started:
             return
@@ -135,14 +187,11 @@ class Telemetry:
 
     # ---------- collectors ----------
     def _ollama(self, system: dict, proc: dict) -> dict:
-        tags = _get("/api/tags")
-        ps = _get("/api/ps")
-        version = self._version
-        if version is None or time.time() - self._version_at > 30:
-            version = _get("/api/version")
-            if version is not None:
-                self._version = version
-                self._version_at = time.time()
+        data, probed_at = self.probe.get()
+        data = data or {}
+        tags = data.get("tags")
+        ps = data.get("ps")
+        version = data.get("version")
         models = []
         if tags:
             for item in tags.get("models") or []:
@@ -170,9 +219,22 @@ class Telemetry:
                     }
                 )
         state = self.log.snapshot()
+        chat = int(state.get("chat_count", 0) or 0)
+        model_errors = int(state.get("model_errors", 0) or 0)
+        # An error percentage with zero chat requests is meaningless (and showed
+        # a false 100% in the dashboard). Report None instead; the UI renders —.
+        error_pct = (
+            round(min(100.0, model_errors * 100.0 / chat), 1) if chat > 0 else None
+        )
+        error_label = (
+            f"{model_errors} خطا از {chat} chat"
+            if chat > 0
+            else "هیچ درخواست chat ثبت نشده"
+        )
         return {
             "up": tags is not None,
             "version": (version or {}).get("version") if version else None,
+            "probe_age_s": round(time.time() - probed_at, 1) if probed_at else None,
             "models": models,
             "model_count": len(models),
             "loaded": loaded,
@@ -183,14 +245,16 @@ class Telemetry:
             "vram_total_mb": system.get("vram_total_mb", 0.0),
             "requests": {
                 "total": state.get("total", 0),
-                "chat": state.get("chat_count", 0),
-                "errors": state.get("model_errors", 0),
+                "chat": chat,
+                "errors": model_errors,
                 "all_errors": state.get("errors", 0),
                 "cloud_errors": state.get("cloud_errors", 0),
                 "bad_manifest": state.get("bad_manifest", 0),
                 "corrupt": state.get("corrupt", 0),
                 "by_path": state.get("requests", {}),
                 "errors_by_path": state.get("errors_by_path", {}),
+                "error_pct": error_pct,
+                "error_label": error_label,
             },
             "chat_latencies": state.get("chat_latencies", []),
             "recent_requests": state.get("recent_requests", []),
@@ -267,6 +331,7 @@ class Telemetry:
             ):
                 return self.last_snapshot
 
+            self._ensure_probe()
             self._ensure_ds_worker()
             self.log.poll()
             system = metrics.system()
@@ -307,6 +372,21 @@ class Telemetry:
                     f"{latest.get('detail') or latest.get('verdict')}"
                 )
 
+            judge_events = [e for e in raw_events if e.get("kind") in {"verdict", "review"}]
+            last_judge = last_verdict or (judge_events[-1] if judge_events else None)
+            last_judge_ts = (last_judge or {}).get("ts")
+            judge_age = None
+            if last_judge_ts:
+                judge_age = max(0.0, round(now - (_event_epoch(last_judge_ts) or now), 1))
+            judge = {
+                "calls": len(judge_events),
+                "last_ts": last_judge_ts,
+                "age_s": judge_age,
+                "idle": judge_age is None or judge_age > 600,
+                "idle_minutes": round((judge_age or 0) / 60.0, 1) if judge_age is not None else None,
+                "model": (last_judge or {}).get("model") or "",
+            }
+
             sample = {
                 "t": now,
                 "ollama_cpu": ollama.get("cpu_pct", 0.0),
@@ -340,6 +420,7 @@ class Telemetry:
                 "system": system,
                 "processes": processes,
                 "events": events,
+                "judge": judge,
                 "server_requests": server_requests,
                 "rates": {
                     "ollama_eval_per_s": rate("ollama_eval"),

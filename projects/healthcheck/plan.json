@@ -1,0 +1,26 @@
+{
+  "steps": [
+    {
+      "id": "h1",
+      "title": "ساخت health.txt توسط DeepSeek",
+      "instruction": "فایل health.txt را در پوشهٔ کاری با محتوای دقیق CONNECTION-OK بساز. کار دیگری نکن.",
+      "acceptance": [
+        "health.txt موجود است",
+        "محتوا دقیقاً CONNECTION-OK است"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "name": "health.txt",
+          "path": "health.txt"
+        },
+        {
+          "type": "file_contains",
+          "name": "CONNECTION-OK",
+          "path": "health.txt",
+          "pattern": "^CONNECTION-OK$"
+        }
+      ]
+    }
+  ]
+}

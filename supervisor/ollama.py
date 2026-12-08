@@ -91,7 +91,7 @@ class Judge:
     def __init__(self, cfg: dict):
         self.cfg = cfg or {}
         self.base_url = (self.cfg.get("base_url") or "http://127.0.0.1:11434").rstrip("/")
-        self.model = self.cfg.get("model") or "qwen3:8b"
+        self.model = self.cfg.get("model") or "qwen3:4b"
         self.timeout = float(self.cfg.get("timeout_s") or 240)
 
     @property

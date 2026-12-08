@@ -68,7 +68,7 @@ def cmd_doctor(args) -> int:
     # ollama
     judge_cfg = (project.section("judge") if project else None) or {
         "base_url": "http://127.0.0.1:11434",
-        "model": "qwen3:8b",
+        "model": "qwen3:4b",
     }
     judge = Judge(judge_cfg)
     ok, detail = judge.ping()
@@ -109,6 +109,23 @@ def cmd_doctor(args) -> int:
     print("")
     print("نتیجه: " + ("همه‌چیز آماده است." if problems == 0 else f"{problems} مورد نیاز به رفع دارد."))
     return 0 if problems == 0 else 1
+
+
+def cmd_health(args) -> int:
+    from .health import render, run
+
+    report = run(
+        model=args.model,
+        use_dsh=not args.no_dsh,
+        ensure=not args.no_ensure,
+        timeout=args.timeout,
+        panel_url=args.panel_url,
+    )
+    if args.json:
+        print(json.dumps(report.public(), ensure_ascii=False, indent=2))
+    else:
+        print(render(report))
+    return 0 if report.ok else 1
 
 
 def cmd_validate(args) -> int:
@@ -217,7 +234,7 @@ def cmd_init(args) -> int:
         "workspace": "workspace",
         "state_dir": "state",
         "executor": {"mode": mode},
-        "judge": {"enabled": True, "model": "qwen3:8b"},
+        "judge": {"enabled": True, "model": "qwen3:4b"},
         "limits": {"max_attempts_per_step": 2, "max_total_minutes": 120},
     }
     (target / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -419,6 +436,19 @@ def cmd_sync(args) -> int:
 def cmd_guard(args) -> int:
     from . import guard
 
+    if args.pause or args.resume:
+        guard.LOGS.mkdir(parents=True, exist_ok=True)
+        if args.pause:
+            guard.PAUSE.write_text("paused by operator\n", encoding="utf-8")
+            print(f"[guard] paused ({guard.PAUSE})")
+        else:
+            try:
+                guard.PAUSE.unlink()
+            except FileNotFoundError:
+                pass
+            print(f"[guard] resumed ({guard.PAUSE} removed)")
+        return 0
+
     model = args.model or None
     if args.once:
         ok = guard.ensure(model=model)
@@ -437,6 +467,19 @@ def cmd_loop(args) -> int:
     if args.dry:
         return 0
     return 0 if summary.get("done") or summary.get("passed") else 2
+
+
+def cmd_watch(args) -> int:
+    from .watch import watch
+
+    return watch(
+        interval=args.interval,
+        once=args.once,
+        project_name=args.project or "",
+        settle=args.settle,
+        model=args.model,
+        force=args.force,
+    )
 
 
 def cmd_sync_all(args) -> int:
@@ -487,7 +530,14 @@ def cmd_sync_all(args) -> int:
 def cmd_boot(args) -> int:
     from .boot import boot
 
-    return boot(port=args.port, open_browser=not args.no_open, kill_hosts=not args.no_kill)
+    return boot(
+        port=args.port,
+        open_browser=not args.no_open,
+        kill_hosts=not args.no_kill,
+        start_guard=not args.no_guard,
+        start_watch=not args.no_watch,
+        guard_model=args.guard_model,
+    )
 
 
 def cmd_panel(args) -> int:
@@ -516,6 +566,15 @@ def build_parser() -> argparse.ArgumentParser:
     doctor = sub.add_parser("doctor", help="بررسی آمادگی سیستم")
     doctor.add_argument("--project", default=None)
     doctor.set_defaults(func=cmd_doctor)
+
+    health = sub.add_parser("health", help="تست سرتاسری DSH → ناظر → Ollama")
+    health.add_argument("--model", default="qwen3:4b")
+    health.add_argument("--no-dsh", action="store_true", help="فقط اولاما/داور را تست کن، DSH را نه")
+    health.add_argument("--no-ensure", action="store_true", help="اولاما را خودکار بالا نیاور")
+    health.add_argument("--timeout", type=float, default=180.0)
+    health.add_argument("--panel-url", default="http://127.0.0.1:8771")
+    health.add_argument("--json", action="store_true")
+    health.set_defaults(func=cmd_health)
 
     validate = sub.add_parser("validate", help="بررسی plan.json")
     validate.add_argument("--project", required=True)
@@ -578,6 +637,9 @@ def build_parser() -> argparse.ArgumentParser:
     boot_cmd.add_argument("--port", type=int, default=3080)
     boot_cmd.add_argument("--no-open", action="store_true")
     boot_cmd.add_argument("--no-kill", action="store_true", help="هاست‌های دیگر DeepSeek Harness را نبند")
+    boot_cmd.add_argument("--no-guard", action="store_true", help="نگهبان ری‌استارت اولاما را بالا نیاور")
+    boot_cmd.add_argument("--no-watch", action="store_true", help="ناظر خودکار پروژه‌ها را بالا نیاور")
+    boot_cmd.add_argument("--guard-model", default="qwen3:4b", help="مدل مورد انتظار نگهبان/داور")
     boot_cmd.set_defaults(func=cmd_boot)
 
     panel_cmd = sub.add_parser("panel", help="پنل زندهٔ فعالیت اولاما")
@@ -594,10 +656,21 @@ def build_parser() -> argparse.ArgumentParser:
     loop_cmd.add_argument("--no-judge", action="store_true")
     loop_cmd.set_defaults(func=cmd_loop)
 
+    watch_cmd = sub.add_parser("watch", help="ناظر خودکار: tick پروژه‌های دارای مرحلهٔ باز")
+    watch_cmd.add_argument("--project", default="")
+    watch_cmd.add_argument("--interval", type=float, default=15.0)
+    watch_cmd.add_argument("--settle", type=float, default=8.0)
+    watch_cmd.add_argument("--model", default="")
+    watch_cmd.add_argument("--once", action="store_true")
+    watch_cmd.add_argument("--force", action="store_true", help="بدون انتظار settle و بدون چک داور")
+    watch_cmd.set_defaults(func=cmd_watch)
+
     guard_cmd = sub.add_parser("guard", help="زنده نگه داشتن اولاما (ری‌استارت خودکار)")
     guard_cmd.add_argument("--once", action="store_true")
     guard_cmd.add_argument("--interval", type=int, default=60)
     guard_cmd.add_argument("--model", default="", help="مدل مورد انتظار داور (مثلاً qwen3:4b)")
+    guard_cmd.add_argument("--pause", action="store_true", help="توقف موقت ری‌استارت خودکار")
+    guard_cmd.add_argument("--resume", action="store_true", help="فعال‌کردن دوبارهٔ ری‌استارت خودکار")
     guard_cmd.set_defaults(func=cmd_guard)
 
     sync_all = sub.add_parser("sync-all", help="همگام‌سازی همهٔ چت‌های دارای سشن")

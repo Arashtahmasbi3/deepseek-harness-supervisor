@@ -6,7 +6,7 @@
   "executor": { "mode": "dsh" },
   "judge": {
     "enabled": true,
-    "model": "qwen3:8b",
+    "model": "qwen3:4b",
     "min_confidence": 0.5,
     "num_ctx": 8192
   },
