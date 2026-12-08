@@ -193,6 +193,7 @@ class Telemetry:
                 "errors_by_path": state.get("errors_by_path", {}),
             },
             "chat_latencies": state.get("chat_latencies", []),
+            "recent_requests": state.get("recent_requests", []),
             "last_error": state.get("last_model_error") or "",
             "last_cloud_error": state.get("last_error") or "",
             "last_request_ts": state.get("last_ts") or "",
@@ -286,6 +287,11 @@ class Telemetry:
             events = self._events(combined)
             tokens = self._tokens(combined)
             recent = self._recent_events(combined, 60)
+            server_requests = ollama.get("recent_requests") or []
+            heartbeat_recent = [
+                r for r in server_requests
+                if (_event_epoch(r.get("ts")) or 0) >= now - 60
+            ]
 
             last_verdict = next(
                 (e for e in raw_events[::-1] if e.get("kind") == "verdict"), None
@@ -334,11 +340,12 @@ class Telemetry:
                 "system": system,
                 "processes": processes,
                 "events": events,
+                "server_requests": server_requests,
                 "rates": {
                     "ollama_eval_per_s": rate("ollama_eval"),
                     "deepseek_output_per_s": rate("ds_out"),
                     "events_per_min": len(recent),
-                    "bpm": min(180, len(recent)),
+                    "bpm": min(180, len(heartbeat_recent)),
                 },
                 "last_error": last_error,
                 "series": series,

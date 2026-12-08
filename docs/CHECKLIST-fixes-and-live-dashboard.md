@@ -115,6 +115,7 @@
 | 5.4 | تست proxy | ۵ تست parser/log | [x] |
 | 5.5 | soak یک‌ساعته | ۳۶۰۰ نمونه، ۰ خطا، بدون نشتی | [x] |
 | 5.6 | کلید DeepSeek در AI Desktop | ذخیره با safeStorage؛ activeProvider=deepseek؛ hasKey=true | [x] |
+| 5.7 | نبض مستقیم 11434 + watchdog | server_requests/BPM=2؛ guard هر ۶۰s | [x] |
 
 
 ## تست پذیرش نهایی

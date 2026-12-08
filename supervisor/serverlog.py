@@ -29,6 +29,16 @@ MODEL_PATHS = {
     "/api/create",
 }
 
+# Requests that should create a visible heartbeat in the dashboard. Tags/ps are
+# excluded so the panel's own polling does not look like user activity.
+HEARTBEAT_PATHS = {
+    "/api/chat",
+    "/api/generate",
+    "/api/show",
+    "/v1/chat/completions",
+    "/v1/completions",
+}
+
 
 def _seconds(value: str, unit: str) -> float:
     try:
@@ -61,6 +71,7 @@ class ServerLog:
         self.last_error = ""
         self.last_model_error = ""
         self.chat_latencies: list[float] = []
+        self.recent_requests: list[dict] = []
         self.warnings = 0
         self.last_ts = ""
 
@@ -76,6 +87,7 @@ class ServerLog:
         self.last_error = ""
         self.last_model_error = ""
         self.chat_latencies = []
+        self.recent_requests = []
         self.warnings = 0
         self.last_ts = ""
 
@@ -138,6 +150,18 @@ class ServerLog:
         if path == "/api/chat" and status == 200:
             self.chat_latencies.append(round(_seconds(duration, unit), 3))
             self.chat_latencies = self.chat_latencies[-100:]
+        if path in HEARTBEAT_PATHS:
+            self.recent_requests.append(
+                {
+                    "ts": f"{_date.replace('/', '-')} {clock}",
+                    "path": path,
+                    "method": method,
+                    "status": status,
+                    "duration_s": round(_seconds(duration, unit), 3),
+                    "ok": status < 400,
+                }
+            )
+            self.recent_requests = self.recent_requests[-100:]
 
     def snapshot(self) -> dict:
         with self._lock:
@@ -161,4 +185,5 @@ class ServerLog:
                 "requests": dict(self.requests),
                 "chat_count": self.requests.get("/api/chat", 0),
                 "chat_latencies": list(self.chat_latencies[-30:]),
+                "recent_requests": list(self.recent_requests[-100:]),
             }

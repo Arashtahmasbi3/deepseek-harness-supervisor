@@ -28,6 +28,14 @@ python -m supervisor proxy --port 11435   # اختیاری: همهٔ کلاین�
 - `/api/live?seconds=60` — ۶۰ ثانیه
 - `/api/live?seconds=3600` — ۱ ساعت (از تاریخچهٔ SQLite)
 - `/api/live?seconds=86400` — ۲۴ ساعت
+
+**بالا نگه‌داشتن Ollama (watchdog):**
+
+```powershell
+python -m supervisor guard --interval 60 --model qwen3:4b
+```
+
+اگر سرویس `11434` پایین بیاید، حداکثر بعد از ۶۰ ثانیه دوباره بالا می‌آید.
 - `/api/live/stream` — SSE؛ صفحه به‌صورت پیش‌فرض SSE را مصرف می‌کند و در صورت خطا به polling ۱s برمی‌گردد.
 - `http://127.0.0.1:11435` — proxy برای همهٔ کلاینت‌های Ollama (app/CLI/curl/Cline)؛ توکن‌ها در `logs/ollama-proxy.jsonl` ثبت می‌شوند و با activity ادغام می‌شوند.
 
@@ -43,6 +51,8 @@ python -m supervisor proxy --port 11435   # اختیاری: همهٔ کلاین�
 
 KPIها: توکن DeepSeek/Ollama، رویداد/دقیقه، خطای مدل، VRAM، latency، هزینهٔ تخمینی.
 
+> **نبض از کجا می‌آید؟** ECG/BPM از `server_requests` (لاگ سرور) ساخته می‌شود؛ بنابراین درخواست مستقیم اپ/CLI اولاما روی `11434` هم پالس می‌دهد. توکن‌ها فقط برای Judge و کلاینت‌های proxy (`11435`) در دسترس‌اند.
+
 ---
 
 ## ۳. داده‌ها
@@ -50,7 +60,7 @@ KPIها: توکن DeepSeek/Ollama، رویداد/دقیقه، خطای مدل، 
 | منبع | چه می‌دهد | نرخ |
 |---|---|---|
 | `/api/tags`, `/api/ps`, `/api/version` | مدل‌ها، load، نسخه | ۱s (version 30s cache) |
-| `%LOCALAPPDATA%\Ollama\server.log` | همهٔ درخواست‌ها، ۴۰۴، bad manifest | tail ۱s |
+| `%LOCALAPPDATA%\Ollama\server.log` | همهٔ درخواست‌ها، ۴۰۴، bad manifest، **نبض مستقیم** | tail ۱s |
 | `nvidia-smi` | GPU/VRAM | ۱s |
 | Win32 + psutil | CPU/RAM/پروسه‌ها | ۱s |
 | `logs/ollama-activity.jsonl` | رویدادهای Judge + token | tail |
@@ -134,6 +144,9 @@ python -m unittest discover -s tests -q
 | صفحه باز نمی‌شود | `Get-NetTCPConnection -LocalPort 8771` |
 | `deepseek.available=false` | چند ثانیه صبر کن؛ worker در حال decompress است |
 | نمودار خالی | sampler تازه شروع شده؛ ۶۰ ثانیه صبر کن |
+| **نبض ندارد ولی Ollama بالاست** | درخواست مستقیم `/api/chat` بزن؛ نبض از server.log می‌آید. اگر هیچ درخواستی نیست، صاف بودن طبیعی است |
+| **Ollama پایین است** | `python -m supervisor guard --interval 60 --model qwen3:4b` را اجرا کن؛ یا `ollama list` |
+| VRAM بالا | CS2/Chrome/بازی را ببند؛ هشدار واقعی است |
 | `cost=0` | نشست DSH usage ندارد یا مدل ناشناخته است |
 | فونت لود نمی‌شود | `docs/fonts` باید موجود باشد |
 

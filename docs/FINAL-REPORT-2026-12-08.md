@@ -119,7 +119,27 @@ Remove-Item Env:ELECTRON_RUN_AS_NODE
 ## ۹. فایل‌های مرجع
 
 - [`docs/LIVE-DASHBOARD.md`](LIVE-DASHBOARD.md)
+- [`docs/INCIDENT-2026-12-08.md`](INCIDENT-2026-12-08.md)
 - [`docs/PHASE5-RESULT-2026-12-08.md`](PHASE5-RESULT-2026-12-08.md)
 - [`docs/CHECKLIST-fixes-and-live-dashboard.md`](CHECKLIST-fixes-and-live-dashboard.md)
 - [`docs/REPORT-ollama-live-dashboard.md`](REPORT-ollama-live-dashboard.md)
 - [`docs/img/live-sse.png`](img/live-sse.png)
+
+---
+
+## ۱۰. حادثه و اصلاح ۰۳:۳۳ — «اولاما کار نمی‌کند / نبضی نیست»
+
+**ریشه:** در لحظهٔ تست، سرویس `11434` هیچ Listener نداشت و لاگ سرور هیچ `/api/chat` نداشت. همزمان پنل فقط Judge/proxy را نبض می‌کرد، بنابراین ترافیک مستقیم اپ اولاما هرگز پالس نمی‌داد.
+
+**اصلاح‌ها:**
+
+- `guard` Watchdog اجرا شد: `--interval 60 --model qwen3:4b`.
+- `server_requests` از `server.log` اضافه شد؛ ECG/BPM اکنون هر درخواست مدل (مستقیم، Judge، proxy) را نشان می‌دهد.
+- provider محلی AI Desktop به `http://127.0.0.1:11435/v1` تغییر کرد تا توکن‌های اپ هم شمرده شوند.
+- یادداشت UI: نبض از server.log، توکن فقط Judge/proxy.
+
+**تأیید:** یک `POST /api/chat` مستقیم روی `11434` (eval=8) باعث `server_requests=2` و `BPM=2` و دو پالس ECG شد.
+
+![پالس مستقیم](img/live-pulse.png)
+
+**هشدارهای تصویر:** VRAM بالا به‌خاطر CS2/Steam بود (واقعی)؛ خطای ۳۳٪ یک ۴۰۰ قدیمی از تست proxy است، نه خطای جاری.

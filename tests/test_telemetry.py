@@ -69,6 +69,9 @@ class TestServerLog(unittest.TestCase):
         self.assertEqual(snap["chat_latencies"], [3.79])
         self.assertIn("/api/show", snap["last_model_error"])
         self.assertIn("/api/me", snap["last_error"])
+        chats = [r for r in snap["recent_requests"] if r["path"] == "/api/chat"]
+        self.assertEqual(len(chats), 1)
+        self.assertEqual(chats[0]["ts"], "2026-12-07 23:16:08")
 
         with path.open("a", encoding="utf-8") as handle:
             handle.write(
@@ -96,6 +99,7 @@ class TestTelemetrySnapshot(unittest.TestCase):
             "loaded": [], "cpu_pct": 1.0, "rss_mb": 100.0, "gpu_pct": 0.0,
             "vram_used_mb": 0.0, "vram_total_mb": 6144.0,
             "requests": {"total": 1, "chat": 1, "errors": 0},
+            "recent_requests": [{"ts": now, "path": "/api/chat", "status": 200, "duration_s": 1.0, "ok": True}],
             "last_error": "", "chat_latencies": [], "last_request_ts": "",
         }), patch.object(client, "_deepseek", return_value={
             "available": True, "session": "s", "model": "deepseek-flash",
@@ -124,6 +128,8 @@ class TestTelemetrySnapshot(unittest.TestCase):
         self.assertEqual(snap["ollama"]["tokens"]["eval"], 5)
         self.assertEqual(snap["deepseek"]["tokens"]["total"], 150)
         self.assertEqual(snap["rates"]["events_per_min"], 1)
+        self.assertEqual(snap["rates"]["bpm"], 1)
+        self.assertEqual(len(snap["server_requests"]), 1)
         self.assertEqual(len(snap["series"]["t"]), 1)
         self.assertEqual(snap["system"]["gpu_pct"], 5.0)
 

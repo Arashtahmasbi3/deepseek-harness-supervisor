@@ -273,6 +273,7 @@
         موج مغز «حجم فکر» (نرخ توکن)، ضربان «ریتم و سنگینی رویداد»، و Task Manager «هزینهٔ واقعی منابع» را نشان می‌دهد.
         <div style="margin-top:5px;color:var(--dim)" id="notes-live">—</div>
         <div style="margin-top:4px;color:var(--dim)">خروجی خام: <span class="kbd">/api/live</span> · جریان: <span class="kbd">/api/live/stream</span></div>
+        <div style="margin-top:4px;color:var(--dim)">نبض: همهٔ درخواست‌های مدل از <span class="kbd">server.log</span> · توکن: Judge/proxy · برای توکن همهٔ کلاینت‌ها: <span class="kbd">11435</span></div>
       </div>
     </aside>
   </main>
@@ -389,17 +390,24 @@
     ctx.strokeStyle='rgba(45,212,191,.22)'; ctx.lineWidth=1; ctx.stroke();
     if(!S.data){return;}
     const start=S.data.ts-S.range;
-    const evs=(S.data.events||[]).filter(e=>{
+    const requests=(S.data.server_requests||[]).filter(r=>{
+      const t=eventEpoch(r);
+      return t>=start && t<=S.data.ts+2;
+    });
+    const events=(S.data.events||[]).filter(e=>{
       const t=eventEpoch(e);
       return t>=start && t<=S.data.ts+2 && ['verdict','review','preflight','model_missing','proxy'].includes(e.kind);
     });
-    if(!evs.length) text(ctx,'در انتظار رویداد…',8,h-6);
+    // Prefer the server log: it sees direct Ollama clients (app, CLI, curl),
+    // not only Judge/proxy traffic. Fall back to activity events.
+    const beats=requests.length?requests.map(r=>({t:eventEpoch(r),lat:Number(r.duration_s)||0,err:!r.ok})):events.map(e=>({t:eventEpoch(e),lat:Number(e.latency_s)||0,err:e.ok===false||e.verdict==='error'}));
+    const evs=beats;
+    if(!evs.length) text(ctx,'در انتظار درخواست مدل…',8,h-6);
     for(const e of evs){
-      const t=eventEpoch(e); if(!t) continue;
+      const t=e.t; if(!t) continue;
       const x=xOf(t,w); if(x<-15||x>w+15) continue;
-      const isErr=e.ok===false || e.verdict==='error';
-      const amp=clamp(18+(Number(e.latency_s)||0)*2.2,18,42);
-      beatShape(ctx,x,base,amp,isErr?COL.red:COL.teal);
+      const amp=clamp(18+(Number(e.lat)||0)*2.2,18,42);
+      beatShape(ctx,x,base,amp,e.err?COL.red:COL.teal);
     }
     const sx=xOf(S.data.ts,w);
     ctx.save();
@@ -581,7 +589,8 @@
     $('eeg-ol-val').textContent=Math.round(100*Math.tanh(olRate/60));
     $('bpm').textContent=Math.round(Number(rates.bpm)||0);
     const latestEvent=(d.events||[])[0];
-    const recentBad=latestEvent && latestEvent.ok===false;
+    const latestReq=(d.server_requests||[]).slice(-1)[0];
+    const recentBad=latestReq?(!latestReq.ok):(latestEvent && latestEvent.ok===false);
     $('rhythm').textContent=!up?'بدون سیگنال':(!modelCount?'مدل ندارد':(recentBad?'خطا دارد':'پایدار'));
 
     const vramBar=$('vram-bar'); vramBar.style.width=clamp(vramPct,0,100)+'%';
