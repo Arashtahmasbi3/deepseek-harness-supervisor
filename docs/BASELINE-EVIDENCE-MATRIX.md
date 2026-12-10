@@ -1,0 +1,85 @@
+# Baseline Evidence Matrix
+
+**Generated:** 2026-12-11  
+**Remote source of truth:** `origin/main` @ `f4b8a0c116c9524dcf505158efe412ca75b6a713`  
+**Local review branch:** `fix/review-2` @ `4bf071d` — **not present on origin**  
+**Rule:** until `fix/review-2` is pushed and reviewed, claims tied to its code are local evidence only.
+
+---
+
+## 1. Commit-bound status
+
+| Layer | Commit | Remote? | Meaning |
+|---|---|---|---|
+| Released main | `f4b8a0c` | yes (`origin/main`) | baseline used by the external review |
+| Review-2 fixes | `4bf071d` | **no** | local branch, verified locally, not remote-visible |
+| Earlier QA baseline | `6ef39c2` | history | historical report baseline |
+
+The external assessment is correct: the remote `main` does **not** contain the review-2 fixes.
+No document should present `fix/review-2` as released until it is pushed/merged.
+
+---
+
+## 2. Claim → command → evidence
+
+| Claim | Exact command | Evidence | Status |
+|---|---|---|---|
+| Unit/integration suite | `python -m unittest discover -s tests -v` | `artifacts/review2/final-suite.txt` — `Ran 212 tests ... OK` | local branch only |
+| Focused review-2 regression | `python -m unittest tests.test_review2 -v` | 10 tests OK | local branch only |
+| Health chain | `python -m supervisor health --model qwen3:4b` | `artifacts/review2/final-health.txt` — 9/9 OK | local environment |
+| Real CLI run | `python -m supervisor run --project review2-e2e2` | `artifacts/review2/e2e2-run.txt`; commit `fe10d8d` | local temp project, not committed |
+| Real DSH correction | `python artifacts/phase-tests/phase5_real_dsh.py` | `artifacts/phase-tests/phase5-real-dsh.json` — accepted | temporary project |
+| Real Session recovery | `python artifacts/phase-tests/phase4_recovery.py` | same Session, prior string recalled | temporary project |
+| Integration audit | see `docs/INTEGRATION-AUDIT-2026-12-09.md` | raw NDJSON under `artifacts/integration-audit/` | DSH `0.2.2-rc.5` |
+| Web UI final QA | `artifacts/final-qa/audit.js` etc. | `docs/FINAL-QA-AUDIT-REPORT.md` | **Conditional Pass**, not full |
+| Release/publish guard | `tests/test_security_release.py` + `tests/test_review2.py` | tests OK | local branch only |
+| Windows CI | GitHub Actions config matrix | `.github/workflows/ci.yml` | **configured only; not observed running** |
+
+---
+
+## 3. Evidence quality labels
+
+- **VERIFIED LOCAL:** executed in this workspace on this machine; output retained.
+- **VERIFIED REMOTE:** commit visible on `origin` and reviewable.
+- **CONFIGURED ONLY:** code/config exists; not executed in the target environment.
+- **UNVERIFIED:** no direct evidence; must not be reported as pass.
+
+Current state:
+
+- remote-visible code: `f4b8a0c` — 212-test/review-2 claims are **not** remote-verified.
+- local branch `fix/review-2`: tests and e2e evidence exist; **not remote-verified**.
+- Windows CI: **CONFIGURED ONLY**.
+- Firefox/WebKit/axe/Lighthouse/approved visual baselines: **UNVERIFIED** (see final QA).
+
+---
+
+## 4. Documentation status
+
+| Document | Status | Action |
+|---|---|---|
+| `docs/FINAL-QA-AUDIT-REPORT.md` | Conditional Pass; several S2/S3 open | keep as historical/current QA, not release certificate |
+| `docs/PHASE-FINAL-REPORT.md` | phase report, now updated with review-2 local note | must be read with branch/commit context |
+| `docs/REVIEW-2-FIXES.md` | local branch fixes | not remote-verified |
+| `docs/APP-FLOW-AND-APPENDIX.md` / `.docx` | target flow/reference | target, not proof of runtime |
+| `docs/ACCEPTANCE.md` | 11 criteria matrix; conditional | not a full acceptance certificate |
+| README | high-level product claims | align with matrix; not a test report |
+
+---
+
+## 5. Baseline rule for next work
+
+1. Do not cite `fix/review-2` as released.
+2. Any new claim must add a row here with commit, command, environment and raw evidence.
+3. Remote `main` remains the public baseline until a reviewed branch is pushed/merged.
+4. Reports that conflict with this matrix are treated as historical until re-run on the current checkout.
+
+---
+
+## 6. Next evidence gates
+
+- [ ] Push/review `fix/review-2` (requires owner action; not done).
+- [ ] Run Windows CI on the supported matrix and record the run URL.
+- [ ] Independent acceptance on a fresh project, with acceptance hash before/after and clean-checkout execution.
+- [ ] Crash/restart at post-DSH/pre-commit points, with idempotency evidence.
+- [ ] Real DSH + judge + git full path from the **public** commit (not only local temp).
+- [ ] Fresh UI evidence for Firefox/WebKit/axe if those remain release requirements.
