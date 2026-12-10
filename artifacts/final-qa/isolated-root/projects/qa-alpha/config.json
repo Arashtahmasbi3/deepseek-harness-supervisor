@@ -1,0 +1,19 @@
+{
+  "goal_file": "goal.md",
+  "plan_file": "plan.json",
+  "workspace": "workspace",
+  "state_dir": "state",
+  "executor": {
+    "mode": "script",
+    "timeout_s": 30
+  },
+  "judge": {
+    "enabled": false
+  },
+  "git": {
+    "enabled": false
+  },
+  "limits": {
+    "max_attempts_per_step": 2
+  }
+}

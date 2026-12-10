@@ -1,0 +1,10 @@
+﻿test_plan_change_invalidates_approval (tests.test_phases_6.TestPlanHashGate) ... ok
+test_start_registers_draft_plan (tests.test_phases_6.TestStartCommand) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 2 tests in 0.041s
+System.Management.Automation.RemoteException
+OK
+{}
+[start] plan draft ready; approve it with:
+  python -m supervisor approve --project p --plan

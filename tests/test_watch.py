@@ -23,6 +23,7 @@ def make_project(tmp: Path, with_state: dict | None = None) -> Project:
         "executor": {"mode": "script"},
         "judge": {"enabled": True, "model": "qwen3:4b", "mode": "advisor"},
         "limits": {"max_attempts_per_step": 2},
+        "watch": {"enabled": True, "require_ready": False},
         "git": {"enabled": False},
     }, ensure_ascii=False), encoding="utf-8")
     (proj / "goal.md").write_text("# goal\n", encoding="utf-8")
@@ -76,6 +77,36 @@ class TestOpenStep(unittest.TestCase):
 
 
 class TestObserveProject(unittest.TestCase):
+    def test_disabled_watch_does_not_tick(self):
+        tmp = Path(tempfile.mkdtemp(prefix="dsh-watch-disabled-"))
+        project = make_project(tmp)
+        cfg = json.loads((project.dir / "config.json").read_text(encoding="utf-8"))
+        cfg["watch"] = {"enabled": False, "require_ready": False}
+        (project.dir / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+        project = Project("t")
+        state = {"projects": {}}
+        with patch.object(watch.loop, "tick") as tick:
+            result = watch.observe_project(project, state, settle=0)
+        self.assertIsNone(result)
+        tick.assert_not_called()
+        self.assertEqual(state["projects"]["t"]["status"], "watch_disabled")
+
+    def test_waits_for_ready_signal(self):
+        tmp = Path(tempfile.mkdtemp(prefix="dsh-watch-ready-"))
+        project = make_project(tmp)
+        cfg = json.loads((project.dir / "config.json").read_text(encoding="utf-8"))
+        cfg["watch"] = {"enabled": True, "require_ready": True}
+        (project.dir / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+        project = Project("t")
+        state = {"projects": {}}
+        with patch.object(watch.guard, "is_ready", return_value=(True, "ok")), \
+             patch.object(watch.loop, "tick") as tick:
+            self.assertIsNone(watch.observe_project(project, state, settle=0))
+            self.assertEqual(state["projects"]["t"]["status"], "waiting_for_ready")
+            tick.assert_not_called()
+            (project.state_dir / "READY-FOR-REVIEW").write_text("ready", encoding="utf-8")
+            self.assertIsNone(watch.observe_project(project, state, settle=0))
+
     def test_waits_for_settle_and_ticks_once(self):
         tmp = Path(tempfile.mkdtemp(prefix="dsh-watch-observe-"))
         project = make_project(tmp)

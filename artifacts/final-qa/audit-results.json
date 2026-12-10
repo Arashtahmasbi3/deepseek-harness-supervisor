@@ -1,0 +1,1948 @@
+{
+  "generated_at": "2026-12-09T04:13:11.230Z",
+  "base_url": "http://127.0.0.1:8773",
+  "environment": {
+    "base_url": "http://127.0.0.1:8773",
+    "node": "v24.19.0",
+    "platform": "win32",
+    "viewport_default": "1440x900",
+    "browser_engine": "Chromium (Edge/Chrome channels)",
+    "note": "Firefox and WebKit executables are not installed; tests for them are BLOCKED.",
+    "edge_version": "158.0.4370.61"
+  },
+  "routes": [
+    {
+      "path": "/",
+      "status": 200,
+      "url": "http://127.0.0.1:8773/",
+      "title": "ناظر اولاما — فعالیت زنده",
+      "duration_ms": 774
+    },
+    {
+      "path": "/live",
+      "status": 200,
+      "url": "http://127.0.0.1:8773/live",
+      "title": "پنل زندهٔ فعالیت — DeepSeek × Ollama",
+      "duration_ms": 834
+    },
+    {
+      "path": "/live/",
+      "status": 200,
+      "url": "http://127.0.0.1:8773/live/",
+      "title": "پنل زندهٔ فعالیت — DeepSeek × Ollama",
+      "duration_ms": 789
+    },
+    {
+      "path": "/api/projects",
+      "status": 200,
+      "url": "http://127.0.0.1:8773/api/projects",
+      "title": "",
+      "duration_ms": 785,
+      "api": {
+        "status": 200,
+        "duration_ms": 14.200000047683716,
+        "content_type": "application/json; charset=utf-8",
+        "body": {
+          "generated_at": "2026-12-09T07:43:15+03:30",
+          "projects": [
+            {
+              "id": "qa-alpha",
+              "name": "qa-alpha",
+              "phase": "done",
+              "message": "همهٔ مراحل تأیید شدند",
+              "enabled": true,
+              "updated_at": "2026-12-09T05:30:00+03:30",
+              "finished_at": null,
+              "last_updated_age_s": 7995.154481,
+              "busy": false,
+              "owner": null,
+              "steps": {
+                "total": 2,
+                "passed": 2,
+                "failed": 0,
+                "blocked": 0,
+                "pending": 0,
+                "running": 0,
+                "unreviewed": 0
+              },
+              "current_step": null,
+              "step_rows": [
+                {
+                  "id": "s1",
+                  "title": "ساخت قالب",
+                  "status": "passed",
+                  "attempts": 1,
+                  "producer_attempts": 1,
+                  "review_attempts": 1,
+                  "verdict": "pass",
+                  "review_pending": false,
+                  "blocked_reason": "",
+                  "last_attempt": null
+                },
+                {
+                  "id": "s2",
+                  "title": "تست قالب",
+                  "status": "passed",
+                  "attempts": 1,
+                  "producer_attempts": 1,
+                  "review_attempts": 1,
+                  "verdict": "pass",
+                  "review_pending": false,
+                  "blocked_reason": "",
+                  "last_attempt": null
+                }
+              ],
+              "producer": {
+                "status": "idle",
+                "current_step": null,
+                "attempts": 0,
+                "producer_attempts": 0,
+                "review_attempts": 0,
+                "review_pending": false,
+                "last_attempt": null,
+                "executor_mode": "script"
+              },
+              "judge": {
+                "enabled": false,
+                "model": null,
+                "status": "disabled",
+                "last": null,
+                "age_s": null
+              },
+              "session": {
+                "id": null,
+                "available": false,
+                "path": null,
+                "tokens": null,
+                "cost_usd": null,
+                "method": null,
+                "partial": false,
+                "uncertain": false,
+                "model": "",
+                "provider": "",
+                "steps": 0,
+                "tool_calls": 0,
+                "error": "project has no dsh_session",
+                "mtime": null
+              },
+              "state_tokens": {
+                "input": 9640,
+                "output": 3856,
+                "cache_read": 38563,
+                "cache_write": 0,
+                "total": 77126,
+                "source": "dsh-session-incremental",
+                "known": true
+              },
+              "state_token_source": "dsh-session-incremental",
+              "token_delta": null,
+              "errors": [],
+              "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\artifacts\\final-qa\\isolated-root\\projects\\qa-alpha\\workspace"
+            },
+            {
+              "id": "qa-beta",
+              "name": "qa-beta",
+              "phase": "blocked",
+              "message": "منتظر تصمیم انسان",
+              "enabled": true,
+              "updated_at": "2026-12-09T05:30:00+03:30",
+              "finished_at": null,
+              "last_updated_age_s": 7995.159166,
+              "busy": false,
+              "owner": null,
+              "steps": {
+                "total": 2,
+                "passed": 1,
+                "failed": 0,
+                "blocked": 1,
+                "pending": 0,
+                "running": 0,
+                "unreviewed": 0
+              },
+              "current_step": {
+                "id": "s2",
+                "title": "API احراز هویت",
+                "status": "blocked",
+                "attempts": 1,
+                "producer_attempts": 1,
+                "review_attempts": 0,
+                "verdict": null,
+                "review_pending": false,
+                "blocked_reason": "",
+                "last_attempt": null
+              },
+              "step_rows": [
+                {
+                  "id": "s1",
+                  "title": "API اولیه",
+                  "status": "passed",
+                  "attempts": 1,
+                  "producer_attempts": 1,
+                  "review_attempts": 1,
+                  "verdict": "pass",
+                  "review_pending": false,
+                  "blocked_reason": "",
+                  "last_attempt": null
+                },
+                {
+                  "id": "s2",
+                  "title": "API احراز هویت",
+                  "status": "blocked",
+                  "attempts": 1,
+                  "producer_attempts": 1,
+                  "review_attempts": 0,
+                  "verdict": null,
+                  "review_pending": false,
+                  "blocked_reason": "",
+                  "last_attempt": null
+                }
+              ],
+              "producer": {
+                "status": "blocked",
+                "current_step": "s2",
+                "attempts": 1,
+                "producer_attempts": 1,
+                "review_attempts": 0,
+                "review_pending": false,
+                "last_attempt": null,
+                "executor_mode": "script"
+              },
+              "judge": {
+                "enabled": false,
+                "model": null,
+                "status": "disabled",
+                "last": null,
+                "age_s": null
+              },
+              "session": {
+                "id": null,
+                "available": false,
+                "path": null,
+                "tokens": null,
+                "cost_usd": null,
+                "method": null,
+                "partial": false,
+                "uncertain": false,
+                "model": "",
+                "provider": "",
+                "steps": 0,
+                "tool_calls": 0,
+                "error": "project has no dsh_session",
+                "mtime": null
+              },
+              "state_tokens": {
+                "input": 1328,
+                "output": 531,
+                "cache_read": 5314,
+                "cache_write": 0,
+                "total": 10629,
+                "source": "dsh-session-incremental",
+                "known": true
+              },
+              "state_token_source": "dsh-session-incremental",
+              "token_delta": null,
+              "errors": [
+                "blocked/failed step has no reason recorded"
+              ],
+              "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\artifacts\\final-qa\\isolated-root\\projects\\qa-beta\\workspace"
+            }
+          ],
+          "errors": []
+        },
+        "text": "{\"generated_at\": \"2026-12-09T07:43:15+03:30\", \"projects\": [{\"id\": \"qa-alpha\", \"name\": \"qa-alpha\", \"phase\": \"done\", \"message\": \"همهٔ مراحل تأیید شدند\", \"enabled\": true, \"updated_at\": \"2026-12-09T05:30:00+03:30\", \"finished_at\": null, \"last_updated_age_s\": 7995.154481, \"busy\": false, \"owner\": null, \"steps\": {\"total\": 2, \"passed\": 2, \"failed\": 0, \"blocked\": 0, \"pending\": 0, \"running\": 0, \"unreviewed\": 0}, \"current_step\": null, \"step_rows\": [{\"id\": \"s1\", \"title\": \"ساخت قالب\", \"status\": \"passed\", \"attempts\": 1, \"producer_attempts\": 1, \"review_attempts\": 1, \"verdict\": \"pass\", \"review_pending\": false, \"blocked_reason\": \"\", \"last_attempt\": null}, {\"id\": \"s2\", \"title\": \"تست قالب\", \"status\": \"passed\", \"attempts\": 1, \"producer_attempts\": 1, \"review_attempts\": 1, \"verdict\": \"pass\", \"review_pending\": false, \"blocked_reason\": \"\", \"last_attempt\": null}], \"producer\": {\"status\": \"idle\", \"current_step\": null, \"attempts\": 0, \"producer_attempts\": 0, \"review_attempts\": 0, \"review_pending\": false, \"last_attempt\": null, \"executor_mode\": \"script\"}, \"judge\": {\"enabled\": false, \"model\": null, \"status\": \"disabled\", \"last\": null, \"age_s\": null}, \"session\": {\"id\": null, \"available\": false, \"path\": null, \"tokens\": null, \"cost_usd\": null, \"method\": null, \"partial\": false, \"uncertain\": false, \"model\": \"\", \"provider\": \"\", \"steps\": 0, \"tool_calls\": 0, \"error\": \"project has no dsh_session\", \"mtime\": null}, \"state_tokens\": {\"input\": 9640, \"output\": 3856, \"cache_read\": 38563, \"cache_write\": 0, \"total\": 77126, \"source\": \"dsh-session-incremental\", \"known\": true}, \"state_token_source\": \"dsh-session-incremental\", \"token_delta\": null, \"errors\": [], \"workspace\": \"C:\\\\Users\\\\Arash\\\\Desktop\\\\ollama otumasion\\\\artifacts\\\\final-qa\\\\isolated-root\\\\projects\\\\qa-alpha\\\\workspace\"}, {\"id\": \"qa-beta\", \"name\": \"qa-beta\", \"phase\": \"blocked\", \"message\": \"منتظر تصمیم انسان\", \"enabled\": true, \"updated_at\": \"2026-12-09T05:30:00+03:30\", \"finished_at\": null, \"last_updated_age_s\": 7995.159166, \"busy\": false, \"owner\": null, \"st"
+      }
+    },
+    {
+      "path": "/activity",
+      "status": 200,
+      "url": "http://127.0.0.1:8773/activity",
+      "title": "",
+      "duration_ms": 780,
+      "api": {
+        "status": 200,
+        "duration_ms": 9.700000047683716,
+        "content_type": "application/json; charset=utf-8",
+        "body": [],
+        "text": "[]"
+      }
+    },
+    {
+      "path": "/status",
+      "status": 200,
+      "url": "http://127.0.0.1:8773/status",
+      "title": "",
+      "duration_ms": 779,
+      "api": {
+        "status": 200,
+        "duration_ms": 6.900000095367432,
+        "content_type": "application/json; charset=utf-8",
+        "body": {
+          "working": false,
+          "last": null,
+          "updated_at": 1796789578.640375
+        },
+        "text": "{\"working\": false, \"last\": null, \"updated_at\": 1796789578.640375}"
+      }
+    },
+    {
+      "path": "/fonts/Vazirmatn-400.woff2",
+      "status": 200,
+      "url": "http://127.0.0.1:8773/fonts/Vazirmatn-400.woff2",
+      "content_type": "font/woff2",
+      "title": ""
+    },
+    {
+      "path": "/fonts/not-a-font.woff2",
+      "status": 404,
+      "url": "http://127.0.0.1:8773/fonts/not-a-font.woff2",
+      "content_type": "text/html;charset=utf-8",
+      "title": ""
+    },
+    {
+      "path": "/this-route-does-not-exist",
+      "status": 200,
+      "url": "http://127.0.0.1:8773/this-route-does-not-exist",
+      "title": "ناظر اولاما — فعالیت زنده",
+      "duration_ms": 766
+    }
+  ],
+  "journeys": [
+    {
+      "name": "panel-to-live",
+      "url": "http://127.0.0.1:8773/live",
+      "ok": true,
+      "console_errors": 0,
+      "page_errors": 0
+    },
+    {
+      "name": "browser-back-to-panel",
+      "url": "http://127.0.0.1:8773/",
+      "ok": true
+    },
+    {
+      "name": "browser-forward-to-live",
+      "url": "http://127.0.0.1:8773/live",
+      "ok": true
+    }
+  ],
+  "mbt": {
+    "states": [
+      "initial/loading",
+      "project_alpha",
+      "project_beta",
+      "no_project",
+      "paused"
+    ],
+    "transitions": [
+      "LOAD -> project_alpha (auto-select first)",
+      "project_alpha -> project_beta (select change)",
+      "project_beta -> no_project (select empty)",
+      "project_alpha -> paused (click)",
+      "paused -> project_alpha (resume)",
+      "project_alpha -> range_300 (select)"
+    ]
+  },
+  "ui": {
+    "panel": {
+      "title": "ناظر اولاما — فعالیت زنده",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": [
+        "ناظر اولاما — فعالیت زندهٔ داور محلی"
+      ],
+      "body_text": "ناظر اولاما — فعالیت زندهٔ داور محلی\nداشبورد زنده — EEG / ECG / Task Manager ←\nآماده — آخرین فعالیت —\n0\nقبول\n0\nرد\n0\nخطا\n0\nکل فراخوانی‌ها\nزمان\tنوع\tمدل\tنتیجه\tاطمینان\tزمان (s)\tجزئیات\nهر ۲ ثانیه به‌روز می‌شود. فایل لاگ: logs/ollama-activity.jsonl",
+      "links": [
+        {
+          "text": "داشبورد زنده — EEG / ECG / Task Manager ←",
+          "href": "/live"
+        }
+      ]
+    },
+    "project_options": [
+      "— بدون پروژه —",
+      "qa-alpha · done",
+      "qa-beta · blocked"
+    ],
+    "default_project": "qa-alpha",
+    "live_text": "زنده · SSE",
+    "project_alpha": {
+      "value": "qa-alpha",
+      "selected": "qa-alpha",
+      "live": "زنده · SSE",
+      "card": "مرحله\n— · —\nپیشرفت\n2/2\nBusy\nخیر\nProducer\nidle · تلاش 0\nJudge\ndisabled · —\nSession\n—\nتوکن Session\nنامعلوم\nتوکن State\n77.1K\nاختلاف\n—\nهزینه\n—\nآخرین به‌روزرسانی\n2026-12-09T05:30:00+03:30",
+      "kpi_ds": "—",
+      "text": "پنل زندهٔ فعالیت — DeepSeek × Ollama\nدادهٔ واقعی از /api/live · نوار مغز، ضربان رویدادها، و Task Manager\nزنده · SSE\n07:43:26\n— بدون پروژه —\nqa-alpha · done\nqa-beta · blocked\n۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲۴ ساعت\nتوقف\nJSON\nCSV\nاولاما:\nسرویس بالا · 2 مدل\nداور:\nدر دسترس\nDeepSeek:\nبدون Session مرتبط\nGPU:\n0% · 3709/6144 MB\nحالت:\nadvisor\nپنل:\n127.0.0.1:8771\n!\nداور در حال حاضر فراخوانی نمی‌شود\nهنوز هیچ داوری ثبت نشده؛ watch/loop را اجرا کن یا یک پروژهٔ در جریان بساز.\nتوکن خروجی DeepSeek\n—\nproject has no dsh_session\nتوکن Ollama\n33\n0 tok/min eval · 0 داوری\nرویداد / دقیقه\n0\nBPM 0\nخطای مدل\n—\nهیچ درخواست chat ثبت نشده\nVRAM\n60٪\n3709 / 6144 MB\nآخرین latency\n—\nثانیه\nنوار مغز — فعالیت شناختی\nEEG\nDeepSeek\nOllama\nشاخص ۰–۱۰۰\nDeepSeek\n0\nتوکن/ثانیه\n0 tok/min\nOllama\n0\nداور محلی\n0 tok/min\nنوار ضربان — رویدادها\nECG · Lead II\npass\nerror\nارتفاع = latency\n0\nBPM\nپایدار\nTask Manager — فشار منابع\nSystem\nCPU\nRAM\nGPU\nVRAM\n3709 / 6144\nفشار کل\n48٪\nOllama\n8.6%\nDSH\n10.0%\nChrome\n0.0%\nPython\n8.6%\nپروژهٔ متصل\nstate.json\ndone\nمرحله\n— · —\nپیشرفت\n2/2\nBusy\nخیر\nProducer\nidle · تلاش 0\nJudge\ndisabled · —\nSession\n—\nتوکن Session\nنامعلوم\nتوکن State\n77.1K\nاختلاف\n—\nهزینه\n—\nآخرین به‌روزرسانی\n2026-12-09T05:30:00+03:30\nوضعیت مدل‌ها\nregistry\n2 مدل\nqwen3:4b\n2.5GB\nloaded\nqwen3:8b\n5.2GB\nآماده\nخطای ابری\n0\nآخرین رویدادها\njudge + lifecycle\n1 رویداد\n01:32:06\nproxy\nqwen3:4b\ninfo\n0.69s\nچرا این سه لایه؟\nموج مغز «حجم فکر» (نرخ توکن)، ضربان «ریتم و سنگینی رویداد»، و Task Manager «هزینهٔ واقعی منابع» را نشان می‌دهد.\nحالت: Ollama up · مدل: 2 · DeepSeek: project has no dsh_session · خطای ابری: 0 · هزینهٔ تخمینی: —\nخروجی خام: /api/live · جریان: /api/live/stream\nنبض: همهٔ درخواست‌های مدل از server.log · توکن DeepSeek: Session پروژهٔ انتخاب‌شده · پروژه در /api/projects\nLive · polling 1s · بدون دادهٔ شبیه‌سازی‌شده\nآخرین به‌روزرسانی: 07:43:26 · 60s"
+    },
+    "project_beta": {
+      "value": "qa-beta",
+      "selected": "qa-beta",
+      "live": "زنده · SSE",
+      "card": "مرحله\ns2 · blocked\nپیشرفت\n1/2\nBusy\nخیر\nProducer\nblocked · تلاش 1\nJudge\ndisabled · —\nSession\n—\nتوکن Session\nنامعلوم\nتوکن State\n10.6K\nاختلاف\n—\nهزینه\n—\nآخرین به‌روزرسانی\n2026-12-09T05:30:00+03:30\nblocked/failed step has no reason recorded",
+      "kpi_ds": "—",
+      "text": "پنل زندهٔ فعالیت — DeepSeek × Ollama\nدادهٔ واقعی از /api/live · نوار مغز، ضربان رویدادها، و Task Manager\nزنده · SSE\n07:43:29\n— بدون پروژه —\nqa-alpha · done\nqa-beta · blocked\n۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲۴ ساعت\nتوقف\nJSON\nCSV\nاولاما:\nسرویس بالا · 2 مدل\nداور:\nدر دسترس\nDeepSeek:\nبدون Session مرتبط\nGPU:\n0% · 3709/6144 MB\nحالت:\nadvisor\nپنل:\n127.0.0.1:8771\n!\nداور در حال حاضر فراخوانی نمی‌شود\nهنوز هیچ داوری ثبت نشده؛ watch/loop را اجرا کن یا یک پروژهٔ در جریان بساز.\nتوکن خروجی DeepSeek\n—\nproject has no dsh_session\nتوکن Ollama\n33\n0 tok/min eval · 0 داوری\nرویداد / دقیقه\n0\nBPM 0\nخطای مدل\n—\nهیچ درخواست chat ثبت نشده\nVRAM\n60٪\n3709 / 6144 MB\nآخرین latency\n—\nثانیه\nنوار مغز — فعالیت شناختی\nEEG\nDeepSeek\nOllama\nشاخص ۰–۱۰۰\nDeepSeek\n0\nتوکن/ثانیه\n0 tok/min\nOllama\n0\nداور محلی\n0 tok/min\nنوار ضربان — رویدادها\nECG · Lead II\npass\nerror\nارتفاع = latency\n0\nBPM\nپایدار\nTask Manager — فشار منابع\nSystem\nCPU\nRAM\nGPU\nVRAM\n3709 / 6144\nفشار کل\n51٪\nOllama\n0.0%\nDSH\n8.4%\nChrome\n183.8%\nPython\n0.0%\nپروژهٔ متصل\nstate.json\nblocked\nمرحله\ns2 · blocked\nپیشرفت\n1/2\nBusy\nخیر\nProducer\nblocked · تلاش 1\nJudge\ndisabled · —\nSession\n—\nتوکن Session\nنامعلوم\nتوکن State\n10.6K\nاختلاف\n—\nهزینه\n—\nآخرین به‌روزرسانی\n2026-12-09T05:30:00+03:30\nblocked/failed step has no reason recorded\nوضعیت مدل‌ها\nregistry\n2 مدل\nqwen3:4b\n2.5GB\nloaded\nqwen3:8b\n5.2GB\nآماده\nخطای ابری\n0\nآخرین رویدادها\njudge + lifecycle\n1 رویداد\n01:32:06\nproxy\nqwen3:4b\ninfo\n0.69s\nچرا این سه لایه؟\nموج مغز «حجم فکر» (نرخ توکن)، ضربان «ریتم و سنگینی رویداد»، و Task Manager «هزینهٔ واقعی منابع» را نشان می‌دهد.\nحالت: Ollama up · مدل: 2 · DeepSeek: project has no dsh_session · خطای ابری: 0 · هزینهٔ تخمینی: —\nخروجی خام: /api/live · جریان: /api/live/stream\nنبض: همهٔ درخواست‌های مدل از server.log · توکن DeepSeek: Session پروژهٔ انتخاب‌شده · پروژه در /api/projects\nLive · polling 1s · بدون دادهٔ شبیه‌سازی‌شده\nآخرین به‌روزرسانی: 07:43:29 · 60s"
+    },
+    "project_none": {
+      "value": "",
+      "selected": "",
+      "live": "زنده · SSE",
+      "card": "پروژه‌ای انتخاب نشده؛ هیچ Session یا مصرفی بدون پروژه نمایش داده نمی‌شود.",
+      "kpi_ds": "—",
+      "text": "پنل زندهٔ فعالیت — DeepSeek × Ollama\nدادهٔ واقعی از /api/live · نوار مغز، ضربان رویدادها، و Task Manager\nزنده · SSE\n07:43:31\n— بدون پروژه —\nqa-alpha · done\nqa-beta · blocked\n۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲۴ ساعت\nتوقف\nJSON\nCSV\nاولاما:\nسرویس بالا · 2 مدل\nداور:\nدر دسترس\nDeepSeek:\nبدون پروژه\nGPU:\n0% · 3709/6144 MB\nحالت:\nadvisor\nپنل:\n127.0.0.1:8771\n!\nداور در حال حاضر فراخوانی نمی‌شود\nهنوز هیچ داوری ثبت نشده؛ watch/loop را اجرا کن یا یک پروژهٔ در جریان بساز.\nتوکن خروجی DeepSeek\n—\nno linked DSH session selected\nتوکن Ollama\n33\n0 tok/min eval · 0 داوری\nرویداد / دقیقه\n0\nBPM 0\nخطای مدل\n—\nهیچ درخواست chat ثبت نشده\nVRAM\n60٪\n3709 / 6144 MB\nآخرین latency\n—\nثانیه\nنوار مغز — فعالیت شناختی\nEEG\nDeepSeek\nOllama\nشاخص ۰–۱۰۰\nDeepSeek\n0\nتوکن/ثانیه\n0 tok/min\nOllama\n0\nداور محلی\n0 tok/min\nنوار ضربان — رویدادها\nECG · Lead II\npass\nerror\nارتفاع = latency\n0\nBPM\nپایدار\nTask Manager — فشار منابع\nSystem\nCPU\nRAM\nGPU\nVRAM\n3709 / 6144\nفشار کل\n50٪\nOllama\n11.3%\nDSH\n12.8%\nChrome\n75.5%\nPython\n6.4%\nپروژهٔ متصل\nstate.json\n—\nپروژه‌ای انتخاب نشده؛ هیچ Session یا مصرفی بدون پروژه نمایش داده نمی‌شود.\nوضعیت مدل‌ها\nregistry\n2 مدل\nqwen3:4b\n2.5GB\nloaded\nqwen3:8b\n5.2GB\nآماده\nخطای ابری\n0\nآخرین رویدادها\njudge + lifecycle\n1 رویداد\n01:32:06\nproxy\nqwen3:4b\ninfo\n0.69s\nچرا این سه لایه؟\nموج مغز «حجم فکر» (نرخ توکن)، ضربان «ریتم و سنگینی رویداد»، و Task Manager «هزینهٔ واقعی منابع» را نشان می‌دهد.\nحالت: Ollama up · مدل: 2 · DeepSeek: no linked DSH session selected · خطای ابری: 0 · هزینهٔ تخمینی: —\nخروجی خام: /api/live · جریان: /api/live/stream\nنبض: همهٔ درخواست‌های مدل از server.log · توکن DeepSeek: Session پروژهٔ انتخاب‌شده · پروژه در /api/projects\nLive · polling 1s · بدون دادهٔ شبیه‌سازی‌شده\nآخرین به‌روزرسانی: 07:43:31 · 60s"
+    },
+    "pause_resume": {
+      "pause_label": "ادامه",
+      "paused_live": "متوقف",
+      "kpi_before": "—",
+      "kpi_after_wait": "—",
+      "resumed_label": "توقف",
+      "resumed_live": "زنده · SSE",
+      "kpi_after_resume": "—"
+    },
+    "range": {
+      "selected": "300",
+      "live": "زنده · SSE"
+    },
+    "unknown_route": {
+      "url": "http://127.0.0.1:8773/this-route-does-not-exist",
+      "status_text": "ناظر اولاما — فعالیت زنده",
+      "body": "ناظر اولاما — فعالیت زندهٔ داور محلی\nداشبورد زنده — EEG / ECG / Task Manager ←\nآماده — آخرین فعالیت —\n0\nقبول\n0\nرد\n0\nخطا\n0\nکل فراخوانی‌ها\nزمان\tنوع\tمدل\tنتیجه\tاطمینان\tزمان (s)\tجزئیات\nهر ۲ ثانیه به‌روز می‌شود. فایل لاگ: logs/ollama-activity.jsonl"
+    },
+    "reload_selection": {
+      "before": "qa-beta",
+      "after": "qa-alpha"
+    }
+  },
+  "accessibility": {
+    "tab_order": [
+      {
+        "tag": "SELECT",
+        "id": "project",
+        "text": "— بدون پروژه —\nqa-alpha · done\nqa-beta · blocked",
+        "outline": "none"
+      },
+      {
+        "tag": "SELECT",
+        "id": "range",
+        "text": "۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲۴ ساعت",
+        "outline": "none"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "pause",
+        "text": "توقف",
+        "outline": "none"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "export-json",
+        "text": "JSON",
+        "outline": "none"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "export-csv",
+        "text": "CSV",
+        "outline": "none"
+      },
+      {
+        "tag": "BODY",
+        "id": "",
+        "text": "پنل زندهٔ فعالیت — DeepSeek × Ollama\nدادهٔ واقعی از /api/liv",
+        "outline": "none"
+      },
+      {
+        "tag": "SELECT",
+        "id": "project",
+        "text": "— بدون پروژه —\nqa-alpha · done\nqa-beta · blocked",
+        "outline": "none"
+      },
+      {
+        "tag": "SELECT",
+        "id": "range",
+        "text": "۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲۴ ساعت",
+        "outline": "none"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "pause",
+        "text": "توقف",
+        "outline": "none"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "export-json",
+        "text": "JSON",
+        "outline": "none"
+      }
+    ],
+    "dom": {
+      "lang": "fa",
+      "dir": "rtl",
+      "title": "پنل زندهٔ فعالیت — DeepSeek × Ollama",
+      "h1": [
+        "پنل زندهٔ فعالیت — DeepSeek × Ollama"
+      ],
+      "heading_order": [
+        "H1:پنل زندهٔ فعالیت — DeepSeek × Ollama"
+      ],
+      "duplicates": [],
+      "buttons": [
+        {
+          "id": "pause",
+          "text": "توقف",
+          "aria": null,
+          "disabled": false
+        },
+        {
+          "id": "export-json",
+          "text": "JSON",
+          "aria": null,
+          "disabled": false
+        },
+        {
+          "id": "export-csv",
+          "text": "CSV",
+          "aria": null,
+          "disabled": false
+        }
+      ],
+      "selects": [
+        {
+          "id": "project",
+          "aria": "پروژه",
+          "labels": 0,
+          "value": "qa-alpha"
+        },
+        {
+          "id": "range",
+          "aria": "بازهٔ زمانی",
+          "labels": 0,
+          "value": "60"
+        }
+      ],
+      "canvases": [
+        {
+          "id": "eeg-ds",
+          "aria": null,
+          "role": null
+        },
+        {
+          "id": "eeg-ol",
+          "aria": null,
+          "role": null
+        },
+        {
+          "id": "ecg",
+          "aria": null,
+          "role": null
+        },
+        {
+          "id": "task",
+          "aria": null,
+          "role": null
+        }
+      ],
+      "links": [],
+      "images_without_alt": [],
+      "low_contrast": [
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "EEG",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "شاخص ۰–۱۰۰",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "توکن/ثانیه",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "داور محلی",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "ECG · Lead II",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "ارتفاع = latency",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "BPM",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "System",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "state.json",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "registry",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "2.5GB",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "5.2GB",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "judge + lifecycle",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "feed-note",
+          "text": "1 رویداد",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "01:32:06",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "text": "qwen3:4b",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        },
+        {
+          "tag": "SPAN",
+          "id": "footer-state",
+          "text": "آخرین به‌روزرسانی: 07:43:47 · 60s",
+          "ratio": 3.85,
+          "color": "rgb(95, 112, 136)"
+        }
+      ],
+      "low_contrast_count": 17,
+      "interactive_count": 5,
+      "small_targets": [
+        {
+          "tag": "SELECT",
+          "id": "project",
+          "text": "— بدون پروژه —\nqa-alpha · done\nqa-beta ·",
+          "w": 125,
+          "h": 33
+        },
+        {
+          "tag": "SELECT",
+          "id": "range",
+          "text": "۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲",
+          "w": 83,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "id": "pause",
+          "text": "توقف",
+          "w": 44,
+          "h": 31
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-json",
+          "text": "JSON",
+          "w": 46,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-csv",
+          "text": "CSV",
+          "w": 40,
+          "h": 32
+        }
+      ],
+      "tabindex_negative": 0
+    }
+  },
+  "visual": {},
+  "responsive": [
+    {
+      "label": "small-mobile",
+      "width": 320,
+      "height": 700,
+      "innerWidth": 320,
+      "innerHeight": 700,
+      "scrollWidth": 375,
+      "scrollHeight": 2165,
+      "horizontal_overflow": true,
+      "overflow": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "",
+          "left": -55,
+          "right": 252
+        },
+        {
+          "tag": "H1",
+          "id": "",
+          "cls": "",
+          "left": -55,
+          "right": 252
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "sub",
+          "left": -55,
+          "right": 252
+        }
+      ],
+      "touch_targets": [
+        {
+          "tag": "SELECT",
+          "id": "project",
+          "text": "— بدون پروژه —\nqa-alpha · done\nqa-beta ·",
+          "w": 125,
+          "h": 33
+        },
+        {
+          "tag": "SELECT",
+          "id": "range",
+          "text": "۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲",
+          "w": 83,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "id": "pause",
+          "text": "توقف",
+          "w": 44,
+          "h": 31
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-json",
+          "text": "JSON",
+          "w": 46,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-csv",
+          "text": "CSV",
+          "w": 40,
+          "h": 32
+        }
+      ],
+      "console_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "label": "mobile",
+      "width": 360,
+      "height": 800,
+      "innerWidth": 360,
+      "innerHeight": 800,
+      "scrollWidth": 375,
+      "scrollHeight": 2093,
+      "horizontal_overflow": true,
+      "overflow": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "",
+          "left": -15,
+          "right": 292
+        },
+        {
+          "tag": "H1",
+          "id": "",
+          "cls": "",
+          "left": -15,
+          "right": 292
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "sub",
+          "left": -15,
+          "right": 292
+        }
+      ],
+      "touch_targets": [
+        {
+          "tag": "SELECT",
+          "id": "project",
+          "text": "— بدون پروژه —\nqa-alpha · done\nqa-beta ·",
+          "w": 125,
+          "h": 33
+        },
+        {
+          "tag": "SELECT",
+          "id": "range",
+          "text": "۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲",
+          "w": 83,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "id": "pause",
+          "text": "توقف",
+          "w": 44,
+          "h": 31
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-json",
+          "text": "JSON",
+          "w": 46,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-csv",
+          "text": "CSV",
+          "w": 40,
+          "h": 32
+        }
+      ],
+      "console_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "label": "iphone",
+      "width": 390,
+      "height": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2078,
+      "horizontal_overflow": false,
+      "overflow": [],
+      "touch_targets": [
+        {
+          "tag": "SELECT",
+          "id": "project",
+          "text": "— بدون پروژه —\nqa-alpha · done\nqa-beta ·",
+          "w": 125,
+          "h": 33
+        },
+        {
+          "tag": "SELECT",
+          "id": "range",
+          "text": "۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲",
+          "w": 83,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "id": "pause",
+          "text": "توقف",
+          "w": 44,
+          "h": 31
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-json",
+          "text": "JSON",
+          "w": 46,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-csv",
+          "text": "CSV",
+          "w": 40,
+          "h": 32
+        }
+      ],
+      "console_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "label": "large-mobile",
+      "width": 430,
+      "height": 932,
+      "innerWidth": 430,
+      "innerHeight": 932,
+      "scrollWidth": 430,
+      "scrollHeight": 1985,
+      "horizontal_overflow": false,
+      "overflow": [],
+      "touch_targets": [
+        {
+          "tag": "SELECT",
+          "id": "project",
+          "text": "— بدون پروژه —\nqa-alpha · done\nqa-beta ·",
+          "w": 125,
+          "h": 33
+        },
+        {
+          "tag": "SELECT",
+          "id": "range",
+          "text": "۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲",
+          "w": 83,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "id": "pause",
+          "text": "توقف",
+          "w": 44,
+          "h": 31
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-json",
+          "text": "JSON",
+          "w": 46,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-csv",
+          "text": "CSV",
+          "w": 40,
+          "h": 32
+        }
+      ],
+      "console_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "label": "tablet",
+      "width": 768,
+      "height": 1024,
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1867,
+      "horizontal_overflow": false,
+      "overflow": [],
+      "touch_targets": [
+        {
+          "tag": "SELECT",
+          "id": "project",
+          "text": "— بدون پروژه —\nqa-alpha · done\nqa-beta ·",
+          "w": 125,
+          "h": 33
+        },
+        {
+          "tag": "SELECT",
+          "id": "range",
+          "text": "۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲",
+          "w": 83,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "id": "pause",
+          "text": "توقف",
+          "w": 44,
+          "h": 31
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-json",
+          "text": "JSON",
+          "w": 46,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-csv",
+          "text": "CSV",
+          "w": 40,
+          "h": 32
+        }
+      ],
+      "console_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "label": "laptop",
+      "width": 1280,
+      "height": 800,
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "scrollHeight": 1117,
+      "horizontal_overflow": false,
+      "overflow": [],
+      "touch_targets": [
+        {
+          "tag": "SELECT",
+          "id": "project",
+          "text": "— بدون پروژه —\nqa-alpha · done\nqa-beta ·",
+          "w": 125,
+          "h": 33
+        },
+        {
+          "tag": "SELECT",
+          "id": "range",
+          "text": "۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲",
+          "w": 83,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "id": "pause",
+          "text": "توقف",
+          "w": 44,
+          "h": 31
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-json",
+          "text": "JSON",
+          "w": 46,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-csv",
+          "text": "CSV",
+          "w": 40,
+          "h": 32
+        }
+      ],
+      "console_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "label": "desktop",
+      "width": 1440,
+      "height": 900,
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1117,
+      "horizontal_overflow": false,
+      "overflow": [],
+      "touch_targets": [
+        {
+          "tag": "SELECT",
+          "id": "project",
+          "text": "— بدون پروژه —\nqa-alpha · done\nqa-beta ·",
+          "w": 125,
+          "h": 33
+        },
+        {
+          "tag": "SELECT",
+          "id": "range",
+          "text": "۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲",
+          "w": 83,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "id": "pause",
+          "text": "توقف",
+          "w": 44,
+          "h": 31
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-json",
+          "text": "JSON",
+          "w": 46,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-csv",
+          "text": "CSV",
+          "w": 40,
+          "h": 32
+        }
+      ],
+      "console_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "label": "large-desktop",
+      "width": 1920,
+      "height": 1080,
+      "innerWidth": 1920,
+      "innerHeight": 1080,
+      "scrollWidth": 1920,
+      "scrollHeight": 1117,
+      "horizontal_overflow": false,
+      "overflow": [],
+      "touch_targets": [
+        {
+          "tag": "SELECT",
+          "id": "project",
+          "text": "— بدون پروژه —\nqa-alpha · done\nqa-beta ·",
+          "w": 125,
+          "h": 33
+        },
+        {
+          "tag": "SELECT",
+          "id": "range",
+          "text": "۱ دقیقه\n۵ دقیقه\n۱۵ دقیقه\n۱ ساعت\n۶ ساعت\n۲",
+          "w": 83,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "id": "pause",
+          "text": "توقف",
+          "w": 44,
+          "h": 31
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-json",
+          "text": "JSON",
+          "w": 46,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "id": "export-csv",
+          "text": "CSV",
+          "w": 40,
+          "h": 32
+        }
+      ],
+      "console_errors": 0,
+      "network_errors": 0
+    }
+  ],
+  "cross_browser": [
+    {
+      "browser": "msedge",
+      "version": "158.0.4370.61",
+      "executed": true,
+      "engine": "Chromium"
+    },
+    {
+      "browser": "chrome",
+      "version": "158.0.8127.109",
+      "executed": true,
+      "engine": "Chromium",
+      "state": {
+        "project_options": [
+          "— بدون پروژه —",
+          "qa-alpha · done",
+          "qa-beta · blocked"
+        ],
+        "live": "زنده · SSE",
+        "overflow": false,
+        "title": "پنل زندهٔ فعالیت — DeepSeek × Ollama"
+      },
+      "console_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "browser": "firefox",
+      "executed": false,
+      "reason": "Playwright Firefox executable not installed"
+    },
+    {
+      "browser": "webkit",
+      "executed": false,
+      "reason": "Playwright WebKit executable not installed"
+    }
+  ],
+  "performance": {
+    "live": {
+      "domcontentloaded_ms": 171.60000002384186,
+      "load_ms": 249.10000002384186,
+      "response_ms": 9.399999976158142,
+      "lcp_ms": 232,
+      "cls": 0.2354,
+      "long_tasks": [
+        82
+      ],
+      "resource_count": 6,
+      "transfer_bytes": 74178,
+      "js_heap_mb": 1.3
+    },
+    "api": {
+      "status": 200,
+      "duration_ms": 11.400000095367432,
+      "content_type": "application/json; charset=utf-8",
+      "text": "{\"ts\": 1796789631.264229, \"ollama\": {\"up\": true, \"version\": \"0.40.19\", \"probe_age_s\": 0.5, \"models\": [{\"name\": \"qwen3:4b\", \"size\": 2497293931, \"modified_at\": \"2026-12-07T04:22:26.065937+03:30\"}, {\"name\": \"qwen3:8b\", \"size\": 5225388164, \"modified_at\": \"2026-12-07T04:13:05.8532853+03:30\"}], \"model_count\": 2, \"loaded\": [{\"name\": \"qwen3:4b\", \"size\": 3788421201, \"size_vram\": 3788421201, \"processor\": \"\", \"context\": 8192}], \"cpu_pct\": 7.2, \"rss_mb\": 149.9, \"gpu_pct\": 0.0, \"vram_used_mb\": 3709.0, \"vram_total_mb\": 6144.0, \"requests\": {\"total\": 0, \"chat\": 0, \"errors\": 0, \"all_errors\": 0, \"cloud_errors\": 0, \"bad_manifest\": 0, \"corrupt\": 0, \"by_path\": {}, \"errors_by_path\": {}, \"error_pct\": null, \"error_label\": \"هیچ درخواست chat ثبت نشده\"}, \"chat_latencies\": [], \"recent_requests\": [], \"last_error\": \"\", \"last_cloud_error\": \"\", \"last_request_ts\": \"\", \"tokens\": {\"prompt\": 17, \"eval\": 16, \"total\": 33}, \"last_verdict\": null}, \"deepseek\": {\"available\": false, \"session\": \"\", \"model\": \"\", \"provider\": \"\", \"steps\": 0, \"tool_calls\": 0, \"tokens\": null, \"tokens_known\": false, \"method\": \"\", \"partial\": false, \"uncertain\": false, \"cost_usd\": null, \"reason\": \"project has no dsh_session\", \"pricing\": {\"input\": 0.27, \"cache\": 0.07, \"output\": 1.1}, \"last_time\": 0, \"cpu_pct\": 5.7, \"rss_mb\": 1894.5}, \"system\": {\"cpu_pct\": 40.5, \"ram_used_gb\": 15.78, \"ram_total_gb\": 31.65, \"ram_pct\": 49.9, \"gpu_pct\": 0.0, \"vram_used_mb\": 3709.0, \"vram_total_mb\": 6144.0, \"gpu_available\": true}, \"processes\": {\"ollama\": {\"cpu_pct\": 7.2, \"rss_mb\": 149.9}, \"deepseek\": {\"cpu_pct\": 5.7, \"rss_mb\": 1894.5}, \"chrome\": {\"cpu_pct\": 141.9, \"rss_mb\": 2494.9}, \"python\": {\"cpu_pct\": 5.7, \"rss_mb\": 122.5}}, \"events\": [{\"ts\": \"2026-12-08 01:32:06\", \"kind\": \"proxy\", \"model\": \"qwen3:4b\", \"ok\": true, \"verdict\": \"info\", \"confidence\": null, \"latency_s\": 0.69, \"detail\": \"200 /api/chat\", \"prompt_eval_count\": 17, \"eval_count\": 16}], \"judge\": {\"calls\": 0, \"last_ts\": null, \"age_s\": null, \"idle\": true, \"idle_minutes\": null, \"model\": \"\"}, \"server_r",
+      "body": {
+        "ts": 1796789631.264229,
+        "ollama": {
+          "up": true,
+          "version": "0.40.19",
+          "probe_age_s": 0.5,
+          "models": [
+            {
+              "name": "qwen3:4b",
+              "size": 2497293931,
+              "modified_at": "2026-12-07T04:22:26.065937+03:30"
+            },
+            {
+              "name": "qwen3:8b",
+              "size": 5225388164,
+              "modified_at": "2026-12-07T04:13:05.8532853+03:30"
+            }
+          ],
+          "model_count": 2,
+          "loaded": [
+            {
+              "name": "qwen3:4b",
+              "size": 3788421201,
+              "size_vram": 3788421201,
+              "processor": "",
+              "context": 8192
+            }
+          ],
+          "cpu_pct": 7.2,
+          "rss_mb": 149.9,
+          "gpu_pct": 0,
+          "vram_used_mb": 3709,
+          "vram_total_mb": 6144,
+          "requests": {
+            "total": 0,
+            "chat": 0,
+            "errors": 0,
+            "all_errors": 0,
+            "cloud_errors": 0,
+            "bad_manifest": 0,
+            "corrupt": 0,
+            "by_path": {},
+            "errors_by_path": {},
+            "error_pct": null,
+            "error_label": "هیچ درخواست chat ثبت نشده"
+          },
+          "chat_latencies": [],
+          "recent_requests": [],
+          "last_error": "",
+          "last_cloud_error": "",
+          "last_request_ts": "",
+          "tokens": {
+            "prompt": 17,
+            "eval": 16,
+            "total": 33
+          },
+          "last_verdict": null
+        },
+        "deepseek": {
+          "available": false,
+          "session": "",
+          "model": "",
+          "provider": "",
+          "steps": 0,
+          "tool_calls": 0,
+          "tokens": null,
+          "tokens_known": false,
+          "method": "",
+          "partial": false,
+          "uncertain": false,
+          "cost_usd": null,
+          "reason": "project has no dsh_session",
+          "pricing": {
+            "input": 0.27,
+            "cache": 0.07,
+            "output": 1.1
+          },
+          "last_time": 0,
+          "cpu_pct": 5.7,
+          "rss_mb": 1894.5
+        },
+        "system": {
+          "cpu_pct": 40.5,
+          "ram_used_gb": 15.78,
+          "ram_total_gb": 31.65,
+          "ram_pct": 49.9,
+          "gpu_pct": 0,
+          "vram_used_mb": 3709,
+          "vram_total_mb": 6144,
+          "gpu_available": true
+        },
+        "processes": {
+          "ollama": {
+            "cpu_pct": 7.2,
+            "rss_mb": 149.9
+          },
+          "deepseek": {
+            "cpu_pct": 5.7,
+            "rss_mb": 1894.5
+          },
+          "chrome": {
+            "cpu_pct": 141.9,
+            "rss_mb": 2494.9
+          },
+          "python": {
+            "cpu_pct": 5.7,
+            "rss_mb": 122.5
+          }
+        },
+        "events": [
+          {
+            "ts": "2026-12-08 01:32:06",
+            "kind": "proxy",
+            "model": "qwen3:4b",
+            "ok": true,
+            "verdict": "info",
+            "confidence": null,
+            "latency_s": 0.69,
+            "detail": "200 /api/chat",
+            "prompt_eval_count": 17,
+            "eval_count": 16
+          }
+        ],
+        "judge": {
+          "calls": 0,
+          "last_ts": null,
+          "age_s": null,
+          "idle": true,
+          "idle_minutes": null,
+          "model": ""
+        },
+        "server_requests": [],
+        "rates": {
+          "ollama_eval_per_s": 0,
+          "deepseek_output_per_s": 0,
+          "events_per_min": 0,
+          "bpm": 0
+        },
+        "last_error": "",
+        "project": {
+          "id": "qa-alpha",
+          "name": "qa-alpha",
+          "phase": "done",
+          "message": "همهٔ مراحل تأیید شدند",
+          "enabled": true,
+          "updated_at": "2026-12-09T05:30:00+03:30",
+          "finished_at": null,
+          "last_updated_age_s": 8031.264229,
+          "busy": false,
+          "owner": null,
+          "steps": {
+            "total": 2,
+            "passed": 2,
+            "failed": 0,
+            "blocked": 0,
+            "pending": 0,
+            "running": 0,
+            "unreviewed": 0
+          },
+          "current_step": null,
+          "step_rows": [
+            {
+              "id": "s1",
+              "title": "ساخت قالب",
+              "status": "passed",
+              "attempts": 1,
+              "producer_attempts": 1,
+              "review_attempts": 1,
+              "verdict": "pass",
+              "review_pending": false,
+              "blocked_reason": "",
+              "last_attempt": null
+            },
+            {
+              "id": "s2",
+              "title": "تست قالب",
+              "status": "passed",
+              "attempts": 1,
+              "producer_attempts": 1,
+              "review_attempts": 1,
+              "verdict": "pass",
+              "review_pending": false,
+              "blocked_reason": "",
+              "last_attempt": null
+            }
+          ],
+          "producer": {
+            "status": "idle",
+            "current_step": null,
+            "attempts": 0,
+            "producer_attempts": 0,
+            "review_attempts": 0,
+            "review_pending": false,
+            "last_attempt": null,
+            "executor_mode": "script"
+          },
+          "judge": {
+            "enabled": false,
+            "model": null,
+            "status": "disabled",
+            "last": null,
+            "age_s": null
+          },
+          "session": {
+            "id": null,
+            "available": false,
+            "path": null,
+            "tokens": null,
+            "cost_usd": null,
+            "method": null,
+            "partial": false,
+            "uncertain": false,
+            "model": "",
+            "provider": "",
+            "steps": 0,
+            "tool_calls": 0,
+            "error": "project has no dsh_session",
+            "mtime": null
+          },
+          "state_tokens": {
+            "input": 9640,
+            "output": 3856,
+            "cache_read": 38563,
+            "cache_write": 0,
+            "total": 77126,
+            "source": "dsh-session-incremental",
+            "known": true
+          },
+          "state_token_source": "dsh-session-incremental",
+          "token_delta": null,
+          "errors": [],
+          "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\artifacts\\final-qa\\isolated-root\\projects\\qa-alpha\\workspace"
+        },
+        "series": {
+          "t": [
+            1796789584.625,
+            1796789592.879,
+            1796789593.684,
+            1796789594.786,
+            1796789595.875,
+            1796789599.734,
+            1796789600.853,
+            1796789601.939,
+            1796789603.013,
+            1796789604.136,
+            1796789605.248,
+            1796789606.34,
+            1796789607.426,
+            1796789608.839,
+            1796789609.926,
+            1796789612.128,
+            1796789612.302,
+            1796789613.415,
+            1796789614.513,
+            1796789615.598,
+            1796789616.756,
+            1796789617.844,
+            1796789618.93,
+            1796789620.001,
+            1796789621.099,
+            1796789622.182,
+            1796789623.463,
+            1796789624.608,
+            1796789625.705,
+            1796789626.814,
+            1796789627.898,
+            1796789629.039,
+            1796789630.165,
+            1796789631.264
+          ],
+          "ollama_cpu": [
+            0,
+            8.8,
+            13,
+            10.1,
+            7.2,
+            10.5,
+            15.3,
+            11.6,
+            11.3,
+            11.4,
+            15.3,
+            8.6,
+            24.6,
+            19,
+            10.3,
+            14.3,
+            0,
+            0,
+            8.7,
+            8.7,
+            9.3,
+            11.6,
+            13.2,
+            9.9,
+            10,
+            22.7,
+            16.7,
+            13.5,
+            12.5,
+            20,
+            12.9,
+            9.3,
+            17.4,
+            7.2
+          ],
+          "ollama_eval": [
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16
+          ],
+          "ds_out": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "system_cpu": [
+            0,
+            37.8,
+            52.7,
+            25.2,
+            18.4,
+            18.2,
+            22.7,
+            16.4,
+            17.7,
+            23.4,
+            16.2,
+            19.3,
+            12.3,
+            19.3,
+            24,
+            20.8,
+            25.7,
+            22.1,
+            23.7,
+            13.1,
+            15.4,
+            25.9,
+            22.7,
+            17.8,
+            31.1,
+            34.3,
+            43,
+            37.5,
+            28.8,
+            38.6,
+            29.5,
+            55.9,
+            42.2,
+            40.5
+          ],
+          "system_ram": [
+            47.9,
+            49.3,
+            49.5,
+            49.5,
+            49.5,
+            49.3,
+            49.2,
+            49.1,
+            49,
+            48.9,
+            48.9,
+            48.9,
+            49,
+            48.9,
+            48.8,
+            48.8,
+            48.8,
+            48.8,
+            48.8,
+            48.8,
+            48.7,
+            48.8,
+            48.8,
+            48.9,
+            48.8,
+            48.8,
+            49.3,
+            49.7,
+            49.7,
+            49.8,
+            49.9,
+            50.1,
+            50.3,
+            49.9
+          ],
+          "system_gpu": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "vram": [
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709,
+            3709
+          ]
+        }
+      }
+    },
+    "panel": {
+      "domcontentloaded_ms": 59.40000009536743,
+      "load_ms": 60.40000009536743
+    }
+  },
+  "console_errors": [],
+  "network_errors": [
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/status",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-beta",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-beta",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/status",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-beta",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-beta",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "downloads": [
+    {
+      "button": "#export-json",
+      "suggested": "live-1796789619523.json",
+      "file": "downloads\\json-1796789619599.json",
+      "bytes": 7628
+    },
+    {
+      "button": "#export-csv",
+      "suggested": "live-1796789620314.csv",
+      "file": "downloads\\csv-1796789620334.csv",
+      "bytes": 1030
+    }
+  ],
+  "screenshots": [
+    "screenshots\\panel-1440x900.png",
+    "screenshots\\live-1440x900-initial.png",
+    "screenshots\\live-1440x900-alpha.png",
+    "screenshots\\live-1440x900-beta.png",
+    "screenshots\\live-1440x900-no-project.png",
+    "screenshots\\live-1440x900-paused.png",
+    "screenshots\\unknown-route.png",
+    "screenshots/responsive-small-mobile-320x700.png",
+    "screenshots/responsive-mobile-360x800.png",
+    "screenshots/responsive-iphone-390x844.png",
+    "screenshots/responsive-large-mobile-430x932.png",
+    "screenshots/responsive-tablet-768x1024.png",
+    "screenshots/responsive-laptop-1280x800.png",
+    "screenshots/responsive-desktop-1440x900.png",
+    "screenshots/responsive-large-desktop-1920x1080.png",
+    "screenshots\\cross-browser-chrome-1440x900.png"
+  ],
+  "blocked": [
+    "Firefox and WebKit cross-browser runs (no executables installed)",
+    "axe-core automated accessibility engine (not installed)",
+    "Lighthouse (not installed)",
+    "Browser video recording (ffmpeg missing)"
+  ],
+  "limitations": [],
+  "defects": [
+    {
+      "id": "QA-001",
+      "title": "Selected project is not persisted across reload",
+      "severity": "S2",
+      "priority": "P2",
+      "route": "/live",
+      "expected": "Selected project remains selected after reload or is represented in URL.",
+      "actual": "Before reload: qa-beta; after reload: qa-alpha",
+      "evidence": "live-1440x900-beta.png / project select value",
+      "status": "open"
+    },
+    {
+      "id": "QA-002",
+      "title": "Panel port label is hard-coded to 127.0.0.1:8771",
+      "severity": "S3",
+      "priority": "P2",
+      "route": "/live",
+      "expected": "Displayed panel address matches the actual serving port.",
+      "actual": "Isolated server runs on 8773 but UI strip says 127.0.0.1:8771",
+      "evidence": "live-1440x900-initial.png",
+      "status": "open"
+    },
+    {
+      "id": "QA-003",
+      "title": "Unknown route returns the panel page with HTTP 200",
+      "severity": "S3",
+      "priority": "P2",
+      "route": "/this-route-does-not-exist",
+      "expected": "Unknown routes should return a clear 404 page or redirect to a known route.",
+      "actual": "HTTP 200 and the activity panel content is shown.",
+      "evidence": "unknown-route.png",
+      "status": "open"
+    },
+    {
+      "id": "QA-004",
+      "title": "Canvas charts have no accessible text alternative",
+      "severity": "S2",
+      "priority": "P2",
+      "route": "/live",
+      "expected": "Charts should expose a text summary or accessible name/table.",
+      "actual": "Canvases: [{\"id\":\"eeg-ds\",\"aria\":null,\"role\":null},{\"id\":\"eeg-ol\",\"aria\":null,\"role\":null},{\"id\":\"ecg\",\"aria\":null,\"role\":null},{\"id\":\"task\",\"aria\":null,\"role\":null}]",
+      "evidence": "live-1440x900-initial.png",
+      "status": "open"
+    },
+    {
+      "id": "QA-005",
+      "title": "Primary header text uses very small font sizes on desktop/mobile",
+      "severity": "S3",
+      "priority": "P2",
+      "route": "/live",
+      "expected": "Critical labels should remain comfortably readable at 100% zoom.",
+      "actual": "Multiple UI labels use 9.5–11px CSS font sizes (header/legend/footer).",
+      "evidence": "live-1440x900-initial.png / responsive-mobile.png",
+      "status": "open"
+    },
+    {
+      "id": "QA-006",
+      "title": "No explicit empty-state guidance for the activity table",
+      "severity": "S3",
+      "priority": "P3",
+      "route": "/",
+      "expected": "Empty activity should explain what the table will show and how to generate activity.",
+      "actual": "Table is empty with only a footer note.",
+      "evidence": "panel-1440x900.png",
+      "status": "open"
+    }
+  ]
+}

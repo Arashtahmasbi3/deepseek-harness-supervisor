@@ -4,6 +4,7 @@ _shot/
 logs/
 projects/*/state/
 projects/*/workspace/
+projects/*/.supervisor-lock/
 projects/*/CHANGELOG.md
 projects/*/CHECKLIST.md
 projects/*/session-import.json

@@ -1,0 +1,19 @@
+﻿test_branch_commit_and_no_auto_release (tests.test_security_release.TestRelease) ... ok
+test_commit_refused_without_quality_gate (tests.test_security_release.TestRelease) ... ok
+test_rollback_requires_approval (tests.test_security_release.TestRelease) ... ok
+test_allowlist_rejects_unknown_executable (tests.test_security_release.TestSecurity) ... ok
+test_run_command_logs (tests.test_security_release.TestSecurity) ... ok
+test_secret_scrub_and_path_guard (tests.test_security_release.TestSecurity) ... ok
+test_attempt_evidence_package (tests.test_phases_3_9.TestControlAndRelease) ... ok
+test_project_control_fields (tests.test_phases_3_9.TestControlAndRelease) ... ok
+test_publish_requires_exact_commit (tests.test_phases_3_9.TestControlAndRelease) ... ok
+test_agent_events_are_mirrored_to_state_ledger (tests.test_phases_3_9.TestExecutorAndEvents) ... ok
+test_persistent_adapter_is_selected (tests.test_phases_3_9.TestExecutorAndEvents) ... ok
+test_post_without_token_is_401 (tests.test_phases_3_9.TestPanelApprovalAuth) ... ok
+test_missing_docker_refuses_fallback (tests.test_phases_3_9.TestSandboxFailClosed) ... ok
+test_resume_mismatch_is_rejected (tests.test_phases_3_9.TestSessionRegistry) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 14 tests in 2.845s
+System.Management.Automation.RemoteException
+OK

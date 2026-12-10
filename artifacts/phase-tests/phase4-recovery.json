@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "session_id": "session-3c5fe95f4ccd4683",
+  "first_elapsed_s": 6.1,
+  "first_final": "RECOVERY-A",
+  "recover": {
+    "ok": true,
+    "session_id": "session-3c5fe95f4ccd4683",
+    "resumed": true
+  },
+  "second_final": "The exact string was `RECOVERY-A`.",
+  "second_session_id": "session-3c5fe95f4ccd4683",
+  "workspace": "C:\\Users\\Arash\\AppData\\Local\\Temp\\phase4-recovery-2jvn0lrp\\workspace"
+}

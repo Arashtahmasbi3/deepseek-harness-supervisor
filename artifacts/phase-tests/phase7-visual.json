@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "first_visual": {
+    "suite": "visual",
+    "status": "baseline-created",
+    "required": true,
+    "screenshot": "C:\\Users\\Arash\\AppData\\Local\\Temp\\phase7-visual-u9ou4s7s\\projects\\project\\state\\test-runs\\test-20261210-131506-dc3525\\screenshots\\phase7.png",
+    "baseline": "C:\\Users\\Arash\\AppData\\Local\\Temp\\phase7-visual-u9ou4s7s\\projects\\project\\state\\test-runs\\baselines\\phase7.png",
+    "hash": "80992c427fa539a0e19a",
+    "reason": "no previous baseline; baseline captured"
+  },
+  "second_visual": {
+    "suite": "visual",
+    "status": "fail",
+    "required": true,
+    "screenshot": "C:\\Users\\Arash\\AppData\\Local\\Temp\\phase7-visual-u9ou4s7s\\projects\\project\\state\\test-runs\\test-20261210-131508-6b7b42\\screenshots\\phase7-actual.png",
+    "baseline": "C:\\Users\\Arash\\AppData\\Local\\Temp\\phase7-visual-u9ou4s7s\\projects\\project\\state\\test-runs\\baselines\\phase7.png",
+    "expected_hash": "80992c427fa539a0e19a",
+    "actual_hash": "50079792f81d8076eb3a",
+    "reason": "visual regression: screenshot hash differs from baseline"
+  },
+  "first_ok": false,
+  "second_ok": false,
+  "run_dirs": [
+    null,
+    null
+  ],
+  "url": "http://127.0.0.1:6270/index.html"
+}

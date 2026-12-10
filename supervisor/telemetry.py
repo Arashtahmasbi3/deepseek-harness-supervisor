@@ -21,7 +21,7 @@ import urllib.request
 from collections import deque
 from datetime import datetime
 
-from . import activity, dsh_usage, metrics, proxy, serverlog
+from . import activity, metrics, proxy, serverlog
 from .history import History
 
 OLLAMA = "http://127.0.0.1:11434"
@@ -115,24 +115,35 @@ def _token(value, default=0) -> int:
 
 
 class Telemetry:
-    def __init__(self, log_path=None):
+    def __init__(self, log_path=None, history_path=None, persist: bool = True):
         self.log = serverlog.ServerLog(log_path)
         self.lock = threading.RLock()
         self.series: deque[dict] = deque(maxlen=3600)
         self.last_snapshot: dict | None = None
         self.last_at = 0.0
+        self.last_project_key = ""
+        self.selected_project: dict | None = None
         self.cache_s = 0.8
-        self._ds_value: dict | None = None
-        self._ds_lock = threading.Lock()
-        self._ds_started = False
-        self._ds_stop = threading.Event()
         self._sampler_started = False
         self.probe = OllamaProbe()
         self._probe_started = False
+        self.history_db: History | None = None
+        if persist:
+            try:
+                self.history_db = History(history_path)
+            except Exception:  # noqa: BLE001 - the panel works without persistence
+                self.history_db = None
+
+    def enable_history(self, history_path=None) -> bool:
+        """Open the SQLite history lazily (panel startup, never on import)."""
+        if self.history_db is not None:
+            return True
         try:
-            self.history_db: History | None = History()
+            self.history_db = History(history_path)
+            return True
         except Exception:  # noqa: BLE001 - the panel works without persistence
             self.history_db = None
+            return False
 
     def _ensure_probe(self) -> None:
         """Start the non-blocking Ollama probe once."""
@@ -141,23 +152,13 @@ class Telemetry:
         self._probe_started = True
         self.probe.start()
 
-    def _ensure_ds_worker(self) -> None:
-        """Decompress the DSH session off the request thread (5s cadence)."""
-        if self._ds_started:
-            return
-        self._ds_started = True
-        thread = threading.Thread(target=self._ds_loop, name="dsh-usage", daemon=True)
-        thread.start()
-
     def start(self) -> None:
-        """Pre-warm the probe and DSH worker (called by the panel at startup)."""
+        """Pre-warm the probe (called by the panel at startup)."""
         self._ensure_probe()
-        self._ensure_ds_worker()
 
     def start_sampler(self, interval: float = 1.0) -> None:
         """Continuously sample so `/live` opens with history, not an empty chart."""
         self._ensure_probe()
-        self._ensure_ds_worker()
         if self._sampler_started:
             return
         self._sampler_started = True
@@ -167,23 +168,12 @@ class Telemetry:
         thread.start()
 
     def _sampler_loop(self, interval: float) -> None:
-        while not self._ds_stop.is_set():
+        while True:
             try:
-                self.snapshot(force=True)
+                self.snapshot(force=True, project=self.selected_project)
             except Exception:  # noqa: BLE001 - a metrics sampler must keep running
                 pass
-            self._ds_stop.wait(interval)
-
-    def _ds_loop(self) -> None:
-        while not self._ds_stop.is_set():
-            try:
-                value = dsh_usage.read_usage(force=True)
-                if value is not None:
-                    with self._ds_lock:
-                        self._ds_value = value
-            except Exception:  # noqa: BLE001 - a metrics worker must keep running
-                pass
-            self._ds_stop.wait(5.0)
+            time.sleep(interval)
 
     # ---------- collectors ----------
     def _ollama(self, system: dict, proc: dict) -> dict:
@@ -263,28 +253,40 @@ class Telemetry:
             "last_request_ts": state.get("last_ts") or "",
         }
 
-    def _deepseek(self, proc: dict) -> dict:
-        with self._ds_lock:
-            usage = self._ds_value
-        tokens = (usage or {}).get("tokens") or {}
-        normalized = {
-            "input": _token(tokens.get("input")),
-            "output": _token(tokens.get("output")),
-            "cache_read": _token(tokens.get("cacheRead")),
-            "cache_write": _token(tokens.get("cacheWrite")),
-            "total": _token(tokens.get("total")),
-        }
+    def _deepseek(self, proc: dict, session_usage: dict | None = None) -> dict:
+        """DeepSeek panel data from the *selected project's* session only.
+
+        There is deliberately no `latest_session()` fallback: a usage number
+        without a proven project/session link is not shown as active usage.
+        """
+        usage = session_usage if isinstance(session_usage, dict) else None
+        available = bool(usage and usage.get("available"))
+        raw_tokens = (usage or {}).get("tokens") if available else None
+        normalized = None
+        if isinstance(raw_tokens, dict):
+            normalized = {
+                "input": _token(raw_tokens.get("input")),
+                "output": _token(raw_tokens.get("output")),
+                "cache_read": _token(raw_tokens.get("cache_read")),
+                "cache_write": _token(raw_tokens.get("cache_write")),
+                "total": _token(raw_tokens.get("total")),
+            }
         return {
-            "available": usage is not None,
-            "session": (usage or {}).get("session") or "",
+            "available": available,
+            "session": (usage or {}).get("id") or "",
             "model": (usage or {}).get("model") or "",
             "provider": (usage or {}).get("provider") or "",
             "steps": _token((usage or {}).get("steps")),
-            "tool_calls": _token((usage or {}).get("toolCalls")),
+            "tool_calls": _token((usage or {}).get("tool_calls")),
             "tokens": normalized,
-            "cost_usd": estimate_cost(normalized),
+            "tokens_known": normalized is not None,
+            "method": (usage or {}).get("method") or "",
+            "partial": bool((usage or {}).get("partial")),
+            "uncertain": bool((usage or {}).get("uncertain")),
+            "cost_usd": (usage or {}).get("cost_usd") if available else None,
+            "reason": (usage or {}).get("error") or ("" if available else "no linked DSH session selected"),
             "pricing": dict(DEEPSEEK_PRICES),
-            "last_time": (usage or {}).get("lastTime") or 0,
+            "last_time": (usage or {}).get("mtime") or 0,
             "cpu_pct": proc["cpu_pct"],
             "rss_mb": proc["rss_mb"],
         }
@@ -321,18 +323,21 @@ class Telemetry:
         return [e for e in raw if (_event_epoch(e.get("ts")) or 0) >= cutoff]
 
     # ---------- public ----------
-    def snapshot(self, force: bool = False) -> dict:
+    def snapshot(self, force: bool = False, project: dict | None = None) -> dict:
+        project_key = str((project or {}).get("id") or "")
+        if project is not None:
+            self.selected_project = project
         with self.lock:
             now = time.time()
             if (
                 not force
                 and self.last_snapshot is not None
+                and self.last_project_key == project_key
                 and now - self.last_at < self.cache_s
             ):
                 return self.last_snapshot
 
             self._ensure_probe()
-            self._ensure_ds_worker()
             self.log.poll()
             system = metrics.system()
             processes = metrics.process_usage_many(
@@ -344,7 +349,8 @@ class Telemetry:
                 }
             )
             ollama = self._ollama(system, processes["ollama"])
-            deepseek = self._deepseek(processes["deepseek"])
+            session_usage = (project or {}).get("session") if project else None
+            deepseek = self._deepseek(processes["deepseek"], session_usage)
             raw_events = activity.recent(120)
             proxy_events = proxy.recent(120)
             combined = raw_events + proxy_events
@@ -389,9 +395,14 @@ class Telemetry:
 
             sample = {
                 "t": now,
+                "project": project_key or None,
                 "ollama_cpu": ollama.get("cpu_pct", 0.0),
                 "ollama_eval": tokens["eval"],
-                "ds_out": deepseek["tokens"]["output"],
+                "ds_out": (
+                    int(deepseek["tokens"].get("output") or 0)
+                    if deepseek.get("tokens_known") and deepseek.get("tokens")
+                    else None
+                ),
                 "system_cpu": system.get("cpu_pct", 0.0),
                 "system_ram": system.get("ram_pct", 0.0),
                 "system_gpu": system.get("gpu_pct", 0.0),
@@ -404,9 +415,16 @@ class Telemetry:
             def rate(key: str) -> float:
                 if not previous or dt <= 0:
                     return 0.0
-                return round(max(0.0, (sample[key] - previous.get(key, 0)) / dt), 2)
+                current = sample.get(key)
+                before = previous.get(key)
+                if current is None or before is None:
+                    return 0.0
+                return round(max(0.0, (current - before) / dt), 2)
 
-            history = list(self.series)[-120:]
+            history = [
+                item for item in list(self.series)[-120:]
+                if not project_key or item.get("project") == project_key
+            ]
             series = self._series_payload(history)
 
             snapshot = {
@@ -429,10 +447,12 @@ class Telemetry:
                     "bpm": min(180, len(heartbeat_recent)),
                 },
                 "last_error": last_error,
+                "project": project,
                 "series": series,
             }
             self.last_snapshot = snapshot
             self.last_at = now
+            self.last_project_key = project_key
             if self.history_db is not None:
                 try:
                     self.history_db.record(snapshot)
@@ -453,19 +473,22 @@ class Telemetry:
             "vram": [item["vram"] for item in history],
         }
 
-    def history(self, seconds: int = 120) -> dict:
+    def history(self, seconds: int = 120, project: str | None = None) -> dict:
         """Return the series for the requested window (60..7*86400 seconds)."""
         seconds = max(60, min(7 * 86400, int(seconds)))
         with self.lock:
             cutoff = time.time() - seconds
-            items = [item for item in self.series if item["t"] >= cutoff]
+            items = [
+                item for item in self.series
+                if item["t"] >= cutoff and (not project or item.get("project") == project)
+            ]
         # The in-memory buffer is 1 hour; for longer windows, and for a panel
         # that just restarted, fall back to the persistent scalar history.
         if self.history_db is not None and (
             seconds > 900 or len(items) < min(30, max(2, seconds // 2))
         ):
             try:
-                stored = self.history_db.series(seconds)
+                stored = self.history_db.series(seconds, project=project)
                 if stored["t"]:
                     return stored
             except Exception:  # noqa: BLE001
@@ -473,4 +496,4 @@ class Telemetry:
         return self._series_payload(items)
 
 
-TELEMETRY = Telemetry()
+TELEMETRY = Telemetry(persist=False)

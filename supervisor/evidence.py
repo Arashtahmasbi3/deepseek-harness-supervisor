@@ -7,7 +7,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from . import sandbox
+from . import sandbox, security
 
 
 def _run(cmd, cwd: Path, timeout: float = 120, shell: bool = False):
@@ -76,10 +76,13 @@ def diff_stat(ws: Path) -> str:
 
 
 def commit_step(ws: Path, message: str) -> str | None:
+    changed = changed_files(ws)
     git(ws, "add", "-A")
     result = git(ws, "commit", "-m", message, "--allow-empty")
     if result.returncode != 0:
         return None
+    for path in changed:
+        security.audit_file(ws / path, action="commit", role="producer")
     return head(ws)
 
 
@@ -88,6 +91,8 @@ def _inside(ws: Path, relative: str) -> Path | None:
     try:
         candidate.relative_to(ws.resolve())
     except ValueError:
+        return None
+    if security.is_sensitive(candidate):
         return None
     return candidate
 

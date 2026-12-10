@@ -60,7 +60,7 @@ python -m supervisor guard --resume
 
 KPIها: توکن DeepSeek/Ollama، رویداد/دقیقه، خطای مدل، VRAM، latency، هزینهٔ تخمینی.
 
-> **نبض از کجا می‌آید؟** ECG/BPM از `server_requests` (لاگ سرور) ساخته می‌شود؛ بنابراین درخواست مستقیم اپ/CLI اولاما روی `11434` هم پالس می‌دهد. توکن‌ها فقط برای Judge و کلاینت‌های proxy (`11435`) در دسترس‌اند.
+> **نبض از کجا می‌آید؟** ECG/BPM از `server_requests` (لاگ سرور) ساخته می‌شود؛ بنابراین درخواست مستقیم اپ/CLI اولاما روی `11434` هم پالس می‌دهد. **توکن DeepSeek** از Session متصل به پروژهٔ انتخاب‌شده می‌آید (`/api/projects` → `state.dsh_session` + `executor.dsh_home`)؛ بدون انتخاب پروژه هیچ Sessionی نمایش داده نمی‌شود. توکن Judge/proxy همچنان از activity/proxy خوانده می‌شود.
 
 ---
 
@@ -73,18 +73,21 @@ KPIها: توکن DeepSeek/Ollama، رویداد/دقیقه، خطای مدل، 
 | `nvidia-smi` | GPU/VRAM | ۱s |
 | Win32 + psutil | CPU/RAM/پروسه‌ها | ۱s |
 | `logs/ollama-activity.jsonl` | رویدادهای Judge + token | tail |
-| `~/.dsh/sessions/**/session.v4.jsonl.zstd` | usage DeepSeek | worker ۵s |
-| `logs/telemetry.sqlite` | تاریخچهٔ ۷ روز | ۱s |
+| `~/.dsh/sessions/**` یا `executor.dsh_home` | usage DeepSeek فقط برای Session پروژهٔ انتخاب‌شده | کش ۴s |
+| `logs/telemetry.sqlite` | تاریخچهٔ ۷ روز (schema 3، `ds_out`/`project`/quality) | ۱s |
 | `logs/ollama-proxy.jsonl` | توکن همهٔ کلاینت‌های proxy | هر درخواست |
 
 ---
 
 ## ۴. تاریخچه و retention
 
-- دیتابیس: `logs/telemetry.sqlite` (WAL)
+- دیتابیس: `logs/telemetry.sqlite` (WAL، schema 3)
 - یک ردیف در ثانیه؛ فقط مقادیر عددی (بدون prompt/secret)
+- `ds_out` می‌تواند NULL باشد (`unknown` / `legacy-unverified`)؛ صفر جعلی ندارد
+- `project` و `ds_out_quality` برای اتصال/اعتماد داده
+- ردیف‌های قبل از migration در `samples_legacy_*` و backup `*.bak-*` حفظ شده‌اند
 - retention: **۷ روز** (پاک‌سازی هر ۵۰۰ رکورد)
-- بازه‌های ۱/۵/۱۵ دقیقه از حافظه؛ ۱/۶/۲۴ ساعت از SQLite
+- بازه‌های ۱/۵/۱۵ دقیقه از حافظه؛ ۱/۶/۲۴ ساعت از SQLite (per project وقتی `project` بدهی)
 
 ---
 

@@ -38,7 +38,8 @@ def copy_to_clipboard(text: str) -> bool:
         return False
 
 
-def launch(port: int = 3080, open_browser: bool = True, timeout: float = 120.0) -> int:
+def launch(port: int = 3080, open_browser: bool = True, timeout: float = 120.0,
+           on_start=None, on_exit=None) -> int:
     dsh = resolve_dsh()
     home = os.environ.get("DSH_HOME") or str(Path.home() / ".dsh")
     print(f"[web] home: {home}")
@@ -56,6 +57,11 @@ def launch(port: int = 3080, open_browser: bool = True, timeout: float = 120.0) 
         env=env,
         bufsize=1,
     )
+    if on_start is not None:
+        try:
+            on_start(proc)
+        except Exception:  # noqa: BLE001 - registry failure must not stop the UI
+            pass
     url = ""
     deadline = time.time() + timeout
     assert proc.stdout is not None
@@ -93,4 +99,9 @@ def launch(port: int = 3080, open_browser: bool = True, timeout: float = 120.0) 
         pass
     finally:
         proc.terminate()
+        if on_exit is not None:
+            try:
+                on_exit()
+            except Exception:  # noqa: BLE001
+                pass
     return 0

@@ -1,0 +1,26 @@
+{
+  "steps": [
+    {
+      "id": "s1",
+      "title": "API اولیه",
+      "instruction": "API را بساز",
+      "acceptance": [
+        "endpoint موجود"
+      ],
+      "checks": [],
+      "file_scope": [],
+      "phase": "p1"
+    },
+    {
+      "id": "s2",
+      "title": "API احراز هویت",
+      "instruction": "auth را اضافه کن",
+      "acceptance": [
+        "login تست شود"
+      ],
+      "checks": [],
+      "file_scope": [],
+      "phase": "p1"
+    }
+  ]
+}

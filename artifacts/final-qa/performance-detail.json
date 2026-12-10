@@ -1,0 +1,365 @@
+{
+  "shifts": [
+    {
+      "value": 0.01927857295953361,
+      "start": 98.60000002384186,
+      "sources": [
+        {
+          "node": "MAIN",
+          "previous": {
+            "x": 18,
+            "y": 189,
+            "width": 1404,
+            "height": 654,
+            "top": 189,
+            "right": 1422,
+            "bottom": 843,
+            "left": 18
+          },
+          "current": {
+            "x": 18,
+            "y": 212,
+            "width": 1404,
+            "height": 654,
+            "top": 212,
+            "right": 1422,
+            "bottom": 866,
+            "left": 18
+          }
+        },
+        {
+          "node": "card",
+          "previous": {
+            "x": 354,
+            "y": 147,
+            "width": 1086,
+            "height": 360,
+            "top": 147,
+            "right": 1440,
+            "bottom": 507,
+            "left": 354
+          },
+          "current": {
+            "x": 354,
+            "y": 170,
+            "width": 1086,
+            "height": 360,
+            "top": 170,
+            "right": 1440,
+            "bottom": 530,
+            "left": 354
+          }
+        },
+        {
+          "node": "card",
+          "previous": {
+            "x": 354,
+            "y": 561,
+            "width": 1086,
+            "height": 339,
+            "top": 561,
+            "right": 1440,
+            "bottom": 900,
+            "left": 354
+          },
+          "current": {
+            "x": 354,
+            "y": 584,
+            "width": 1086,
+            "height": 316,
+            "top": 584,
+            "right": 1440,
+            "bottom": 900,
+            "left": 354
+          }
+        },
+        {
+          "node": "card",
+          "previous": {
+            "x": 354,
+            "y": 399,
+            "width": 1086,
+            "height": 270,
+            "top": 399,
+            "right": 1440,
+            "bottom": 669,
+            "left": 354
+          },
+          "current": {
+            "x": 354,
+            "y": 422,
+            "width": 1086,
+            "height": 270,
+            "top": 422,
+            "right": 1440,
+            "bottom": 692,
+            "left": 354
+          }
+        },
+        {
+          "node": "card feed",
+          "previous": {
+            "x": 0,
+            "y": 323.875,
+            "width": 462,
+            "height": 419.328125,
+            "top": 323.875,
+            "right": 462,
+            "bottom": 743.203125,
+            "left": 0
+          },
+          "current": {
+            "x": 0,
+            "y": 333.9375,
+            "width": 462,
+            "height": 432.265625,
+            "top": 333.9375,
+            "right": 462,
+            "bottom": 766.203125,
+            "left": 0
+          }
+        }
+      ]
+    },
+    {
+      "value": 0.0005734474129801098,
+      "start": 104.70000004768372,
+      "sources": [
+        {
+          "previous": {
+            "x": 31,
+            "y": 815.71875,
+            "width": 358.53125,
+            "height": 37.140625,
+            "top": 815.71875,
+            "right": 389.53125,
+            "bottom": 852.859375,
+            "left": 31
+          },
+          "current": {
+            "x": 31,
+            "y": 815.71875,
+            "width": 358.53125,
+            "height": 37.140625,
+            "top": 815.71875,
+            "right": 389.53125,
+            "bottom": 852.859375,
+            "left": 31
+          }
+        },
+        {
+          "previous": {
+            "x": 31,
+            "y": 791.578125,
+            "width": 358,
+            "height": 17,
+            "top": 791.578125,
+            "right": 389,
+            "bottom": 808.578125,
+            "left": 31
+          },
+          "current": {
+            "x": 31,
+            "y": 791.578125,
+            "width": 358,
+            "height": 17,
+            "top": 791.578125,
+            "right": 389,
+            "bottom": 808.578125,
+            "left": 31
+          }
+        },
+        {
+          "previous": {
+            "x": 1043.96875,
+            "y": 41,
+            "width": 329.046875,
+            "height": 18,
+            "top": 41,
+            "right": 1373.015625,
+            "bottom": 59,
+            "left": 1043.96875
+          },
+          "current": {
+            "x": 1063.90625,
+            "y": 41,
+            "width": 309.109375,
+            "height": 18,
+            "top": 41,
+            "right": 1373.015625,
+            "bottom": 59,
+            "left": 1063.90625
+          }
+        },
+        {
+          "node": "kbd",
+          "previous": {
+            "x": 135.828125,
+            "y": 790.578125,
+            "width": 101.21875,
+            "height": 20.140625,
+            "top": 790.578125,
+            "right": 237.046875,
+            "bottom": 810.71875,
+            "left": 135.828125
+          },
+          "current": {
+            "x": 175.078125,
+            "y": 790.578125,
+            "width": 78.4375,
+            "height": 20.140625,
+            "top": 790.578125,
+            "right": 253.515625,
+            "bottom": 810.71875,
+            "left": 175.078125
+          }
+        },
+        {
+          "node": "kbd",
+          "previous": {
+            "x": 215.75,
+            "y": 834.859375,
+            "width": 84.125,
+            "height": 20.140625,
+            "top": 834.859375,
+            "right": 299.875,
+            "bottom": 855,
+            "left": 215.75
+          },
+          "current": {
+            "x": 235.046875,
+            "y": 834.859375,
+            "width": 64.828125,
+            "height": 20.140625,
+            "top": 834.859375,
+            "right": 299.875,
+            "bottom": 855,
+            "left": 235.046875
+          }
+        }
+      ]
+    },
+    {
+      "value": 0.19877833719135804,
+      "start": 281.7000000476837,
+      "sources": [
+        {
+          "node": "MAIN",
+          "previous": {
+            "x": 18,
+            "y": 212,
+            "width": 1404,
+            "height": 654,
+            "top": 212,
+            "right": 1422,
+            "bottom": 866,
+            "left": 18
+          },
+          "current": {
+            "x": 18,
+            "y": 270.59375,
+            "width": 1404,
+            "height": 629.40625,
+            "top": 270.59375,
+            "right": 1422,
+            "bottom": 900,
+            "left": 18
+          }
+        },
+        {
+          "node": "card",
+          "previous": {
+            "x": 354,
+            "y": 170,
+            "width": 1086,
+            "height": 360,
+            "top": 170,
+            "right": 1440,
+            "bottom": 530,
+            "left": 354
+          },
+          "current": {
+            "x": 354,
+            "y": 228.59375,
+            "width": 1086,
+            "height": 360,
+            "top": 228.59375,
+            "right": 1440,
+            "bottom": 588.59375,
+            "left": 354
+          }
+        },
+        {
+          "node": "card",
+          "previous": {
+            "x": 354,
+            "y": 422,
+            "width": 1086,
+            "height": 270,
+            "top": 422,
+            "right": 1440,
+            "bottom": 692,
+            "left": 354
+          },
+          "current": {
+            "x": 354,
+            "y": 480.59375,
+            "width": 1086,
+            "height": 270,
+            "top": 480.59375,
+            "right": 1440,
+            "bottom": 750.59375,
+            "left": 354
+          }
+        },
+        {
+          "node": "card",
+          "previous": {
+            "x": 354,
+            "y": 584,
+            "width": 1086,
+            "height": 316,
+            "top": 584,
+            "right": 1440,
+            "bottom": 900,
+            "left": 354
+          },
+          "current": {
+            "x": 354,
+            "y": 642.59375,
+            "width": 1086,
+            "height": 257.40625,
+            "top": 642.59375,
+            "right": 1440,
+            "bottom": 900,
+            "left": 354
+          }
+        },
+        {
+          "node": "card feed",
+          "previous": {
+            "x": 0,
+            "y": 333.9375,
+            "width": 462,
+            "height": 432.265625,
+            "top": 333.9375,
+            "right": 462,
+            "bottom": 766.203125,
+            "left": 0
+          },
+          "current": {
+            "x": 0,
+            "y": 659.90625,
+            "width": 462,
+            "height": 240.09375,
+            "top": 659.90625,
+            "right": 462,
+            "bottom": 900,
+            "left": 0
+          }
+        }
+      ]
+    }
+  ],
+  "total": 0.21863035756387175
+}

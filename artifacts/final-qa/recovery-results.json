@@ -1,0 +1,299 @@
+{
+  "generated_at": "2026-12-09T04:14:47.285Z",
+  "base_url": "http://127.0.0.1:8773",
+  "scenarios": [
+    {
+      "name": "baseline",
+      "value": {
+        "before": [
+          {
+            "id": "qa-alpha",
+            "phase": "done",
+            "passed": 2,
+            "total": 2,
+            "state_tokens": 77126,
+            "errors": []
+          },
+          {
+            "id": "qa-beta",
+            "phase": "blocked",
+            "passed": 1,
+            "total": 2,
+            "state_tokens": 10629,
+            "errors": [
+              "blocked/failed step has no reason recorded"
+            ]
+          }
+        ],
+        "after": [
+          {
+            "id": "qa-alpha",
+            "phase": "done",
+            "passed": 2,
+            "total": 2,
+            "state_tokens": 77126,
+            "errors": []
+          },
+          {
+            "id": "qa-beta",
+            "phase": "blocked",
+            "passed": 1,
+            "total": 2,
+            "state_tokens": 10629,
+            "errors": [
+              "blocked/failed step has no reason recorded"
+            ]
+          }
+        ],
+        "same": true,
+        "live": "زنده · SSE"
+      },
+      "failure": null,
+      "console_errors": [],
+      "page_errors": [],
+      "network_errors": [
+        {
+          "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8773/api/live/stream?project=qa-beta",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    {
+      "name": "api-live-aborted",
+      "value": {
+        "live": "زنده · SSE",
+        "footer": "آخرین به‌روزرسانی: 07:44:55 · 60s",
+        "kpi": "—"
+      },
+      "failure": null,
+      "console_errors": [
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "page_errors": [],
+      "network_errors": [
+        {
+          "url": "http://127.0.0.1:8773/api/live?seconds=60&project=qa-alpha",
+          "error": "net::ERR_FAILED"
+        }
+      ]
+    },
+    {
+      "name": "api-live-500",
+      "value": {
+        "live": "زنده · SSE",
+        "footer": "آخرین به‌روزرسانی: 07:44:59 · 60s"
+      },
+      "failure": null,
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "page_errors": [],
+      "network_errors": [
+        {
+          "url": "http://127.0.0.1:8773/api/live?seconds=60&project=qa-alpha",
+          "status": 500
+        }
+      ]
+    },
+    {
+      "name": "stream-aborted",
+      "value": {
+        "live": "در حال اتصال…",
+        "footer": "آخرین به‌روزرسانی: 07:45:00 · 60s"
+      },
+      "failure": null,
+      "console_errors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "page_errors": [],
+      "network_errors": [
+        {
+          "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+          "error": "net::ERR_FAILED"
+        }
+      ]
+    },
+    {
+      "name": "invalid-project",
+      "value": {
+        "status": 200,
+        "project": null,
+        "deepseek": {
+          "available": false,
+          "session": "",
+          "model": "",
+          "provider": "",
+          "steps": 0,
+          "tool_calls": 0,
+          "tokens": null,
+          "tokens_known": false,
+          "method": "",
+          "partial": false,
+          "uncertain": false,
+          "cost_usd": null,
+          "reason": "no linked DSH session selected",
+          "pricing": {
+            "input": 0.27,
+            "cache": 0.07,
+            "output": 1.1
+          },
+          "last_time": 0,
+          "cpu_pct": 8.1,
+          "rss_mb": 1871.1
+        },
+        "project_count": 2
+      },
+      "failure": null,
+      "console_errors": [],
+      "page_errors": [],
+      "network_errors": []
+    },
+    {
+      "name": "direct-project-url",
+      "value": {
+        "selected": "qa-alpha",
+        "live": "زنده · SSE"
+      },
+      "failure": null,
+      "console_errors": [],
+      "page_errors": [],
+      "network_errors": []
+    },
+    {
+      "name": "pause-toggle-repeated",
+      "value": [
+        {
+          "label": "ادامه",
+          "live": "متوقف"
+        },
+        {
+          "label": "توقف",
+          "live": "زنده · SSE"
+        },
+        {
+          "label": "ادامه",
+          "live": "متوقف"
+        }
+      ],
+      "failure": null,
+      "console_errors": [],
+      "page_errors": [],
+      "network_errors": [
+        {
+          "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    {
+      "name": "two-tabs-independent",
+      "value": {
+        "before": [
+          {
+            "id": "qa-alpha",
+            "phase": "done",
+            "passed": 2,
+            "total": 2,
+            "state_tokens": 77126,
+            "errors": []
+          },
+          {
+            "id": "qa-beta",
+            "phase": "blocked",
+            "passed": 1,
+            "total": 2,
+            "state_tokens": 10629,
+            "errors": [
+              "blocked/failed step has no reason recorded"
+            ]
+          }
+        ],
+        "after": [
+          {
+            "id": "qa-alpha",
+            "phase": "done",
+            "passed": 2,
+            "total": 2,
+            "state_tokens": 77126,
+            "errors": []
+          },
+          {
+            "id": "qa-beta",
+            "phase": "blocked",
+            "passed": 1,
+            "total": 2,
+            "state_tokens": 10629,
+            "errors": [
+              "blocked/failed step has no reason recorded"
+            ]
+          }
+        ],
+        "same_backend": true,
+        "tab1": "qa-alpha",
+        "tab2": "qa-beta"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "network_errors": [
+        {
+          "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8773/api/live/stream?project=qa-alpha",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    }
+  ],
+  "state": {
+    "after": {
+      "generated_at": "2026-12-09T07:45:18+03:30",
+      "projects": [
+        {
+          "id": "qa-alpha",
+          "phase": "done",
+          "passed": 2,
+          "total": 2,
+          "state_tokens": 77126,
+          "errors": []
+        },
+        {
+          "id": "qa-beta",
+          "phase": "blocked",
+          "passed": 1,
+          "total": 2,
+          "state_tokens": 10629,
+          "errors": [
+            "blocked/failed step has no reason recorded"
+          ]
+        }
+      ],
+      "text": "[{\"id\":\"qa-alpha\",\"phase\":\"done\",\"passed\":2,\"total\":2,\"state_tokens\":77126,\"errors\":[]},{\"id\":\"qa-beta\",\"phase\":\"blocked\",\"passed\":1,\"total\":2,\"state_tokens\":10629,\"errors\":[\"blocked/failed step has no reason recorded\"]}]"
+    }
+  },
+  "environment": {
+    "edge": "158.0.4370.61",
+    "base_url": "http://127.0.0.1:8773"
+  },
+  "summary": {
+    "scenarios": 8,
+    "failed_scenarios": 0,
+    "console_errors": 4,
+    "page_errors": 0,
+    "network_errors": 10
+  }
+}

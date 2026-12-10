@@ -8,13 +8,14 @@ Persian reason. Start it with `python -m supervisor panel` (or `panel.cmd`).
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import activity
+from . import activity, projects_api
 from .telemetry import TELEMETRY
 
 LIVE_PAGE = Path(__file__).with_name("live.html")
@@ -95,9 +96,9 @@ class Handler(BaseHTTPRequestHandler):
         except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
             self.close_connection = True
 
-    def _json(self, obj):
+    def _json(self, obj, status: int = 200):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
-        self.send_response(200)
+        self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -141,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _stream(self):
+    def _stream(self, project_name: str):
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
         self.send_header("Cache-Control", "no-cache")
@@ -151,7 +152,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             while True:
                 try:
-                    payload = json.dumps(TELEMETRY.snapshot(), ensure_ascii=False)
+                    project = projects_api.get_project(project_name) if project_name else None
+                    payload = json.dumps(TELEMETRY.snapshot(project=project), ensure_ascii=False)
                 except Exception as exc:  # noqa: BLE001 - keep the stream alive
                     payload = json.dumps({"error": str(exc)}, ensure_ascii=False)
                 self.wfile.write(f"data: {payload}\n\n".encode("utf-8"))
@@ -162,35 +164,91 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        query = parse_qs(urlparse(self.path).query)
+        project_name = (query.get("project") or [""])[0]
+        project = projects_api.get_project(project_name) if project_name else None
         if path == "/activity":
             self._json(activity.recent(60))
         elif path == "/status":
             self._json(activity.status())
+        elif path == "/api/projects":
+            self._json(projects_api.payload())
         elif path in {"/live", "/live/"}:
             self._live_page()
         elif path.startswith("/fonts/"):
             self._font(path.rsplit("/", 1)[-1])
         elif path == "/api/live":
-            query = parse_qs(urlparse(self.path).query)
             try:
                 seconds = int(query.get("seconds", ["120"])[0])
             except (TypeError, ValueError):
                 seconds = 120
-            snap = TELEMETRY.snapshot()
+            snap = TELEMETRY.snapshot(project=project)
             if seconds != 120:
                 snap = dict(snap)
-                snap["series"] = TELEMETRY.history(seconds)
+                snap["series"] = TELEMETRY.history(
+                    seconds, project=(project or {}).get("id") if project else None
+                )
             self._json(snap)
         elif path == "/api/live/stream":
-            self._stream()
+            self._stream(project_name)
         else:
             self._page()
+
+    def do_POST(self):
+        path = self.path.split("?")[0]
+        if path != "/api/approve":
+            self._json({"error": "not found"}, status=404)
+            return
+        if not self._authorized():
+            self._json({"error": "unauthorized"}, status=401)
+            return
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            payload = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+        except (ValueError, OSError):
+            self._json({"error": "invalid json"}, status=400)
+            return
+        from . import intake
+        kind = str(payload.get("kind") or "plan")
+        project = str(payload.get("project") or "")
+        if not project:
+            self._json({"error": "project required"}, status=400)
+            return
+        try:
+            if kind == "goal":
+                mission = intake.approve_goal(project)
+            elif kind == "plan":
+                mission = intake.approve_plan(project)
+            else:
+                self._json({"error": "kind must be goal or plan"}, status=400)
+                return
+        except (ValueError, OSError, SystemExit) as exc:
+            self._json({"error": str(exc)}, status=400)
+            return
+        self._json({"ok": True, "project": project, "kind": kind,
+                    "mission": intake.summary(mission)})
+
+    def _authorized(self) -> bool:
+        expected = os.environ.get("SUPERVISOR_PANEL_TOKEN") or ""
+        supplied = self.headers.get("X-Panel-Token") or ""
+        if not expected or not supplied or supplied != expected:
+            return False
+        host = (self.headers.get("Host") or "").split(":")[0].strip("[]")
+        if host not in {"127.0.0.1", "localhost", "::1"}:
+            return False
+        origin = self.headers.get("Origin") or ""
+        if origin:
+            hostname = urlparse(origin).hostname or ""
+            if hostname not in {"127.0.0.1", "localhost", "::1"}:
+                return False
+        return True
 
     def log_message(self, *args):
         pass  # keep the console quiet
 
 
 def serve(port: int = 8771) -> int:
+    TELEMETRY.enable_history()
     TELEMETRY.start_sampler()
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"

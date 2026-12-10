@@ -1,0 +1,661 @@
+{
+  "ts": 1796789156.1200736,
+  "ollama": {
+    "up": true,
+    "version": "0.40.19",
+    "probe_age_s": 1.1,
+    "models": [
+      {
+        "name": "qwen3:4b",
+        "size": 2497293931,
+        "modified_at": "2026-12-07T04:22:26.065937+03:30"
+      },
+      {
+        "name": "qwen3:8b",
+        "size": 5225388164,
+        "modified_at": "2026-12-07T04:13:05.8532853+03:30"
+      }
+    ],
+    "model_count": 2,
+    "loaded": [],
+    "cpu_pct": 12.9,
+    "rss_mb": 148.5,
+    "gpu_pct": 0,
+    "vram_used_mb": 0,
+    "vram_total_mb": 6144,
+    "requests": {
+      "total": 59117,
+      "chat": 12,
+      "errors": 0,
+      "all_errors": 11,
+      "cloud_errors": 6,
+      "bad_manifest": 0,
+      "corrupt": 0,
+      "by_path": {
+        "/api/version": 19449,
+        "/api/ps": 19447,
+        "/api/experimental/model-recommendations": 1,
+        "/api/tags": 20203,
+        "/api/me": 5,
+        "/api/chat": 12
+      },
+      "errors_by_path": {
+        "/api/tags": 1,
+        "/api/me": 5
+      },
+      "error_pct": 0,
+      "error_label": "0 خطا از 12 chat"
+    },
+    "chat_latencies": [
+      4.38,
+      1.32,
+      1.23,
+      1.26,
+      1.29,
+      1.23,
+      1.26,
+      1.24,
+      1.39,
+      1.4,
+      1.23,
+      1.22
+    ],
+    "recent_requests": [
+      {
+        "ts": "2026-12-09 03:03:24",
+        "path": "/api/chat",
+        "method": "POST",
+        "status": 200,
+        "duration_s": 4.38,
+        "ok": true
+      },
+      {
+        "ts": "2026-12-09 03:06:52",
+        "path": "/api/chat",
+        "method": "POST",
+        "status": 200,
+        "duration_s": 1.32,
+        "ok": true
+      },
+      {
+        "ts": "2026-12-09 03:11:15",
+        "path": "/api/chat",
+        "method": "POST",
+        "status": 200,
+        "duration_s": 1.23,
+        "ok": true
+      },
+      {
+        "ts": "2026-12-09 03:28:25",
+        "path": "/api/chat",
+        "method": "POST",
+        "status": 200,
+        "duration_s": 1.26,
+        "ok": true
+      },
+      {
+        "ts": "2026-12-09 03:47:40",
+        "path": "/api/chat",
+        "method": "POST",
+        "status": 200,
+        "duration_s": 1.29,
+        "ok": true
+      },
+      {
+        "ts": "2026-12-09 04:04:43",
+        "path": "/api/chat",
+        "method": "POST",
+        "status": 200,
+        "duration_s": 1.23,
+        "ok": true
+      },
+      {
+        "ts": "2026-12-09 04:06:18",
+        "path": "/api/chat",
+        "method": "POST",
+        "status": 200,
+        "duration_s": 1.26,
+        "ok": true
+      },
+      {
+        "ts": "2026-12-09 04:27:44",
+        "path": "/api/chat",
+        "method": "POST",
+        "status": 200,
+        "duration_s": 1.24,
+        "ok": true
+      },
+      {
+        "ts": "2026-12-09 04:42:39",
+        "path": "/api/chat",
+        "method": "POST",
+        "status": 200,
+        "duration_s": 1.39,
+        "ok": true
+      },
+      {
+        "ts": "2026-12-09 04:59:36",
+        "path": "/api/chat",
+        "method": "POST",
+        "status": 200,
+        "duration_s": 1.4,
+        "ok": true
+      },
+      {
+        "ts": "2026-12-09 05:02:53",
+        "path": "/api/chat",
+        "method": "POST",
+        "status": 200,
+        "duration_s": 1.23,
+        "ok": true
+      },
+      {
+        "ts": "2026-12-09 05:08:36",
+        "path": "/api/chat",
+        "method": "POST",
+        "status": 200,
+        "duration_s": 1.22,
+        "ok": true
+      }
+    ],
+    "last_error": "",
+    "last_cloud_error": "503 POST /api/me",
+    "last_request_ts": "2026/12/09 07:35:55",
+    "tokens": {
+      "prompt": 17,
+      "eval": 16,
+      "total": 33
+    },
+    "last_verdict": null
+  },
+  "deepseek": {
+    "available": false,
+    "session": "",
+    "model": "",
+    "provider": "",
+    "steps": 0,
+    "tool_calls": 0,
+    "tokens": null,
+    "tokens_known": false,
+    "method": "",
+    "partial": false,
+    "uncertain": false,
+    "cost_usd": null,
+    "reason": "project has no dsh_session",
+    "pricing": {
+      "input": 0.27,
+      "cache": 0.07,
+      "output": 1.1
+    },
+    "last_time": 0,
+    "cpu_pct": 7.2,
+    "rss_mb": 1918.4
+  },
+  "system": {
+    "cpu_pct": 13.8,
+    "ram_used_gb": 14.45,
+    "ram_total_gb": 31.65,
+    "ram_pct": 45.6,
+    "gpu_pct": 0,
+    "vram_used_mb": 0,
+    "vram_total_mb": 6144,
+    "gpu_available": true
+  },
+  "processes": {
+    "ollama": {
+      "cpu_pct": 12.9,
+      "rss_mb": 148.5
+    },
+    "deepseek": {
+      "cpu_pct": 7.2,
+      "rss_mb": 1918.4
+    },
+    "chrome": {
+      "cpu_pct": 24.3,
+      "rss_mb": 1654.5
+    },
+    "python": {
+      "cpu_pct": 2.8,
+      "rss_mb": 125.2
+    }
+  },
+  "events": [
+    {
+      "ts": "2026-12-08 01:32:06",
+      "kind": "proxy",
+      "model": "qwen3:4b",
+      "ok": true,
+      "verdict": "info",
+      "confidence": null,
+      "latency_s": 0.69,
+      "detail": "200 /api/chat",
+      "prompt_eval_count": 17,
+      "eval_count": 16
+    }
+  ],
+  "judge": {
+    "calls": 0,
+    "last_ts": null,
+    "age_s": null,
+    "idle": true,
+    "idle_minutes": null,
+    "model": ""
+  },
+  "server_requests": [
+    {
+      "ts": "2026-12-09 03:03:24",
+      "path": "/api/chat",
+      "method": "POST",
+      "status": 200,
+      "duration_s": 4.38,
+      "ok": true
+    },
+    {
+      "ts": "2026-12-09 03:06:52",
+      "path": "/api/chat",
+      "method": "POST",
+      "status": 200,
+      "duration_s": 1.32,
+      "ok": true
+    },
+    {
+      "ts": "2026-12-09 03:11:15",
+      "path": "/api/chat",
+      "method": "POST",
+      "status": 200,
+      "duration_s": 1.23,
+      "ok": true
+    },
+    {
+      "ts": "2026-12-09 03:28:25",
+      "path": "/api/chat",
+      "method": "POST",
+      "status": 200,
+      "duration_s": 1.26,
+      "ok": true
+    },
+    {
+      "ts": "2026-12-09 03:47:40",
+      "path": "/api/chat",
+      "method": "POST",
+      "status": 200,
+      "duration_s": 1.29,
+      "ok": true
+    },
+    {
+      "ts": "2026-12-09 04:04:43",
+      "path": "/api/chat",
+      "method": "POST",
+      "status": 200,
+      "duration_s": 1.23,
+      "ok": true
+    },
+    {
+      "ts": "2026-12-09 04:06:18",
+      "path": "/api/chat",
+      "method": "POST",
+      "status": 200,
+      "duration_s": 1.26,
+      "ok": true
+    },
+    {
+      "ts": "2026-12-09 04:27:44",
+      "path": "/api/chat",
+      "method": "POST",
+      "status": 200,
+      "duration_s": 1.24,
+      "ok": true
+    },
+    {
+      "ts": "2026-12-09 04:42:39",
+      "path": "/api/chat",
+      "method": "POST",
+      "status": 200,
+      "duration_s": 1.39,
+      "ok": true
+    },
+    {
+      "ts": "2026-12-09 04:59:36",
+      "path": "/api/chat",
+      "method": "POST",
+      "status": 200,
+      "duration_s": 1.4,
+      "ok": true
+    },
+    {
+      "ts": "2026-12-09 05:02:53",
+      "path": "/api/chat",
+      "method": "POST",
+      "status": 200,
+      "duration_s": 1.23,
+      "ok": true
+    },
+    {
+      "ts": "2026-12-09 05:08:36",
+      "path": "/api/chat",
+      "method": "POST",
+      "status": 200,
+      "duration_s": 1.22,
+      "ok": true
+    }
+  ],
+  "rates": {
+    "ollama_eval_per_s": 0,
+    "deepseek_output_per_s": 0,
+    "events_per_min": 0,
+    "bpm": 0
+  },
+  "last_error": "",
+  "project": {
+    "id": "qa-alpha",
+    "name": "qa-alpha",
+    "phase": "done",
+    "message": "همهٔ مراحل تأیید شدند",
+    "enabled": true,
+    "updated_at": "2026-12-09T05:30:00+03:30",
+    "finished_at": null,
+    "last_updated_age_s": 7556.120073,
+    "busy": false,
+    "owner": null,
+    "steps": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "blocked": 0,
+      "pending": 0,
+      "running": 0,
+      "unreviewed": 0
+    },
+    "current_step": null,
+    "step_rows": [
+      {
+        "id": "s1",
+        "title": "ساخت قالب",
+        "status": "passed",
+        "attempts": 1,
+        "producer_attempts": 1,
+        "review_attempts": 1,
+        "verdict": "pass",
+        "review_pending": false,
+        "blocked_reason": "",
+        "last_attempt": null
+      },
+      {
+        "id": "s2",
+        "title": "تست قالب",
+        "status": "passed",
+        "attempts": 1,
+        "producer_attempts": 1,
+        "review_attempts": 1,
+        "verdict": "pass",
+        "review_pending": false,
+        "blocked_reason": "",
+        "last_attempt": null
+      }
+    ],
+    "producer": {
+      "status": "idle",
+      "current_step": null,
+      "attempts": 0,
+      "producer_attempts": 0,
+      "review_attempts": 0,
+      "review_pending": false,
+      "last_attempt": null,
+      "executor_mode": "script"
+    },
+    "judge": {
+      "enabled": false,
+      "model": null,
+      "status": "disabled",
+      "last": null,
+      "age_s": null
+    },
+    "session": {
+      "id": null,
+      "available": false,
+      "path": null,
+      "tokens": null,
+      "cost_usd": null,
+      "method": null,
+      "partial": false,
+      "uncertain": false,
+      "model": "",
+      "provider": "",
+      "steps": 0,
+      "tool_calls": 0,
+      "error": "project has no dsh_session",
+      "mtime": null
+    },
+    "state_tokens": {
+      "input": 9640,
+      "output": 3856,
+      "cache_read": 38563,
+      "cache_write": 0,
+      "total": 77126,
+      "source": "dsh-session-incremental",
+      "known": true
+    },
+    "state_token_source": "dsh-session-incremental",
+    "token_delta": null,
+    "errors": [],
+    "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\artifacts\\final-qa\\isolated-root\\projects\\qa-alpha\\workspace"
+  },
+  "series": {
+    "t": [
+      1796789108.887,
+      1796789109.697,
+      1796789110.523,
+      1796789111.674,
+      1796789129.387,
+      1796789130.53,
+      1796789131.672,
+      1796789136.342,
+      1796789137.473,
+      1796789138.572,
+      1796789139.714,
+      1796789140.941,
+      1796789142.121,
+      1796789143.328,
+      1796789144.433,
+      1796789145.659,
+      1796789146.766,
+      1796789149.114,
+      1796789149.411,
+      1796789150.534,
+      1796789151.66,
+      1796789152.793,
+      1796789153.901,
+      1796789155.011,
+      1796789156.1200736
+    ],
+    "ollama_cpu": [
+      0,
+      0,
+      10.9,
+      14.1,
+      10.7,
+      11,
+      11,
+      12.1,
+      6.9,
+      13.7,
+      11.5,
+      16,
+      9,
+      9.9,
+      11,
+      12.5,
+      26.1,
+      17,
+      0,
+      0,
+      16.9,
+      18.6,
+      12.3,
+      11.3,
+      12.9
+    ],
+    "ollama_eval": [
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16
+    ],
+    "ds_out": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "system_cpu": [
+      0,
+      62,
+      62.7,
+      38.9,
+      25.7,
+      26.9,
+      15.3,
+      21.4,
+      21.2,
+      18.4,
+      38.2,
+      36.4,
+      31.7,
+      28.7,
+      18.6,
+      22.6,
+      34.5,
+      23.2,
+      45.3,
+      40.4,
+      30.9,
+      28.4,
+      28.3,
+      18.8,
+      13.8
+    ],
+    "system_ram": [
+      46.7,
+      46.3,
+      45.9,
+      46,
+      45.6,
+      45.9,
+      45.9,
+      46,
+      46,
+      46,
+      46.1,
+      46.1,
+      46.2,
+      46.1,
+      46,
+      46.1,
+      46.1,
+      46.1,
+      46.1,
+      46,
+      46,
+      45.9,
+      45.7,
+      45.7,
+      45.6
+    ],
+    "system_gpu": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "vram": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

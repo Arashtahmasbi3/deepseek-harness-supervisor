@@ -1,0 +1,131 @@
+{
+  "generated_at": "2026-12-09",
+  "status": "open",
+  "counts": {
+    "S0": 0,
+    "S1": 0,
+    "S2": 10,
+    "S3": 7
+  },
+  "defects": [
+    {
+      "id": "QA-001",
+      "severity": "S2",
+      "priority": "P2",
+      "title": "Selected project is lost on reload",
+      "status": "open"
+    },
+    {
+      "id": "QA-002",
+      "severity": "S3",
+      "priority": "P2",
+      "title": "Panel address hard-coded to 127.0.0.1:8771",
+      "status": "open"
+    },
+    {
+      "id": "QA-003",
+      "severity": "S3",
+      "priority": "P2",
+      "title": "Unknown route returns 200 activity page",
+      "status": "open"
+    },
+    {
+      "id": "QA-004",
+      "severity": "S2",
+      "priority": "P2",
+      "title": "Canvas charts have no accessible text alternative",
+      "status": "open"
+    },
+    {
+      "id": "QA-005",
+      "severity": "S3",
+      "priority": "P2",
+      "title": "Very small text in primary UI",
+      "status": "open"
+    },
+    {
+      "id": "QA-006",
+      "severity": "S3",
+      "priority": "P3",
+      "title": "Empty activity table has no empty-state guidance",
+      "status": "open"
+    },
+    {
+      "id": "QA-007",
+      "severity": "S2",
+      "priority": "P2",
+      "title": "Initial /api/live failure masked by SSE",
+      "status": "open"
+    },
+    {
+      "id": "QA-008",
+      "severity": "S2",
+      "priority": "P2",
+      "title": "SSE failure stuck; no polling fallback",
+      "status": "open"
+    },
+    {
+      "id": "QA-009",
+      "severity": "S2",
+      "priority": "P2",
+      "title": "Direct project URL is ignored",
+      "status": "open"
+    },
+    {
+      "id": "QA-010",
+      "severity": "S3",
+      "priority": "P3",
+      "title": "Invalid project returns 200 with null project",
+      "status": "open"
+    },
+    {
+      "id": "QA-011",
+      "severity": "S2",
+      "priority": "P1",
+      "title": "Live dashboard overflows/clips at 320/360",
+      "status": "open"
+    },
+    {
+      "id": "QA-012",
+      "severity": "S2",
+      "priority": "P1",
+      "title": "Activity mobile table overflows; missing viewport meta",
+      "status": "open"
+    },
+    {
+      "id": "QA-013",
+      "severity": "S2",
+      "priority": "P2",
+      "title": "Keyboard focus has no visible indicator",
+      "status": "open"
+    },
+    {
+      "id": "QA-014",
+      "severity": "S2",
+      "priority": "P2",
+      "title": "Low contrast 3.85:1 for secondary text",
+      "status": "open"
+    },
+    {
+      "id": "QA-015",
+      "severity": "S3",
+      "priority": "P2",
+      "title": "Touch targets below 44x44px",
+      "status": "open"
+    },
+    {
+      "id": "QA-016",
+      "severity": "S2",
+      "priority": "P2",
+      "title": "Cumulative Layout Shift 0.2186",
+      "status": "open"
+    },
+    {
+      "id": "QA-017",
+      "severity": "S3",
+      "priority": "P3",
+      "title": "No authentication/authorization on panel/API",
+      "status": "open"
+    }
+  ]
+}

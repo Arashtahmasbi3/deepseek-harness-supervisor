@@ -1,0 +1,26 @@
+{
+  "steps": [
+    {
+      "id": "s1",
+      "title": "ساخت قالب",
+      "instruction": "قالب را بساز",
+      "acceptance": [
+        "قالب موجود است"
+      ],
+      "checks": [],
+      "file_scope": [],
+      "phase": "p1"
+    },
+    {
+      "id": "s2",
+      "title": "تست قالب",
+      "instruction": "تست را اجرا کن",
+      "acceptance": [
+        "تست قبول"
+      ],
+      "checks": [],
+      "file_scope": [],
+      "phase": "p1"
+    }
+  ]
+}

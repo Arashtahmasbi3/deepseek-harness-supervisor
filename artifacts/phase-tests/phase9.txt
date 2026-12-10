@@ -1,0 +1,30 @@
+﻿{
+  "ok": true,
+  "projects": {
+    "status": 200
+  },
+  "without_token": {
+    "status": 401,
+    "body": {
+      "error": "unauthorized"
+    }
+  },
+  "bad_origin": {
+    "status": 401,
+    "body": {
+      "error": "unauthorized"
+    }
+  },
+  "missing_project": {
+    "status": 400,
+    "body": {
+      "error": "project required"
+    }
+  },
+  "unknown_project": {
+    "status": 400,
+    "body": {
+      "error": "project not found: C:\\Users\\Arash\\AppData\\Local\\Temp\\phase9-panel-wo1oetl5\\projects\\missing"
+    }
+  }
+}

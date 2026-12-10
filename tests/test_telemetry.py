@@ -109,7 +109,7 @@ class TestOllamaProbeAndErrorRate(unittest.TestCase):
             return None
 
     def test_no_chat_means_error_rate_is_none(self):
-        client = telemetry.Telemetry()
+        client = telemetry.Telemetry(persist=False)
         client._probe_started = True
         client.probe = self.FakeProbe({"tags": {"models": [{"name": "qwen3:4b"}]}, "ps": None, "version": {"version": "0.40.19"}})
         with patch.object(client.log, "snapshot", return_value={
@@ -124,7 +124,7 @@ class TestOllamaProbeAndErrorRate(unittest.TestCase):
         self.assertTrue(snap["up"])
 
     def test_error_rate_uses_chat_denominator(self):
-        client = telemetry.Telemetry()
+        client = telemetry.Telemetry(persist=False)
         client._probe_started = True
         client.probe = self.FakeProbe({"tags": {"models": []}, "ps": None, "version": None})
         with patch.object(client.log, "snapshot", return_value={
@@ -148,8 +148,7 @@ class TestOllamaProbeAndErrorRate(unittest.TestCase):
 
 class TestTelemetrySnapshot(unittest.TestCase):
     def test_snapshot_shape_and_token_sum(self):
-        client = telemetry.Telemetry()
-        client._ensure_ds_worker = lambda: None
+        client = telemetry.Telemetry(persist=False)
         client.history_db = None
         now = time.strftime("%Y-%m-%d %H:%M:%S")
         events = [

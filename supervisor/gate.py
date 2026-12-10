@@ -40,3 +40,20 @@ def decide(judge_cfg: dict, deterministic_ok: bool, verdict: dict | None, judge_
         and not verdict.get("gaps")
     )
     return passed, advisor_note
+
+
+def needs_human(project, verdict: dict | None) -> tuple[bool, str]:
+    """A high-confidence negative judge verdict is a decision, not a retry."""
+    if not verdict or verdict.get("verdict") == "pass":
+        return False, ""
+    quality = project.section("quality") if hasattr(project, "section") else {}
+    if not quality.get("judge_high_confidence_veto", False):
+        return False, ""
+    threshold = float(quality.get("judge_veto_confidence", 0.8) or 0.8)
+    confidence = float(verdict.get("confidence") or 0)
+    if confidence < threshold:
+        return False, ""
+    return True, (
+        "judge rejected with confidence "
+        f"{confidence:.2f} >= {threshold:.2f}; human decision required"
+    )

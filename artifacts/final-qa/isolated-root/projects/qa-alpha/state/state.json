@@ -1,0 +1,72 @@
+{
+  "project": "qa-alpha",
+  "goal": "synthetic QA fixture",
+  "phase": "done",
+  "message": "همهٔ مراحل تأیید شدند",
+  "created_at": "2026-12-09T05:00:00+03:30",
+  "updated_at": "2026-12-09T05:30:00+03:30",
+  "current": null,
+  "steps": {
+    "s1": {
+      "id": "s1",
+      "title": "ساخت قالب",
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 0.9,
+      "gaps": [],
+      "checks": [],
+      "files": [],
+      "diff": "",
+      "commit": "abc1234",
+      "updated_at": "2026-12-09T05:30:00+03:30",
+      "finished_at": "2026-12-09T05:30:00+03:30"
+    },
+    "s2": {
+      "id": "s2",
+      "title": "تست قالب",
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 0.9,
+      "gaps": [],
+      "checks": [],
+      "files": [],
+      "diff": "",
+      "commit": "abc1234",
+      "updated_at": "2026-12-09T05:30:00+03:30",
+      "finished_at": "2026-12-09T05:30:00+03:30"
+    }
+  },
+  "stats": {
+    "total_tokens": 77126,
+    "input_tokens": 9640,
+    "output_tokens": 3856,
+    "cache_tokens": 38563,
+    "token_source": "dsh-session-incremental",
+    "executor_calls": 2,
+    "judge_calls": 1,
+    "blocked_events": 0
+  },
+  "counts": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "blocked": 0,
+    "pending": 0,
+    "running": 0,
+    "unreviewed": 0
+  },
+  "busy": null,
+  "review_pending": false,
+  "last_attempt": {
+    "id": "a-qa1",
+    "files": [],
+    "diff": "",
+    "checks": []
+  }
+}

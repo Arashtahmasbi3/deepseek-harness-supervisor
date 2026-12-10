@@ -1,0 +1,10 @@
+﻿test_code_step_needs_command_check (tests.test_acceptance.TestAcceptance) ... ok
+test_external_checks_are_hash_guarded (tests.test_acceptance.TestAcceptance) ... ok
+test_quality_gate_does_not_require_command_for_legacy_config (tests.test_acceptance.TestAcceptance) ... ok
+test_high_confidence_fail_needs_human (tests.test_acceptance.TestHumanVeto) ... ok
+test_low_confidence_or_disabled_does_not_veto (tests.test_acceptance.TestHumanVeto) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 5 tests in 0.136s
+System.Management.Automation.RemoteException
+OK

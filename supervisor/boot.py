@@ -11,7 +11,10 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import uuid
 from pathlib import Path
+
+from .procs import ProcessRegistry
 
 ROOT = Path(__file__).resolve().parents[1]
 LOGS = ROOT / "logs"
@@ -23,77 +26,43 @@ def _pidfile(name: str) -> Path:
     return LOGS / f"{name}.pid"
 
 
-def _kill_existing(name: str, marker: str) -> None:
-    """Stop only the process this boot started before, by its recorded PID.
+def _kill_existing(name: str, registry: ProcessRegistry) -> None:
+    """Stop only a process this registry proves we own.
 
-    The recorded PID is verified against a command-line marker so a reused PID
-    (or an unrelated same-named process) is never killed.
+    The old implementation also matched a command-line marker and killed by
+    PID. Now ownership = registry entry + matching process start time. A stale
+    PID file is removed but never used to kill an unowned process.
     """
     pidfile = _pidfile(name)
-    if not pidfile.exists():
+    if pidfile.exists():
+        pidfile.unlink(missing_ok=True)
+    entry = registry.owned(name)
+    if entry is None:
         return
-    try:
-        pid = int(pidfile.read_text(encoding="utf-8").strip() or "0")
-    except ValueError:
-        pid = 0
-    pidfile.unlink(missing_ok=True)
-    if pid <= 0:
-        return
-    script = (
-        f"$p = Get-CimInstance Win32_Process -Filter \"ProcessId={pid}\"; "
-        f"if ($p -and $p.CommandLine -like '*{marker}*') "
-        f"{{ Stop-Process -Id {pid} -Force -ErrorAction SilentlyContinue }}"
-    )
-    try:
-        subprocess.run(
-            ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
-            capture_output=True,
-            timeout=30,
-        )
-    except Exception:  # noqa: BLE001
-        pass
+    registry.terminate(name)
 
 
-def _spawn(name: str, args: list[str]) -> None:
+def _spawn(name: str, args: list[str], registry: ProcessRegistry) -> None:
     LOGS.mkdir(parents=True, exist_ok=True)
     log = (LOGS / f"{name}.log").open("a", encoding="utf-8")
     flags = 0
     if os.name == "nt":
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    proc = subprocess.Popen(
-        [PYTHON, "-u", *args],
-        cwd=str(ROOT),
-        stdout=log,
-        stderr=subprocess.STDOUT,
-        creationflags=flags,
-    )
-    _pidfile(name).write_text(str(proc.pid), encoding="utf-8")
-    print(f"  started {name} (pid {proc.pid})")
-
-
-def _close_dsh_hosts() -> int:
-    """Close any other DeepSeek Harness host sharing this `.dsh` home.
-
-    Two hosts (the desktop app, an older `dsh web`, …) writing to the same home
-    corrupt the session log. The boot therefore closes them before it starts its
-    own web host, so the new host is the only writer. Returns how many were closed.
-    """
-    script = (
-        "$p = Get-CimInstance Win32_Process | "
-        "Where-Object { $_.Name -eq 'DeepSeek Harness.exe' -or $_.Name -eq 'dsh.exe' }; "
-        "$n = $p.Count; "
-        "$p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; "
-        "Write-Output $n"
-    )
     try:
-        result = subprocess.run(
-            ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
-            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
+        proc = subprocess.Popen(
+            [PYTHON, "-u", *args],
+            cwd=str(ROOT),
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            creationflags=flags,
         )
-        return int(result.stdout.strip() or 0)
-    except Exception:  # noqa: BLE001
-        return 0
-
+    except OSError as exc:
+        print(f"  FAILED to start {name}: {exc}")
+        return
+    registry.register(name, proc, parent_pid=os.getpid(), kind="service",
+                      parent_run_id=registry.run_id)
+    _pidfile(name).write_text(str(proc.pid), encoding="utf-8")
+    print(f"  started {name} (pid {proc.pid}, run {registry.run_id[:8]})")
 
 def boot(
     port: int = 3080,
@@ -101,21 +70,25 @@ def boot(
     kill_hosts: bool = True,
     start_guard: bool = True,
     start_watch: bool = True,
+    start_scheduler: bool = False,
+    scheduler_max_concurrency: int = 1,
     guard_model: str = "qwen3:4b",
 ) -> int:
     print("=" * 58)
     print("  boot: Ollama + guard + observer + sync + panel + browser UI")
     print("=" * 58)
 
-    print("[1/8] closing any other DeepSeek Harness host (protect the log) ...")
+    run_id = uuid.uuid4().hex
+    registry = ProcessRegistry(run_id=run_id)
+    registry.prune_stale()
+    leftovers = registry.leftovers()
+    print("[1/8] external DeepSeek Harness hosts are left untouched.")
     if kill_hosts:
-        closed = _close_dsh_hosts()
-        if closed:
-            print(f"  closed {closed} DeepSeek Harness process(es)")
-        else:
-            print("  no other host running")
+        print("  note: kill-all was removed; only supervisor-owned processes are managed.")
+    if leftovers:
+        print("  leftover supervisor processes from a previous run: " + ", ".join(sorted(leftovers)))
     else:
-        print("  skipped (--no-kill)")
+        print("  no leftover supervisor-owned process")
 
     print(f"[2/8] checking the local judge (model {guard_model}) ...")
     from . import guard
@@ -127,40 +100,70 @@ def boot(
 
     print("[3/8] starting the guard (auto-restart; pause with logs/guard.pause) ...")
     if start_guard:
-        _kill_existing("guard", "supervisor guard")
+        _kill_existing("guard", registry)
         _spawn(
             "guard",
             ["-m", "supervisor", "guard", "--interval", "60", "--model", guard_model],
+            registry,
         )
     else:
         print("  skipped (--no-guard)")
 
     print("[4/8] starting sync watcher ...")
-    _kill_existing("sync", "supervisor sync-all")
-    _spawn("sync", ["-m", "supervisor", "sync-all", "--watch", "--interval", "15"])
+    _kill_existing("sync", registry)
+    _spawn("sync", ["-m", "supervisor", "sync-all", "--watch", "--interval", "15"], registry)
 
     print("[5/8] starting the project observer (watch) ...")
     if start_watch:
-        _kill_existing("watch", "supervisor watch")
-        _spawn("watch", ["-m", "supervisor", "watch", "--interval", "15"])
+        _kill_existing("watch", registry)
+        _spawn("watch", ["-m", "supervisor", "watch", "--interval", "15"], registry)
     else:
         print("  skipped (--no-watch)")
 
+    if start_scheduler:
+        print("  starting the opt-in scheduler (executes queued projects) ...")
+        _kill_existing("scheduler", registry)
+        _spawn(
+            "scheduler",
+            ["-m", "supervisor", "scheduler", "--watch",
+             "--max-concurrency", str(max(1, scheduler_max_concurrency))],
+            registry,
+        )
+    else:
+        print("  scheduler: off (opt-in via --scheduler)")
+
     print("[6/8] starting the token proxy (http://127.0.0.1:11435) ...")
-    _kill_existing("proxy", "supervisor proxy")
-    _spawn("proxy", ["-m", "supervisor", "proxy", "--port", "11435"])
+    _kill_existing("proxy", registry)
+    _spawn("proxy", ["-m", "supervisor", "proxy", "--port", "11435"], registry)
 
     print("[7/8] starting the Ollama activity panel (http://127.0.0.1:8771/) ...")
-    _kill_existing("panel", "supervisor panel")
-    _spawn("panel", ["-m", "supervisor", "panel", "--port", "8771"])
+    _kill_existing("panel", registry)
+    _spawn("panel", ["-m", "supervisor", "panel", "--port", "8771"], registry)
 
     print("[8/8] starting the web host and opening both panels in the browser ...")
     import time
     import webbrowser
 
+    _kill_existing("web", registry)
     if open_browser:
         time.sleep(1.0)  # let the panel bind its port before opening the tab
         webbrowser.open("http://127.0.0.1:8771/")
     from .weblaunch import launch
 
-    return launch(port=port, open_browser=open_browser)
+    def on_web_start(proc) -> None:
+        registry.register("web", proc, parent_pid=os.getpid(), kind="web",
+                          parent_run_id=run_id)
+
+    try:
+        return launch(
+            port=port,
+            open_browser=open_browser,
+            on_start=on_web_start,
+            on_exit=lambda: registry.unregister("web"),
+        )
+    finally:
+        # The web host is the foreground process. When it exits, stop only the
+        # services this boot started; user-owned DSH processes are untouched.
+        stopped = registry.terminate_all_owned()
+        if stopped:
+            print("  stopped supervisor-owned: " + ", ".join(stopped))

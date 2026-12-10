@@ -12,6 +12,7 @@ Division of labour, on purpose:
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -39,7 +40,10 @@ Hard rules:
 2. Do NOT call any tool. Do not read files. Do not run commands. Answer directly.
 3. Do not plan "inspect the environment" or "check the version" steps: start from real work.
 4. Every step needs: title, instruction (concrete, imperative, no options), acceptance
-   (max 2 measurable statements, one line each), checks (machine-verifiable), aspects.
+   (max 2 measurable statements, one line each), checks (machine-verifiable), aspects,
+   file_scope (workspace-relative paths), required_tests, risk (low|medium|high),
+   parallelizable (bool), covers (goal requirement ids like R1), estimate
+   ({"minutes":N,"tokens":N}).
 5. Prefer a runnable command as the truth of a step:
    {"type":"file_exists","path":"x.py"}
    {"type":"file_contains","path":"x.py","pattern":"def foo"}
@@ -50,11 +54,14 @@ Hard rules:
 5c. Any Python check that reads a file or prints Persian MUST pass
     encoding='utf-8' (Windows default code page breaks Persian text).
 6. Cover every aspect at least once across the plan, or waive it explicitly with a reason.
-7. Forbidden in acceptance text: "clean", "better", "nice", "appropriate", "optimized".
-8. Field names are exactly: phases, steps, instruction, acceptance, checks, aspects.
-9. Be terse. instruction <= 220 characters (one or two sentences, no lists inside).
+7. Cover every goal requirement (R1, R2, …) in at least one step's `covers`; do not invent
+   requirements that are not in the goal.
+8. Forbidden in acceptance text: "clean", "better", "nice", "appropriate", "optimized".
+9. Field names are exactly: phases, steps, instruction, acceptance, checks, aspects,
+   file_scope, required_tests, risk, parallelizable, covers, estimate.
+10. Be terse. instruction <= 220 characters (one or two sentences, no lists inside).
    Each acceptance item <= 90 characters, at most 2 per step. phase outcome <= 120 chars.
-10. Output one JSON object only. No markdown fences, no commentary, no second object.
+11. Output one JSON object only. No markdown fences, no commentary, no second object.
 """
 
 CRITIC_SYSTEM = """You audit a software project plan. You do NOT rewrite it and you do NOT add
@@ -169,6 +176,16 @@ def normalise(payload: dict) -> dict:
                     "acceptance": acceptance[:5],
                     "aspects": aspects,
                     "checks": checks[:4],
+                    "command": str(step.get("command") or ""),
+                    "depends_on": [
+                        str(dep) for dep in (step.get("depends_on") or step.get("depends") or [])
+                    ],
+                    "file_scope": [str(x) for x in (step.get("file_scope") or [])],
+                    "required_tests": [str(x) for x in (step.get("required_tests") or step.get("tests") or [])],
+                    "risk": str(step.get("risk") or "medium"),
+                    "parallelizable": bool(step.get("parallelizable", True)),
+                    "covers": [str(x) for x in (step.get("covers") or [])],
+                    "estimate": dict(step.get("estimate") or {}),
                 }
             )
         if not steps_out:
@@ -284,7 +301,9 @@ def draft(project, log=print, from_raw: bool = False) -> dict:
             "OUTPUT SHAPE (JSON only):",
             '{"phases":[{"title":"...","outcome":"...","steps":[{"title":"...",'
             '"instruction":"...","acceptance":["..."],"aspects":["functional"],'
-            '"checks":[{"type":"command","run":"{PY} -m unittest discover -q"}]}]}],'
+            '"checks":[{"type":"command","run":"{PY} -m unittest discover -q"}],'
+            '"file_scope":["src/app.py"],"required_tests":["unit"],"risk":"medium",'
+            '"parallelizable":true,"covers":["R1"],"estimate":{"minutes":10,"tokens":1500}}]}],'
             '"waived":[{"aspect":"performance","reason":"..."}]}',
             "",
             "Remember: 3 phases, 3 steps each, Persian text, JSON only.",
@@ -373,13 +392,13 @@ def revise(project, plan: dict, gaps: list[str]) -> dict:
 
 # ---------------------------------------------------------------- persistence
 def write_plan(project, plan: dict, unreviewed: bool = False) -> Path:
-    target: Path = project.plan_path
-    if target.is_file():
-        backup = target.with_suffix(".prev.json")
-        try:
-            backup.write_text(target.read_text(encoding="utf-8"), encoding="utf-8")
-        except OSError:
-            pass
+    """Validate and atomically replace plan.json.
+
+    The old file is never truncated in place: a temp file is written, the old
+    plan is backed up, and only then is the temp file atomically replaced.
+    """
+    from .plan import PlanInvalid, Step, validate as validate_plan
+
     steps = []
     for step in flatten(plan):
         steps.append(
@@ -389,21 +408,104 @@ def write_plan(project, plan: dict, unreviewed: bool = False) -> Path:
                 "instruction": step["instruction"],
                 "acceptance": step["acceptance"],
                 "checks": step["checks"],
+                "command": step.get("command") or "",
                 "aspects": step.get("aspects") or [],
                 "phase": step.get("phase"),
+                "depends_on": step.get("depends_on") or [],
+                "file_scope": step.get("file_scope") or [],
+                "required_tests": step.get("required_tests") or [],
+                "risk": step.get("risk") or "medium",
+                "parallelizable": bool(step.get("parallelizable", True)),
+                "covers": step.get("covers") or [],
+                "estimate": step.get("estimate") or {},
                 "notes": "generated",
             }
         )
+    step_objects = [Step.from_dict(item, index) for index, item in enumerate(steps)]
+    errors = validate_plan(project, step_objects)
+    if errors:
+        raise PlanInvalid(errors)
+
+    from . import intake
+    mission = intake.load(project)
+    flat = flatten(plan)
+    estimate_minutes = sum(float((s.get("estimate") or {}).get("minutes") or 10) for s in flat)
+    estimate_tokens = sum(float((s.get("estimate") or {}).get("tokens") or 0) for s in flat)
     payload = {
         "goal": project.goal_text()[:400],
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "unreviewed": bool(unreviewed),
         "phases": plan.get("phases") or [],
         "waived": plan.get("waived") or {},
+        "mission_id": (mission or {}).get("id"),
+        "constraints": ((mission or {}).get("goal") or {}).get("constraints") or [],
+        "budget": {"minutes": round(estimate_minutes, 1), "tokens": int(estimate_tokens)},
+        "parallel_groups": [
+            [s["id"] for s in flat if not (s.get("depends_on") or []) and s.get("parallelizable", True)]
+        ],
         "steps": steps,
     }
-    target.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    target: Path = project.plan_path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_name(target.name + ".tmp")
+    text = json.dumps(payload, ensure_ascii=False, indent=2)
+    tmp.write_text(text, encoding="utf-8")
+    if target.is_file():
+        backup = target.with_suffix(".prev.json")
+        try:
+            backup.write_text(target.read_text(encoding="utf-8"), encoding="utf-8")
+        except OSError:
+            pass
+    os.replace(tmp, target)
+    from . import acceptance
+    acceptance.AcceptanceStore(project).sync(steps)
     return target
+
+
+def _assert_writable(plan: dict, report: dict, project=None) -> None:
+    from .plan import PlanInvalid
+
+    errors: list[str] = []
+    if not plan.get("phases"):
+        errors.append("plan has no phases")
+    if report.get("steps_without_checks"):
+        errors.append("steps without machine checks: " + ", ".join(report["steps_without_checks"]))
+    if report.get("missing"):
+        errors.append("uncovered aspects: " + ", ".join(report["missing"]))
+    if not report.get("steps"):
+        errors.append("plan has no steps")
+
+    if project is not None:
+        from . import intake
+
+        mission = intake.load(project)
+        if mission:
+            goal = mission.get("goal") or {}
+            requirements = goal.get("requirements") or []
+            steps = flatten(plan)
+            for index, requirement in enumerate(requirements, start=1):
+                req_id = f"R{index}"
+                covered = any(
+                    req_id in (step.get("covers") or [])
+                    or requirement[:40].lower() in (step.get("instruction") or "").lower()
+                    for step in steps
+                )
+                if not covered:
+                    errors.append(f"goal requirement {req_id} is not covered by any step: {requirement[:80]}")
+            constraints_text = " ".join(goal.get("constraints") or []).lower()
+            hostile = ("pip install", "pip3 install", "npm install", "curl ", "wget ")
+            if any(token in constraints_text for token in ("بدون", "no external", "offline", "آفلاین")):
+                for step in steps:
+                    commands = " ".join(
+                        str(c.get("run") or "") for c in (step.get("checks") or [])
+                        if c.get("type") == "command"
+                    ).lower()
+                    if any(token in commands for token in hostile):
+                        errors.append(f"step {step.get('id')}: command conflicts with offline/no-dependency constraint")
+            mission_id = mission.get("id")
+            plan["mission_id"] = mission_id
+    if errors:
+        raise PlanInvalid(errors)
 
 
 def build(project, rounds: int = 2, log=print, from_raw: bool = False) -> dict:
@@ -412,6 +514,7 @@ def build(project, rounds: int = 2, log=print, from_raw: bool = False) -> dict:
     if not project.section("judge").get("enabled", True):
         log("  judge disabled — plan will be saved UNREVIEWED")
         report = coverage(plan)
+        _assert_writable(plan, report, project=project)
         write_plan(project, plan, unreviewed=True)
         return {"plan": plan, "coverage": report, "unreviewed": True}
     unreviewed = False
@@ -429,5 +532,6 @@ def build(project, rounds: int = 2, log=print, from_raw: bool = False) -> dict:
             log(f"    - {gap}")
         plan = revise(project, plan, gaps)
     report = coverage(plan)
+    _assert_writable(plan, report, project=project)
     write_plan(project, plan, unreviewed=unreviewed)
     return {"plan": plan, "coverage": report, "unreviewed": unreviewed}

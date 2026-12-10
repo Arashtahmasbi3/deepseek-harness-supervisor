@@ -28,6 +28,8 @@ class Store:
         self.ledger_file = self.dir / "ledger.jsonl"
         self.lock = threading.RLock()
         self.data = self._load()
+        if self.data is not None and not isinstance(self.data, dict):
+            self.data = None
         if self.data is None and self.file.is_file():
             backup = self.file.with_suffix(".corrupt")
             try:
@@ -55,6 +57,7 @@ class Store:
             "started_at": None,
             "finished_at": None,
             "current": None,
+            "busy": None,
             "steps": {
                 s.id: {
                     "id": s.id,
@@ -63,6 +66,8 @@ class Store:
                     "acceptance": s.acceptance,
                     "status": STEPS_PENDING,
                     "attempts": 0,
+                    "producer_attempts": 0,
+                    "review_attempts": 0,
                     "verdict": None,
                     "confidence": None,
                     "reason": "",
@@ -70,9 +75,15 @@ class Store:
                     "checks": [],
                     "started_at": None,
                     "finished_at": None,
+                    "status_changed_at": now(),
                     "commit": None,
                     "duration_s": None,
                     "executor_exit": None,
+                    "last_attempt": None,
+                    "attempts_history": [],
+                    "review_pending": False,
+                    "blocked_reason": "",
+                    "session_continued": None,
                 }
                 for s in steps
             },
@@ -86,6 +97,9 @@ class Store:
                 "total_tokens": 0,
             },
             "ledger": [],
+            "transitions": [],
+            "archived_steps": {},
+            "session_recoveries": [],
         }
 
     def _load(self):
@@ -97,51 +111,131 @@ class Store:
             return None
 
     def _reconcile(self, steps: list) -> None:
-        """Keep the persisted step list in sync with plan.json (plan may grow)."""
+        """Keep the persisted step list in sync with plan.json.
+
+        A removed step is archived (keeping its last state) instead of silently
+        becoming an orphan `blocked` row: counts stay equal to plan length and
+        the audit trail keeps why it disappeared. A redefined step is reset to
+        `pending` but keeps its attempt history.
+        """
         order = [s.id for s in steps]
         persisted = self.data.get("steps", {})
+        if not isinstance(persisted, dict):
+            persisted = {}
+        archived = self.data.setdefault("archived_steps", {})
+        if not isinstance(archived, dict):
+            archived = {}
+            self.data["archived_steps"] = archived
+        transitions = self.data.setdefault("transitions", [])
+        if not isinstance(transitions, list):
+            transitions = []
+            self.data["transitions"] = transitions
+        defaults = {
+            "attempts": 0,
+            "producer_attempts": 0,
+            "review_attempts": 0,
+            "verdict": None,
+            "confidence": None,
+            "reason": "",
+            "gaps": [],
+            "checks": [],
+            "started_at": None,
+            "finished_at": None,
+            "status_changed_at": now(),
+            "commit": None,
+            "duration_s": None,
+            "executor_exit": None,
+            "last_attempt": None,
+            "attempts_history": [],
+            "review_pending": False,
+            "blocked_reason": "",
+            "session_continued": None,
+        }
         merged = {}
         for step in steps:
             existing = persisted.get(step.id)
+            if existing and not isinstance(existing, dict):
+                existing = None
             if existing and existing.get("instruction") != step.instruction:
-                # The step was redefined in a new plan: its old verdict/commit no
-                # longer apply, so reset it instead of silently keeping a pass.
-                existing["status"] = STEPS_PENDING
-                existing["attempts"] = 0
-                existing["verdict"] = None
-                existing["confidence"] = None
-                existing["reason"] = ""
-                existing["gaps"] = []
-                existing["commit"] = None
+                history = list(existing.get("attempts_history") or [])
+                history.append(
+                    {
+                        "ts": now(),
+                        "event": "definition_changed",
+                        "previous_instruction": str(existing.get("instruction") or "")[:400],
+                    }
+                )
+                existing.update(
+                    {
+                        "status": STEPS_PENDING,
+                        "attempts": 0,
+                        "producer_attempts": 0,
+                        "review_attempts": 0,
+                        "verdict": None,
+                        "confidence": None,
+                        "reason": "",
+                        "gaps": [],
+                        "checks": [],
+                        "started_at": None,
+                        "finished_at": None,
+                        "status_changed_at": now(),
+                        "commit": None,
+                        "duration_s": None,
+                        "executor_exit": None,
+                        "last_attempt": None,
+                        "attempts_history": history[-20:],
+                        "review_pending": False,
+                        "blocked_reason": "",
+                        "session_continued": None,
+                    }
+                )
+                transitions.append(
+                    {"ts": now(), "step": step.id, "status": STEPS_PENDING,
+                     "reason": "definition_changed"}
+                )
             merged[step.id] = existing or {
                 "id": step.id,
                 "title": step.title,
                 "instruction": step.instruction,
                 "acceptance": step.acceptance,
                 "status": STEPS_PENDING,
-                "attempts": 0,
-                "verdict": None,
-                "confidence": None,
-                "reason": "",
-                "gaps": [],
-                "checks": [],
-                "started_at": None,
-                "finished_at": None,
-                "commit": None,
-                "duration_s": None,
-                "executor_exit": None,
+                **defaults,
             }
+            legacy_producer = bool(existing and "producer_attempts" not in existing)
+            for key, value in defaults.items():
+                merged[step.id].setdefault(key, value)
+            if legacy_producer:
+                # Backward compatibility: older state had only `attempts`.
+                merged[step.id]["producer_attempts"] = int(existing.get("attempts") or 0)
+                merged[step.id]["attempts"] = max(
+                    merged[step.id]["producer_attempts"], merged[step.id].get("review_attempts", 0)
+                )
             merged[step.id]["title"] = step.title
             merged[step.id]["instruction"] = step.instruction
             merged[step.id]["acceptance"] = step.acceptance
             merged[step.id]["aspects"] = getattr(step, "aspects", []) or []
-        for step_id in persisted:
-            if step_id not in merged:
-                merged[step_id] = persisted[step_id]
-                merged[step_id]["status"] = STEPS_BLOCKED
-        self.data["steps"] = {sid: merged[sid] for sid in order} | {
-            k: v for k, v in merged.items() if k not in order
-        }
+
+        for step_id, old in persisted.items():
+            if step_id in merged:
+                continue
+            old = old if isinstance(old, dict) else {}
+            archived[step_id] = {
+                "id": step_id,
+                "title": old.get("title") or "",
+                "instruction": old.get("instruction") or "",
+                "last_status": old.get("status") or STEPS_PENDING,
+                "last_attempt": old.get("last_attempt"),
+                "commit": old.get("commit"),
+                "archived_at": now(),
+                "reason": "removed_from_plan",
+            }
+            transitions.append(
+                {"ts": now(), "step": step_id, "status": "archived", "reason": "removed_from_plan"}
+            )
+        self.data["steps"] = {sid: merged[sid] for sid in order}
+        if len(transitions) > 500:
+            self.data["transitions"] = transitions[-500:]
+
 
     def save(self) -> None:
         with self.lock:
@@ -163,6 +257,58 @@ class Store:
                     handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
             except OSError:
                 pass
+
+    # ---------- atomic transitions ----------
+    def transition(self, step_id: str, status: str, **fields) -> dict | None:
+        """Atomically set a step status, append history, and persist.
+
+        Callers should use this for every *state* change that matters (running,
+        passed, failed, blocked, unreviewed). It writes state.json once and
+        keeps a bounded ordered history so a crash cannot leave a status change
+        without a record.
+        """
+        with self.lock:
+            step = self.data.get("steps", {}).get(step_id)
+            if not isinstance(step, dict):
+                return None
+            step["status"] = status
+            step["status_changed_at"] = now()
+            for key, value in fields.items():
+                step[key] = value
+            entry = {"ts": now(), "step": step_id, "status": status}
+            if fields.get("reason"):
+                entry["reason"] = str(fields["reason"])[:300]
+            self.data.setdefault("transitions", []).append(entry)
+            self.data["transitions"] = self.data["transitions"][-500:]
+            self.save()
+            return step
+
+    def record_attempt(self, step_id: str, record: dict) -> None:
+        """Attach an immutable attempt record to a step (last + bounded history)."""
+        with self.lock:
+            step = self.data.get("steps", {}).get(step_id)
+            if not isinstance(step, dict):
+                return
+            record = dict(record)
+            record.setdefault("ts", now())
+            step["last_attempt"] = record
+            history = step.setdefault("attempts_history", [])
+            history.append(record)
+            step["attempts_history"] = history[-20:]
+            self.save()
+
+    def set_busy(self, info: dict) -> None:
+        self.data["busy"] = dict(info)
+        self.save()
+
+    def clear_busy(self, run_id: str = "") -> None:
+        busy = self.data.get("busy")
+        if not isinstance(busy, dict):
+            return
+        if run_id and str(busy.get("run_id") or "") != str(run_id):
+            return
+        self.data["busy"] = None
+        self.save()
 
     # ---------- views ----------
     def set_phase(self, phase: str, message: str = "") -> None:

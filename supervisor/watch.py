@@ -22,9 +22,10 @@ import time
 from pathlib import Path
 
 from . import guard, loop
+from .locks import ProjectLockManager
 from .plan import load_plan
 from .settings import ROOT, Project, available_projects
-from .state import STEPS_BLOCKED, STEPS_PASSED
+from .state import STEPS_BLOCKED, STEPS_PASSED, STEPS_RUNNING
 
 LOGS = ROOT / "logs"
 STATE_PATH = LOGS / "watch.json"
@@ -33,7 +34,12 @@ IGNORED = {".git", "__pycache__", ".pytest_cache", "node_modules", ".venv", "ven
 
 
 def fingerprint(workspace: Path) -> str:
-    """Cheap, stable fingerprint of the artifact files (not git internals)."""
+    """Content fingerprint of the artifact files.
+
+    Hashing the bytes (not mtime/size) detects a same-size edit and also means
+    a temporary change followed by a revert returns to the original fingerprint.
+    `.git` and dependency caches are ignored so commits do not cause ticks.
+    """
     digest = hashlib.sha256()
     try:
         paths = sorted(workspace.rglob("*"))
@@ -45,15 +51,22 @@ def fingerprint(workspace: Path) -> str:
         try:
             if not path.is_file():
                 continue
-            stat = path.stat()
+            relative = str(path.relative_to(workspace))
         except OSError:
             continue
-        digest.update(str(path.relative_to(workspace)).encode("utf-8", "replace"))
+        digest.update(relative.encode("utf-8", "replace"))
         digest.update(b"\0")
-        digest.update(str(stat.st_size).encode())
+        try:
+            with path.open("rb") as handle:
+                while True:
+                    chunk = handle.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    digest.update(chunk)
+        except OSError:
+            digest.update(b"<unreadable>")
         digest.update(b"\0")
-        digest.update(str(stat.st_mtime_ns).encode())
-    return digest.hexdigest()[:20]
+    return digest.hexdigest()[:24]
 
 
 def _load_state() -> dict:
@@ -91,10 +104,29 @@ def _first_open_step(project):
         status = statuses.get(step.id, "pending")
         if status == STEPS_PASSED:
             continue
-        if status == STEPS_BLOCKED:
-            return None, "blocked"
+        if status in (STEPS_BLOCKED, STEPS_RUNNING):
+            # Never audit a step another process is executing or a human has
+            # already blocked. A running step is owned by `run`, not `watch`.
+            return None, status
         return step, status
     return None, "done"
+
+
+def _ready_for_review(project, watch_cfg: dict) -> bool:
+    """An explicit producer/owner signal, not merely a changed workspace file."""
+    if not watch_cfg.get("require_ready", True):
+        return True
+    ready_file = project.state_dir / "READY-FOR-REVIEW"
+    if ready_file.is_file():
+        return True
+    path = project.state_dir / "state.json"
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if state.get("ready_for_review") is True:
+        return True
+    return str(state.get("phase") or "") in {"ready_for_review", "review_ready"}
 
 
 def _judge_model(project, fallback: str = "") -> str:
@@ -109,8 +141,36 @@ def observe_project(
     force: bool = False,
 ) -> dict | None:
     """Return a tick summary when this project is ready to be observed."""
+    manager = ProjectLockManager(root=getattr(project, "root", None))
+    holder = manager.holder(project)
+    if holder and holder.get("alive"):
+        record = state.setdefault("projects", {}).setdefault(project.name, {})
+        record["status"] = "busy"
+        record["busy"] = {
+            "pid": holder.get("owner_pid"),
+            "run_id": holder.get("run_id"),
+            "mode": holder.get("mode"),
+            "age_s": holder.get("age_s"),
+        }
+        record["checked_at"] = time.time()
+        return None
+
     step, status = _first_open_step(project)
     if step is None:
+        if status == STEPS_RUNNING:
+            record = state.setdefault("projects", {}).setdefault(project.name, {})
+            record["status"] = "running"
+        return None
+
+    watch_cfg = project.section("watch")
+    record = state.setdefault("projects", {}).setdefault(project.name, {})
+    if not watch_cfg.get("enabled", False) and not force:
+        record["status"] = "watch_disabled"
+        record["checked_at"] = time.time()
+        return None
+    if not _ready_for_review(project, watch_cfg) and not force:
+        record["status"] = "waiting_for_ready"
+        record["checked_at"] = time.time()
         return None
 
     model = _judge_model(project, default_model)
@@ -140,21 +200,40 @@ def observe_project(
     if not force:
         if now - float(record.get("changed_at") or now) < settle:
             return None
-        if record.get("ticked_fingerprint") == current and record.get("status") != "judge_unavailable":
+        # A fingerprint is consumed only after a completed review. Unreviewed
+        # and judge_unavailable outcomes keep it retryable on the same content.
+        if (
+            record.get("ticked_fingerprint") == current
+            and record.get("status") not in {"judge_unavailable", "unreviewed"}
+        ):
             return None
 
     print(f"[watch] {project.name}: ticking {step.id} ({status}) fp={current}")
     summary = loop.tick(project)
-    record["ticked_fingerprint"] = current
     record["ticked_at"] = time.time()
     record["step"] = step.id
-    record["status"] = (
-        "done" if summary.get("done")
-        else "blocked" if summary.get("blocked")
-        else "unreviewed" if summary.get("unreviewed")
-        else "passed" if summary.get("passed")
-        else "failed"
-    )
+    if summary.get("busy"):
+        record["status"] = "busy"
+        record["busy"] = {
+            "error": summary.get("error"),
+            "run_id": (manager.holder(project) or {}).get("run_id"),
+        }
+        record["summary"] = {"step": step.id, "blocked_by": "project_busy"}
+        _save_state(state)
+        return summary
+    if summary.get("unreviewed") or summary.get("blocked_by") == "judge_unavailable":
+        # Do not consume the fingerprint: a later tick must re-review the same
+        # content once the judge is back.
+        record["ticked_fingerprint"] = None
+        record["status"] = "unreviewed"
+    else:
+        record["ticked_fingerprint"] = current
+        record["status"] = (
+            "done" if summary.get("done")
+            else "blocked" if summary.get("blocked")
+            else "passed" if summary.get("passed")
+            else "failed"
+        )
     record["summary"] = {
         key: summary.get(key)
         for key in ("step", "passed", "verdict", "blocked_by", "error", "machine_ok")
@@ -191,7 +270,10 @@ def watch(
                         project, state, settle=settle, default_model=model, force=force
                     )
                     if summary:
-                        notes.append(f"{name}:{summary.get('step') or 'done'}")
+                        if summary.get("busy"):
+                            notes.append(f"{name}:busy")
+                        else:
+                            notes.append(f"{name}:{summary.get('step') or 'done'}")
                 except SystemExit:
                     continue
                 except Exception as exc:  # noqa: BLE001 - the observer must keep running

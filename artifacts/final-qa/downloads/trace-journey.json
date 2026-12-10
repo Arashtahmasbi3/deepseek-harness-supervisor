@@ -1,0 +1,373 @@
+{
+  "ts": 1796789732.8082397,
+  "ollama": {
+    "up": true,
+    "version": "0.40.19",
+    "probe_age_s": 0.9,
+    "models": [
+      {
+        "name": "qwen3:4b",
+        "size": 2497293931,
+        "modified_at": "2026-12-07T04:22:26.065937+03:30"
+      },
+      {
+        "name": "qwen3:8b",
+        "size": 5225388164,
+        "modified_at": "2026-12-07T04:13:05.8532853+03:30"
+      }
+    ],
+    "model_count": 2,
+    "loaded": [
+      {
+        "name": "qwen3:4b",
+        "size": 3788421201,
+        "size_vram": 3788421201,
+        "processor": "",
+        "context": 8192
+      }
+    ],
+    "cpu_pct": 5.5,
+    "rss_mb": 149.6,
+    "gpu_pct": 0,
+    "vram_used_mb": 3709,
+    "vram_total_mb": 6144,
+    "requests": {
+      "total": 0,
+      "chat": 0,
+      "errors": 0,
+      "all_errors": 0,
+      "cloud_errors": 0,
+      "bad_manifest": 0,
+      "corrupt": 0,
+      "by_path": {},
+      "errors_by_path": {},
+      "error_pct": null,
+      "error_label": "هیچ درخواست chat ثبت نشده"
+    },
+    "chat_latencies": [],
+    "recent_requests": [],
+    "last_error": "",
+    "last_cloud_error": "",
+    "last_request_ts": "",
+    "tokens": {
+      "prompt": 17,
+      "eval": 16,
+      "total": 33
+    },
+    "last_verdict": null
+  },
+  "deepseek": {
+    "available": false,
+    "session": "",
+    "model": "",
+    "provider": "",
+    "steps": 0,
+    "tool_calls": 0,
+    "tokens": null,
+    "tokens_known": false,
+    "method": "",
+    "partial": false,
+    "uncertain": false,
+    "cost_usd": null,
+    "reason": "project has no dsh_session",
+    "pricing": {
+      "input": 0.27,
+      "cache": 0.07,
+      "output": 1.1
+    },
+    "last_time": 0,
+    "cpu_pct": 8.3,
+    "rss_mb": 1867.5
+  },
+  "system": {
+    "cpu_pct": 18.4,
+    "ram_used_gb": 15.99,
+    "ram_total_gb": 31.65,
+    "ram_pct": 50.5,
+    "gpu_pct": 0,
+    "vram_used_mb": 3709,
+    "vram_total_mb": 6144,
+    "gpu_available": true
+  },
+  "processes": {
+    "ollama": {
+      "cpu_pct": 5.5,
+      "rss_mb": 149.6
+    },
+    "deepseek": {
+      "cpu_pct": 8.3,
+      "rss_mb": 1867.5
+    },
+    "chrome": {
+      "cpu_pct": 1.4,
+      "rss_mb": 3144.6
+    },
+    "python": {
+      "cpu_pct": 2.7,
+      "rss_mb": 122.9
+    }
+  },
+  "events": [
+    {
+      "ts": "2026-12-09T07:30:00+03:30",
+      "kind": "judge",
+      "model": "qwen3:4b",
+      "ok": true,
+      "verdict": "pass",
+      "confidence": 0.91,
+      "latency_s": 1.24,
+      "detail": "Synthetic QA event — isolated fixture",
+      "prompt_eval_count": null,
+      "eval_count": null
+    },
+    {
+      "ts": "2026-12-08 01:32:06",
+      "kind": "proxy",
+      "model": "qwen3:4b",
+      "ok": true,
+      "verdict": "info",
+      "confidence": null,
+      "latency_s": 0.69,
+      "detail": "200 /api/chat",
+      "prompt_eval_count": 17,
+      "eval_count": 16
+    }
+  ],
+  "judge": {
+    "calls": 0,
+    "last_ts": null,
+    "age_s": null,
+    "idle": true,
+    "idle_minutes": null,
+    "model": ""
+  },
+  "server_requests": [],
+  "rates": {
+    "ollama_eval_per_s": 0,
+    "deepseek_output_per_s": 0,
+    "events_per_min": 0,
+    "bpm": 0
+  },
+  "last_error": "",
+  "project": {
+    "id": "qa-beta",
+    "name": "qa-beta",
+    "phase": "blocked",
+    "message": "منتظر تصمیم انسان",
+    "enabled": true,
+    "updated_at": "2026-12-09T05:30:00+03:30",
+    "finished_at": null,
+    "last_updated_age_s": 8132.808239,
+    "busy": false,
+    "owner": null,
+    "steps": {
+      "total": 2,
+      "passed": 1,
+      "failed": 0,
+      "blocked": 1,
+      "pending": 0,
+      "running": 0,
+      "unreviewed": 0
+    },
+    "current_step": {
+      "id": "s2",
+      "title": "API احراز هویت",
+      "status": "blocked",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 0,
+      "verdict": null,
+      "review_pending": false,
+      "blocked_reason": "",
+      "last_attempt": null
+    },
+    "step_rows": [
+      {
+        "id": "s1",
+        "title": "API اولیه",
+        "status": "passed",
+        "attempts": 1,
+        "producer_attempts": 1,
+        "review_attempts": 1,
+        "verdict": "pass",
+        "review_pending": false,
+        "blocked_reason": "",
+        "last_attempt": null
+      },
+      {
+        "id": "s2",
+        "title": "API احراز هویت",
+        "status": "blocked",
+        "attempts": 1,
+        "producer_attempts": 1,
+        "review_attempts": 0,
+        "verdict": null,
+        "review_pending": false,
+        "blocked_reason": "",
+        "last_attempt": null
+      }
+    ],
+    "producer": {
+      "status": "blocked",
+      "current_step": "s2",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 0,
+      "review_pending": false,
+      "last_attempt": null,
+      "executor_mode": "script"
+    },
+    "judge": {
+      "enabled": false,
+      "model": null,
+      "status": "disabled",
+      "last": null,
+      "age_s": null
+    },
+    "session": {
+      "id": null,
+      "available": false,
+      "path": null,
+      "tokens": null,
+      "cost_usd": null,
+      "method": null,
+      "partial": false,
+      "uncertain": false,
+      "model": "",
+      "provider": "",
+      "steps": 0,
+      "tool_calls": 0,
+      "error": "project has no dsh_session",
+      "mtime": null
+    },
+    "state_tokens": {
+      "input": 1328,
+      "output": 531,
+      "cache_read": 5314,
+      "cache_write": 0,
+      "total": 10629,
+      "source": "dsh-session-incremental",
+      "known": true
+    },
+    "state_token_source": "dsh-session-incremental",
+    "token_delta": null,
+    "errors": [
+      "blocked/failed step has no reason recorded"
+    ],
+    "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\artifacts\\final-qa\\isolated-root\\projects\\qa-beta\\workspace"
+  },
+  "series": {
+    "t": [
+      1796789690.299,
+      1796789691.407,
+      1796789692.483,
+      1796789693.601,
+      1796789716.63,
+      1796789716.86,
+      1796789717.97,
+      1796789719.07,
+      1796789729.714,
+      1796789730.831,
+      1796789731.672,
+      1796789732.8082397
+    ],
+    "ollama_cpu": [
+      33.2,
+      40.1,
+      9.7,
+      10.8,
+      43,
+      0,
+      23.7,
+      14.6,
+      20,
+      0,
+      5.6,
+      5.5
+    ],
+    "ollama_eval": [
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16
+    ],
+    "ds_out": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "system_cpu": [
+      40.3,
+      27.3,
+      21.9,
+      31.1,
+      20.9,
+      41,
+      30.6,
+      39.1,
+      100,
+      33.3,
+      26.8,
+      18.4
+    ],
+    "system_ram": [
+      50.2,
+      50.2,
+      50.2,
+      50.3,
+      50.8,
+      50.8,
+      50.5,
+      49.4,
+      50.6,
+      50.6,
+      50.6,
+      50.5
+    ],
+    "system_gpu": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "vram": [
+      3709,
+      3709,
+      3709,
+      3709,
+      3709,
+      3709,
+      3709,
+      3709,
+      3709,
+      3709,
+      3709,
+      3709
+    ]
+  }
+}

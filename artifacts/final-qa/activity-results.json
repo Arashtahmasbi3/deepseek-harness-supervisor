@@ -1,0 +1,107 @@
+{
+  "generated_at": "2026-12-09T04:14:31.689Z",
+  "pages": [
+    {
+      "name": "desktop",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontal_overflow": false,
+      "rows": [
+        "2026-12-09T07:30:00+03:30 judge qwen3:4b pass 0.91 1.24 Synthetic QA event — isolated fixture"
+      ],
+      "counters": [
+        [
+          "c-pass",
+          "1"
+        ],
+        [
+          "c-fail",
+          "0"
+        ],
+        [
+          "c-err",
+          "0"
+        ],
+        [
+          "c-total",
+          "1"
+        ]
+      ],
+      "state": "آماده — آخرین فعالیت 2026-12-09T07:30:00+03:30",
+      "table_width": 960,
+      "small_targets": 1,
+      "console_errors": [],
+      "page_errors": [],
+      "network_errors": [],
+      "screenshot": "panel-activity-desktop-1440x900.png"
+    },
+    {
+      "name": "mobile",
+      "innerWidth": 390,
+      "scrollWidth": 512,
+      "horizontal_overflow": true,
+      "rows": [
+        "2026-12-09T07:30:00+03:30 judge qwen3:4b pass 0.91 1.24 Synthetic QA event — isolated fixture"
+      ],
+      "counters": [
+        [
+          "c-pass",
+          "1"
+        ],
+        [
+          "c-fail",
+          "0"
+        ],
+        [
+          "c-err",
+          "0"
+        ],
+        [
+          "c-total",
+          "1"
+        ]
+      ],
+      "state": "آماده — آخرین فعالیت 2026-12-09T07:30:00+03:30",
+      "table_width": 488,
+      "small_targets": 1,
+      "console_errors": [],
+      "page_errors": [],
+      "network_errors": [],
+      "screenshot": "panel-activity-mobile-390x844.png"
+    },
+    {
+      "name": "small-mobile",
+      "innerWidth": 320,
+      "scrollWidth": 512,
+      "horizontal_overflow": true,
+      "rows": [
+        "2026-12-09T07:30:00+03:30 judge qwen3:4b pass 0.91 1.24 Synthetic QA event — isolated fixture"
+      ],
+      "counters": [
+        [
+          "c-pass",
+          "1"
+        ],
+        [
+          "c-fail",
+          "0"
+        ],
+        [
+          "c-err",
+          "0"
+        ],
+        [
+          "c-total",
+          "1"
+        ]
+      ],
+      "state": "آماده — آخرین فعالیت 2026-12-09T07:30:00+03:30",
+      "table_width": 488,
+      "small_targets": 1,
+      "console_errors": [],
+      "page_errors": [],
+      "network_errors": [],
+      "screenshot": "panel-activity-small-mobile-320x700.png"
+    }
+  ]
+}

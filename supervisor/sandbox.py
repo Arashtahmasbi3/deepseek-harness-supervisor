@@ -74,8 +74,13 @@ class _JOBOBJECT_EXTENDED_LIMIT_INFORMATION(ctypes.Structure):
 
 
 def _env(env=None) -> dict:
-    out = dict(os.environ if env is None else env)
+    try:
+        from .security import scrub_env
+        out = scrub_env(env)
+    except Exception:  # noqa: BLE001
+        out = dict(os.environ if env is None else env)
     out.setdefault("PYTHONIOENCODING", "utf-8")
+    out.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     return out
 
 
@@ -92,25 +97,37 @@ def _dead_proxy_env(env=None) -> dict:
     return out
 
 
-def run(command: str, cwd, timeout: float = 300, env=None):
+def run(command: str, cwd, timeout: float = 300, env=None, memory_mb: int = 0, cpu_s: float = 0):
     """Run `command` sandboxed; returns an object with .returncode/.stdout/.stderr.
 
-    Backend is chosen by `SUPERVISOR_SANDBOX` (default `job`). `docker` gives full
-    filesystem/network isolation but needs Docker installed and only works for
-    commands that do not reference the host Python (`{PY}`).
+    The executable is checked against the allowlist before any process starts.
+    The denylist in `evidence.py` remains a secondary guard, not the primary
+    control. Backend is chosen by `SUPERVISOR_SANDBOX` (default `job`).
     """
+    try:
+        from .security import CommandDenied, validate_command
+        validate_command(command, allow_shell=False)
+    except CommandDenied as exc:
+        return SimpleNamespace(returncode=-126, stdout="", stderr=f"[security] {exc}")
+    memory_mb = int(memory_mb or os.environ.get("SUPERVISOR_SANDBOX_MEMORY_MB") or 2048)
+    cpu_s = float(cpu_s or os.environ.get("SUPERVISOR_SANDBOX_CPU_S") or timeout)
     backend = (os.environ.get("SUPERVISOR_SANDBOX") or "job").lower()
     if backend == "docker":
         return _run_docker(command, cwd, timeout, env)
-    return _run_job(command, cwd, timeout, env)
+    return _run_job(command, cwd, timeout, env, memory_mb=memory_mb, cpu_s=cpu_s)
 
 
 def _run_docker(command: str, cwd, timeout: float, env=None):
     docker = shutil.which("docker")
     if not docker:
-        result = _run_job(command, cwd, timeout, env)
-        result.stderr = (result.stderr or "") + "\n[sandbox] docker not found; fell back to job object"
-        return result
+        if os.environ.get("SUPERVISOR_SANDBOX_ALLOW_FALLBACK") == "1":
+            result = _run_job(command, cwd, timeout, env)
+            result.stderr = (result.stderr or "") + "\n[sandbox] docker not found; explicit fallback to job object"
+            return result
+        return SimpleNamespace(
+            returncode=-127, stdout="",
+            stderr="[sandbox] docker backend requested but docker is unavailable; refusing to weaken isolation",
+        )
     image = os.environ.get("SUPERVISOR_SANDBOX_IMAGE") or "python:3.11-alpine"
     argv = [
         docker, "run", "--rm", "--network", "none", "--read-only",
@@ -129,7 +146,7 @@ def _run_docker(command: str, cwd, timeout: float, env=None):
         return SimpleNamespace(returncode=-1, stdout="", stderr=f"docker run failed: {exc}")
 
 
-def _run_job(command: str, cwd, timeout: float, env=None):
+def _run_job(command: str, cwd, timeout: float, env=None, memory_mb: int = 0, cpu_s: float = 0):
     if os.name != "nt":
         try:
             done = subprocess.run(
@@ -152,9 +169,14 @@ def _run_job(command: str, cwd, timeout: float, env=None):
         | _JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION
         | _JOB_OBJECT_LIMIT_ACTIVE_PROCESS
     )
-    # The shell is one process; allow it plus exactly one command process, but
-    # nothing beyond that (a check cannot spawn its own children).
     info.BasicLimitInformation.ActiveProcessLimit = 2
+    if memory_mb and int(memory_mb) > 0:
+        info.ProcessMemoryLimit = int(memory_mb) * 1024 * 1024
+        info.JobMemoryLimit = int(memory_mb) * 1024 * 1024
+        info.BasicLimitInformation.LimitFlags |= 0x00000100 | 0x00000200  # process/job memory
+    if cpu_s and float(cpu_s) > 0:
+        info.BasicLimitInformation.PerProcessUserTimeLimit = int(float(cpu_s) * 10_000_000)
+        info.BasicLimitInformation.LimitFlags |= 0x00000002  # job time
     kernel32.SetInformationJobObject(
         job, _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION, ctypes.byref(info), ctypes.sizeof(info)
     )

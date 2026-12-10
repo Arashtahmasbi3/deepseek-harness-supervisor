@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import os
 import threading
 import time
+import uuid
 from datetime import datetime
 from pathlib import Path
 
-from . import docs, evidence, executor, gate, preflight
+from . import acceptance, docs, evidence, executor, gate, preflight
+from .locks import ProjectBusy, ProjectLockManager
 from .ollama import Judge
 from .plan import load_plan, validate
 from .settings import Project
@@ -33,14 +36,31 @@ PHASE_FA_NAME = {
 
 
 class Supervisor:
-    def __init__(self, project: Project):
+    def __init__(self, project: Project, lock: bool = False, mode: str = "run"):
         self.project = project
-        project.ensure_dirs()
-        self.plan_meta, self.steps = load_plan(project)
-        errors = validate(project, self.steps)
-        if errors:
-            raise SystemExit("plan invalid:\n  - " + "\n  - ".join(errors))
-        self.store = Store(project.state_dir, project.name, project.goal_text(), self.steps)
+        self.mode = mode
+        self.run_id = uuid.uuid4().hex
+        self.lock_manager = ProjectLockManager(root=getattr(project, "root", None))
+        self.lock = None
+        self.lock_error = ""
+        if lock:
+            # Acquire before Store: constructing a Store writes state.json and
+            # must not race a process that already owns the project.
+            self.lock = self.lock_manager.acquire(project, mode=mode, run_id=self.run_id)
+        try:
+            project.ensure_dirs()
+            self.plan_meta, self.steps = load_plan(project)
+            errors = validate(project, self.steps)
+            if errors:
+                raise SystemExit("plan invalid:\n  - " + "\n  - ".join(errors))
+            self.store = Store(project.state_dir, project.name, project.goal_text(), self.steps)
+            if self.lock is not None:
+                self._mark_busy()
+        except BaseException:
+            if self.lock is not None:
+                self.lock.release()
+                self.lock = None
+            raise
         self.judge = Judge(project.section("judge"))
         self.exec_cfg = project.section("executor")
         self.limits = project.section("limits")
@@ -48,8 +68,30 @@ class Supervisor:
         self.pause_flag = threading.Event()
         self.abort_flag = threading.Event()
         self.t0: float | None = None
-        self.session_id = f"supervisor-{project.name}"
         self.fatal = ""
+
+    def _mark_busy(self) -> None:
+        self.store.set_busy(
+            {
+                "project": self.project.name,
+                "run_id": self.run_id,
+                "pid": os.getpid(),
+                "mode": self.mode,
+                "started_at": now(),
+                "lease_s": self.lock_manager.lease_s if self.lock else None,
+                "owner": self.lock.meta if self.lock else None,
+            }
+        )
+
+    def _release_lock(self) -> None:
+        if self.lock is None:
+            return
+        try:
+            self.store.clear_busy(self.run_id)
+        except Exception:  # noqa: BLE001 - release must continue
+            pass
+        self.lock.release()
+        self.lock = None
 
     # ---------- meta ----------
     def meta(self) -> dict:
@@ -72,10 +114,39 @@ class Supervisor:
         return self.store.snapshot(self.meta())
 
     # ---------- loop ----------
-    def run(self) -> None:
+    def run(self) -> bool:
         self.t0 = time.monotonic()
+        if self.lock is None:
+            try:
+                self.lock = self.lock_manager.acquire(self.project, mode=self.mode, run_id=self.run_id)
+                self._mark_busy()
+            except ProjectBusy as exc:
+                self.lock_error = str(exc)
+                print(f"[supervisor] busy: {exc}")
+                return False
         self.store.data["started_at"] = self.store.data.get("started_at") or now()
         self.store.set_phase("running", "")
+        self.store.log("lock", f"run {self.run_id} acquired project lock")
+        try:
+            self._run_locked()
+        finally:
+            try:
+                self._write_report()
+            finally:
+                try:
+                    self.store.save()
+                finally:
+                    self._release_lock()
+        return True
+
+    def _run_locked(self) -> None:
+        from . import intake
+
+        block = intake.gate(self.project)
+        if block:
+            self.store.set_phase("blocked", block)
+            self.store.log("approval", block)
+            return
         judge_cfg = self.project.section("judge")
         current = next((s for s in self.steps if self.store.step(s.id)["status"] != STEPS_PASSED), None)
         if self.judge.enabled and current is not None:
@@ -86,22 +157,15 @@ class Supervisor:
                 self.store.log("preflight", f"{current.id}: {str(detail)[:200]}")
                 self.store.data["preflight_action"] = str(action)
                 self.store.save()
-                self._write_report()
                 return
-            # The judge is back: reopen steps that were left unreviewed by an
-            # earlier infrastructure failure so they can be reviewed now.
-            reopened = False
-            for step in self.steps:
-                state = self.store.step(step.id)
-                if state["status"] == STEPS_UNREVIEWED:
-                    state["status"] = STEPS_PENDING
-                    state["reason"] = ""
-                    state["gaps"] = []
-                    state["finished_at"] = None
-                    reopened = True
-            if reopened:
-                self.store.save()
-                self.store.log("preflight", "reopened unreviewed step(s) after judge recovery")
+            # Do NOT reopen unreviewed steps: they keep the producer evidence
+            # from the previous attempt and are re-reviewed, not re-executed.
+            unreviewed = [
+                s.id for s in self.steps
+                if self.store.step(s.id).get("status") == STEPS_UNREVIEWED
+            ]
+            if unreviewed:
+                self.store.log("preflight", "judge is back; re-reviewing: " + ", ".join(unreviewed))
         if self.git_cfg.get("enabled", True):
             repo_ok, repo_msg = evidence.ensure_repo(self.project.workspace, self.git_cfg)
             self.store.log("git", repo_msg)
@@ -119,9 +183,6 @@ class Supervisor:
             self.store.log("error", f"supervisor crashed: {exc}")
             self.store.set_phase("error", f"خطای اجرایی: {exc}")
             raise
-        finally:
-            self._write_report()
-            self.store.save()
 
     def _loop(self) -> None:
         while True:
@@ -129,25 +190,61 @@ class Supervisor:
                 return
             if not self._extend_with_followups():
                 break
+        if self.store.data.get("phase") == "blocked":
+            return
         self._finish("done", "همه مراحل تأیید شدند")
 
+    def _limits(self) -> int:
+        try:
+            return max(1, int(self.limits.get("max_attempts_per_step", 2)))
+        except (TypeError, ValueError):
+            return 2
+
+    def _producer_attempts(self, state: dict) -> int:
+        if "producer_attempts" in state:
+            return int(state.get("producer_attempts") or 0)
+        return int(state.get("attempts") or 0)
+
+    def _has_review_evidence(self, state: dict) -> bool:
+        record = state.get("last_attempt")
+        return isinstance(record, dict) and bool(record.get("attempt_id")) and bool(record.get("producer_ok"))
+
     def _run_steps(self) -> bool:
+        max_attempts = self._limits()
         for step in self.steps:
             state = self.store.step(step.id)
             if state["status"] == STEPS_PASSED:
                 continue
             if state["status"] == STEPS_UNREVIEWED:
-                self._finish("blocked", "داور در دسترس نیست — مرحله بدون بازبینی است")
-                return False
+                if self._has_review_evidence(state):
+                    self.store.log("review", f"{step.id}: re-reviewing stored attempt")
+                    self._review_existing(step)
+                    state = self.store.step(step.id)
+                    if state["status"] == STEPS_PASSED:
+                        continue
+                    if state["status"] == STEPS_UNREVIEWED:
+                        self._finish("blocked", "داور در دسترس نیست — شواهد برای بازبینی مجدد نگه داشته شد")
+                        return False
+                else:
+                    self.store.transition(
+                        step.id, STEPS_PENDING,
+                        reason="unreviewed without stored evidence",
+                        review_pending=False,
+                        finished_at=None,
+                    )
+                    state = self.store.step(step.id)
             if self._over_budget():
                 return False
-            while state["attempts"] < int(self.limits.get("max_attempts_per_step", 2)):
+            while self._producer_attempts(state) < max_attempts:
                 if not self._wait_if_paused():
                     return False
                 self._attempt(step)
                 state = self.store.step(step.id)
+                if state["status"] == STEPS_BLOCKED:
+                    self._finish("blocked", state.get("blocked_reason") or "needs human")
+                    return False
                 if state["status"] == STEPS_UNREVIEWED:
-                    self._finish("blocked", "داور در دسترس نیست — مرحله بدون بازبینی است")
+                    self._finish("blocked", "داور در دسترس نیست — شواهد برای بازبینی مجدد نگه داشته شد")
                     return False
                 if self.fatal:
                     self._finish("error", self.fatal)
@@ -155,11 +252,34 @@ class Supervisor:
                 if state["status"] == STEPS_PASSED:
                     break
             if self.store.step(step.id)["status"] != STEPS_PASSED:
-                self.store.step(step.id)["status"] = STEPS_BLOCKED
+                core_cfg = self.project.section("correction")
+                if core_cfg.get("enabled", False):
+                    from .correction import ClosedLoopCorrector
+
+                    session_file = self.project.state_dir / "agent-session.txt"
+                    session_id = session_file.read_text(encoding="utf-8").strip() if session_file.is_file() else ""
+                    corrector = ClosedLoopCorrector(
+                        self.project, step,
+                        max_attempts=int(core_cfg.get("max_attempts") or 3),
+                        timeout=float(core_cfg.get("timeout_s") or 300),
+                        producer=str(core_cfg.get("producer") or ""),
+                        session_id=session_id,
+                    )
+                    correction = corrector.run()
+                    if correction.get("accepted"):
+                        continue
+                    reason = f"closed-loop correction escalated: {correction.get('reason')}"
+                    self.store.transition(step.id, STEPS_BLOCKED, blocked_reason=reason)
+                    self.store.data["stats"]["blocked_events"] += 1
+                    self.store.save()
+                    self._finish("blocked", reason)
+                    return False
+                reason = f"max producer attempts ({max_attempts}) reached without a passing review"
+                self.store.transition(step.id, STEPS_BLOCKED, blocked_reason=reason)
                 self.store.data["stats"]["blocked_events"] += 1
                 self.store.save()
-                self.store.log("blocked", f"{step.id} needs a human decision")
-                self._finish("blocked", f"مرحله {step.id} پس از تلاشهای مجاز تأیید نشد")
+                self.store.log("blocked", f"{step.id}: {reason}")
+                self._finish("blocked", f"مرحله {step.id} پس از تلاش‌های مجاز تأیید نشد")
                 return False
         return True
 
@@ -171,11 +291,18 @@ class Supervisor:
     def _over_budget(self) -> bool:
         elapsed_min = (time.monotonic() - (self.t0 or time.monotonic())) / 60
         stats = self.store.data["stats"]
+        for key in ("executor_calls", "judge_calls", "blocked_events"):
+            stats.setdefault(key, 0)
         checks = [
             (elapsed_min > float(self.limits.get("max_total_minutes", 120)), "زمان مجاز تمام شد"),
             (stats["executor_calls"] >= int(self.limits.get("max_executor_calls", 60)), "سقف اجراها تمام شد"),
             (stats["judge_calls"] >= int(self.limits.get("max_judge_calls", 60)), "سقف داوریها تمام شد"),
         ]
+        max_tokens = int(self.limits.get("max_total_tokens", 0) or 0)
+        if max_tokens > 0:
+            checks.append(
+                (int(stats.get("total_tokens") or 0) >= max_tokens, "سقف توکن تمام شد")
+            )
         for hit, message in checks:
             if hit:
                 self._finish("error", message)
@@ -186,15 +313,23 @@ class Supervisor:
     def _attempt(self, step) -> None:
         state = self.store.step(step.id)
         previous_gaps = list(state.get("gaps") or [])
-        state["attempts"] += 1
-        state["status"] = STEPS_RUNNING
-        state["started_at"] = now()
-        state["finished_at"] = None
-        state["gaps"] = []
-        state["checks"] = []
+        producer = self._producer_attempts(state) + 1
+        attempt_id = f"a-{uuid.uuid4().hex[:10]}"
+        self.store.transition(
+            step.id,
+            STEPS_RUNNING,
+            attempts=max(producer, int(state.get("review_attempts") or 0)),
+            producer_attempts=producer,
+            started_at=now(),
+            finished_at=None,
+            gaps=[],
+            checks=[],
+            review_pending=False,
+            blocked_reason="",
+        )
         self.store.data["current"] = step.id
         self.store.save()
-        self.store.log("attempt", f"{step.id} attempt {state['attempts']}", step=step.id)
+        self.store.log("attempt", f"{step.id} producer attempt {producer} ({attempt_id})", step=step.id)
 
         workspace = self.project.workspace
         mode = (self.exec_cfg.get("mode") or "script").lower()
@@ -205,13 +340,66 @@ class Supervisor:
             self.project,
             step,
             workspace,
-            int(state["attempts"]),
+            producer,
             session_id=session,
             gaps=previous_gaps,
         )
+        session_continued = bool(session)
+        executions = 1
+        if result.meta.get("stale_session") and session:
+            policy = str(self.exec_cfg.get("session_recovery") or "new_session").lower()
+            old_session = session
+            self.store.log(
+                "session",
+                f"{step.id}: stale DSH session {old_session[:60]} (policy={policy})",
+                step=step.id,
+            )
+            if policy == "fail":
+                result.error = (result.error or "STALE_SESSION") + " (recovery policy=fail)"
+            else:
+                self.store.data["dsh_session"] = ""
+                files_before = []
+                diff_before = ""
+                try:
+                    files_before = evidence.changed_files(workspace)
+                    diff_before = evidence.diff_stat(workspace)
+                except Exception:  # noqa: BLE001 - evidence is best effort here
+                    pass
+                note = (
+                    "The previous DSH session was lost. Do NOT blindly redo work. "
+                    "Inspect the workspace and git diff first; continue from existing files. "
+                    f"Changed files: {', '.join(files_before[:12]) or '(none)'}. "
+                    f"Diff: {diff_before[:800] or '(clean)'}"
+                )
+                result = executor.run(
+                    self.project,
+                    step,
+                    workspace,
+                    producer,
+                    session_id="",
+                    gaps=previous_gaps,
+                    resume_note=note,
+                )
+                executions += 1
+                session_continued = False
+                self.store.data.setdefault("session_recoveries", []).append(
+                    {
+                        "ts": now(),
+                        "step": step.id,
+                        "old_session": old_session,
+                        "new_session": result.meta.get("session_id") or "",
+                        "policy": policy,
+                        "changed_files": files_before[:12],
+                    }
+                )
+                self.store.log(
+                    "session",
+                    f"{step.id}: new DSH session after stale id"
+                    + (f" ({result.meta.get('session_id')})" if result.meta.get("session_id") else ""),
+                    step=step.id,
+                )
         if result.meta.get("session_id"):
             self.store.data["dsh_session"] = result.meta["session_id"]
-        self.store.data["stats"]["executor_calls"] += 1
         for key in (
             "executor_calls",
             "judge_calls",
@@ -222,6 +410,7 @@ class Supervisor:
             "total_tokens",
         ):
             self.store.data["stats"].setdefault(key, 0)
+        self.store.data["stats"]["executor_calls"] += executions
         usage = result.meta.get("usage") or {}
         if usage:
             state["tokens_in"] = usage.get("input")
@@ -232,11 +421,13 @@ class Supervisor:
             self.store.data["stats"]["cache_tokens"] += int(usage.get("cache_read") or 0)
             self.store.data["stats"]["total_tokens"] += int(usage.get("total") or 0)
         if result.meta.get("raw"):
-            (self.project.state_dir / f"raw-{step.id}-{state['attempts']}.jsonl").write_text(
+            suffix = "-recovered" if executions > 1 else ""
+            (self.project.state_dir / f"raw-{step.id}-{producer}{suffix}.jsonl").write_text(
                 result.meta["raw"], encoding="utf-8"
             )
         state["executor_exit"] = result.exit_code
         state["duration_s"] = round(result.duration_s, 1)
+        state["session_continued"] = session_continued
         if result.error.startswith("MISSING_CREDENTIAL"):
             self.fatal = "کلید DEEPSEEK_API_KEY تنظیم نشده است؛ اجرای هارنس ممکن نیست"
         self.store.log(
@@ -245,32 +436,128 @@ class Supervisor:
             step=step.id,
         )
 
-        checks = evidence.run_checks(
-            workspace, step, executor.placeholders(self.project, step, int(state["attempts"]))
+        checks = acceptance.run_checks(
+            self.project, workspace, step, executor.placeholders(self.project, step, producer)
         )
         state["checks"] = checks
-        machine_ok = all(check["ok"] for check in checks)
         files = evidence.changed_files(workspace)
         stats = evidence.diff_stat(workspace)
+        self._write_evidence(step, attempt_id, result, checks, files, stats)
+        record = {
+            "attempt_id": attempt_id,
+            "role": "producer",
+            "ts": now(),
+            "producer_attempts": producer,
+            "producer_ok": bool(result.ok),
+            "exit_code": result.exit_code,
+            "duration_s": round(result.duration_s, 1),
+            "mode": result.mode,
+            "output": (result.output or "")[:6000],
+            "error": result.error or "",
+            "session_id": result.meta.get("session_id") or session,
+            "session_continued": session_continued,
+            "session_recovered": executions > 1,
+            "checks": checks,
+            "files": files[:20],
+            "diff": stats[:2000],
+            "usage": usage,
+        }
+        self.store.record_attempt(step.id, record)
+        self._evaluate(step, result, checks, files, stats, record)
+
+    def _write_evidence(self, step, attempt_id, result, checks, files, stats) -> None:
+        """One immutable evidence directory per attempt, outside the model's claim."""
+        import json as _json
+        try:
+            target = self.project.state_dir / "evidence" / step.id / attempt_id
+            target.mkdir(parents=True, exist_ok=True)
+            (target / "checks.json").write_text(
+                _json.dumps(checks, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            (target / "diff.txt").write_text(str(stats or ""), encoding="utf-8")
+            (target / "result.json").write_text(_json.dumps({
+                "ok": bool(result.ok), "exit_code": result.exit_code,
+                "mode": result.mode, "duration_s": result.duration_s,
+                "error": result.error, "output": (result.output or "")[:20000],
+                "session_id": result.meta.get("session_id"),
+                "usage": result.meta.get("usage") or {},
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
+            (target / "files.txt").write_text("\n".join(files or []), encoding="utf-8")
+        except OSError:
+            self.store.log("evidence", f"{step.id}: could not write evidence directory")
+
+    def _review_existing(self, step) -> None:
+        """Re-review the stored evidence of a producer attempt.
+
+        This is the recovery path after a judge outage: the code was already
+        produced and must not be produced again just to obtain a verdict.
+        """
+        state = self.store.step(step.id)
+        record = dict(state.get("last_attempt") or {})
+        if not record or not record.get("producer_ok"):
+            self.store.transition(step.id, STEPS_PENDING, review_pending=False,
+                                  finished_at=None, reason="no stored evidence")
+            return
+        self.store.transition(step.id, STEPS_RUNNING, review_pending=True,
+                              started_at=now(), finished_at=None)
+        workspace = self.project.workspace
+        result = executor.ExecResult(
+            ok=True,
+            exit_code=int(record.get("exit_code") or 0),
+            output=str(record.get("output") or ""),
+            duration_s=float(record.get("duration_s") or 0.0),
+            mode=str(record.get("mode") or ""),
+            error="",
+        )
+        attempt_no = int(record.get("producer_attempts") or 1)
+        checks = acceptance.run_checks(
+            self.project, workspace, step, executor.placeholders(self.project, step, attempt_no)
+        )
+        files = evidence.changed_files(workspace)
+        stats = evidence.diff_stat(workspace)
+        record.update(
+            review_only=True,
+            review_started_at=now(),
+            checks=checks,
+            files=files[:20],
+            diff=stats[:2000],
+        )
+        self.store.record_attempt(step.id, record)
+        self.store.log("review", f"{step.id}: stored attempt {record.get('attempt_id')}")
+        self._evaluate(step, result, checks, files, stats, record)
+
+    def _evaluate(self, step, result, checks, files, stats, record: dict) -> bool | None:
+        """Judge one attempt. None means 'unreviewed'; True/False is the verdict."""
+        state = self.store.step(step.id)
+        for key in ("executor_calls", "judge_calls", "blocked_events",
+                    "input_tokens", "output_tokens", "cache_tokens", "total_tokens"):
+            self.store.data["stats"].setdefault(key, 0)
+        machine_ok = bool(checks) and all(check["ok"] for check in checks)
+        failed = [c for c in checks if not c["ok"]]
+
+        if not result.ok or not machine_ok:
+            if not result.ok:
+                gaps = [result.error or f"کد خروج {result.exit_code}"]
+                reason = result.error or "اجرا با خطا تمام شد"
+            elif not checks:
+                gaps = ["این مرحله هیچ چک ماشینی ندارد"]
+                reason = "چک ماشینی وجود ندارد"
+            else:
+                gaps = [f"{c['name']}: {c['detail'][:180]}" for c in failed][:3]
+                reason = "بررسی‌های ماشینی قبول نشد"
+            record.update(
+                verdict="fail",
+                confidence=1.0,
+                reason=reason,
+                gaps=gaps,
+                machine_ok=False,
+            )
+            self._finish_attempt(step, record, False)
+            return False
 
         verdict: dict = {}
         judge_error = None
-        if not result.ok:
-            verdict = {
-                "verdict": "fail",
-                "confidence": 1.0,
-                "reason": result.error or "اجرا با خطا تمام شد",
-                "gaps": [result.error or f"کد خروج {result.exit_code}"],
-            }
-        elif not machine_ok:
-            failed = [c for c in checks if not c["ok"]]
-            verdict = {
-                "verdict": "fail",
-                "confidence": 1.0,
-                "reason": "بررسیهای ماشینی قبول نشد",
-                "gaps": [f"{c['name']}: {c['detail'][:180]}" for c in failed][:3],
-            }
-        elif self.judge.enabled:
+        if self.judge.enabled:
             digest = evidence.build_digest(
                 self.project.goal_text(),
                 step,
@@ -278,18 +565,20 @@ class Supervisor:
                 checks,
                 files,
                 stats,
-                previews=evidence.file_previews(workspace, files),
-                structure=evidence.file_structure(workspace, files),
+                previews=evidence.file_previews(self.project.workspace, files),
+                structure=evidence.file_structure(self.project.workspace, files),
+                inventory=evidence.workspace_inventory(self.project.workspace),
                 rules=docs.master_prompt(self.project),
             )
-            (self.project.state_dir / f"digest-{step.id}-{state['attempts']}.txt").write_text(
+            attempt_no = int(record.get("producer_attempts") or 1)
+            (self.project.state_dir / f"digest-{step.id}-{attempt_no}.txt").write_text(
                 digest, encoding="utf-8"
             )
             verdict = self.judge.verdict(digest)
-            self.store.data["stats"]["judge_calls"] += 1
+            self.store.data["stats"]["judge_calls"] = int(
+                self.store.data["stats"].get("judge_calls") or 0
+            ) + 1
             if verdict.get("verdict") == "pass" and verdict.get("gaps"):
-                # The judge contradicted itself: accepted, yet listed missing items.
-                # One free local re-ask is cheaper than a wrong acceptance.
                 self.store.log("judged", f"{step.id}: pass but {len(verdict['gaps'])} gap(s) — asking again")
                 again = self.judge.verdict(
                     digest,
@@ -308,7 +597,6 @@ class Supervisor:
             }
             if "error" in verdict:
                 judge_error = verdict
-                verdict = {"verdict": "error", "confidence": 0.0, "reason": "داور در دسترس نبود", "gaps": []}
             else:
                 self.store.log(
                     "judged",
@@ -318,61 +606,129 @@ class Supervisor:
         else:
             verdict = {"verdict": "pass", "confidence": 1.0, "reason": "داور خاموش است", "gaps": []}
 
-        passed, advisor_note = gate.decide(
-            self.project.section("judge"), result.ok and machine_ok, verdict, judge_error
-        )
-        state["advisor"] = advisor_note
-
         judge_cfg = self.project.section("judge")
         require_model = bool(judge_cfg.get("require_model", True))
         if judge_error and require_model:
             detail = str(judge_error.get("error") or "judge unavailable")
-            state["status"] = STEPS_UNREVIEWED
-            state["verdict"] = "error"
-            state["confidence"] = 0.0
-            state["reason"] = "داور در دسترس نبود — بدون بازبینی"
-            state["gaps"] = [detail[:200]]
-            state["finished_at"] = now()
-            self.store.save()
+            record.update(
+                review_error=detail[:300],
+                review_status="unreviewed",
+                machine_ok=True,
+            )
+            self.store.record_attempt(step.id, record)
+            self.store.transition(
+                step.id,
+                STEPS_UNREVIEWED,
+                verdict="error",
+                confidence=0.0,
+                reason="داور در دسترس نبود — بدون بازبینی",
+                gaps=[detail[:200]],
+                review_pending=True,
+                finished_at=None,
+                blocked_reason="judge unavailable: " + detail[:180],
+            )
             self.store.log("unreviewed", f"{step.id}: {detail[:200]}")
-            self._record_attempt(step, state, result, files, False)
-            return
+            self._record_attempt(step, self.store.step(step.id), result, files, False)
+            return None
 
-        state["verdict"] = verdict.get("verdict")
-        state["confidence"] = verdict.get("confidence")
-        state["reason"] = verdict.get("reason") or ""
-        state["gaps"] = verdict.get("gaps") or []
-        state["finished_at"] = now()
-
+        passed, advisor_note = gate.decide(
+            judge_cfg, result.ok and machine_ok, verdict, judge_error
+        )
+        human, human_reason = gate.needs_human(self.project, verdict)
+        if human:
+            record.update(
+                verdict=verdict.get("verdict"), confidence=verdict.get("confidence"),
+                reason=verdict.get("reason") or "", gaps=verdict.get("gaps") or [],
+                passed=False, machine_ok=True, advisor=advisor_note,
+                needs_human=True,
+            )
+            self.store.transition(
+                step.id, STEPS_BLOCKED, blocked_reason=human_reason,
+                verdict=verdict.get("verdict"), confidence=verdict.get("confidence"),
+                reason=verdict.get("reason") or "", gaps=list(verdict.get("gaps") or []),
+                review_pending=False, finished_at=now(), last_attempt=record,
+            )
+            self.store.record_attempt(step.id, record)
+            self.store.log("needs_human", f"{step.id}: {human_reason}")
+            return False
+        state["advisor"] = advisor_note
         commit = None
         if passed and self.git_cfg.get("enabled", True):
-            commit = evidence.commit_step(workspace, f"step {step.id}: {step.title}")
+            release_cfg = self.project.section("release")
+            if release_cfg.get("quality_gate", False):
+                from .release import ReleaseManager
+                quality = ReleaseManager(self.project).quality_gate(step)
+                if not quality.get("ok"):
+                    passed = False
+                    verdict = {
+                        "verdict": "fail",
+                        "confidence": 1.0,
+                        "reason": "quality gate failed",
+                        "gaps": [str(quality.get("reason") or "quality gate")],
+                    }
+            if passed:
+                commit = evidence.commit_step(self.project.workspace, f"step {step.id}: {step.title}")
             if commit is None:
-                # A step that cannot be recorded is not a passing step.
                 passed = False
-                state["verdict"] = "fail"
-                state["reason"] = "ثبت گیت (commit) ناموفق بود"
-                state["gaps"] = ["commit ناموفق بود — مرحله به‌عنوان موفق ثبت نشد"]
+                verdict = {
+                    "verdict": "fail",
+                    "confidence": 1.0,
+                    "reason": "ثبت گیت (commit) ناموفق بود",
+                    "gaps": ["commit ناموفق بود — مرحله به‌عنوان موفق ثبت نشد"],
+                }
+        record.update(
+            verdict=verdict.get("verdict"),
+            confidence=verdict.get("confidence"),
+            reason=verdict.get("reason") or "",
+            gaps=verdict.get("gaps") or [],
+            commit=commit,
+            passed=bool(passed),
+            machine_ok=True,
+            advisor=advisor_note,
+        )
+        self._finish_attempt(step, record, bool(passed), verdict)
+        return bool(passed)
+
+    def _finish_attempt(self, step, record: dict, passed: bool, verdict: dict | None = None) -> None:
+        state = self.store.step(step.id)
+        producer = int(state.get("producer_attempts") or 0)
+        review = int(state.get("review_attempts") or 0) + 1
+        verdict = verdict or {}
+        status = STEPS_PASSED if passed else STEPS_FAILED
+        fields = {
+            "attempts": max(producer, review),
+            "review_attempts": review,
+            "review_pending": False,
+            "finished_at": now(),
+            "verdict": verdict.get("verdict") or ("pass" if passed else "fail"),
+            "confidence": verdict.get("confidence"),
+            "reason": verdict.get("reason") or "",
+            "gaps": list(verdict.get("gaps") or []),
+            "commit": record.get("commit"),
+            "advisor": record.get("advisor") or [],
+            "blocked_reason": "",
+            "checks": list(record.get("checks") or []),
+            "last_attempt": record,
+        }
+        self.store.transition(step.id, status, **fields)
+        record.update(status=status, reviewed_at=now(), passed=bool(passed))
+        self.store.record_attempt(step.id, record)
         if passed:
-            state["commit"] = commit or None
-            state["status"] = STEPS_PASSED
             self.store.data["current"] = None
-            discovered = docs.parse_discovered(result.output)
+            discovered = docs.parse_discovered(str(record.get("output") or ""))
             for item in discovered:
                 self.store.data.setdefault("checklist_discovered", []).append(
                     {"text": item, "step": step.id, "ts": now()}
                 )
-            self.store.save()
-            self.store.log("passed", f"{step.id} accepted" + (f" @{commit}" if commit else ""))
+            self.store.log("passed", f"{step.id} accepted" + (f" @{record.get('commit')}" if record.get("commit") else ""))
             for item in discovered:
                 self.store.log("discovered", f"{step.id}: {item[:160]}")
         else:
-            state["status"] = STEPS_FAILED
-            self.store.save()
-            self.store.log("failed", f"{step.id}: " + "; ".join(state["gaps"])[:300])
+            self.store.data["current"] = None
+            self.store.log("failed", f"{step.id}: " + "; ".join(fields["gaps"])[:300])
+        self._record_attempt(step, state, None, list(record.get("files") or []), passed)
 
-        self._record_attempt(step, state, result, files, passed)
-
+    # ---------- follow-up rounds (bounded) ----------
     # ---------- follow-up rounds (bounded) ----------
     def _extend_with_followups(self) -> bool:
         """After the plan is done, turn AI-discovered items into new steps.
@@ -408,6 +764,18 @@ class Supervisor:
             item["consumed"] = True
         self.store.data["followup_rounds"] = rounds + 1
         self.store.save()
+        # A follow-up changes the plan; it is a new draft until the human
+        # approves the exact new file (plan hash).
+        try:
+            import json as _json
+            from . import intake
+            plan = _json.loads((self.project.dir / "plan.json").read_text(encoding="utf-8"))
+            intake.register_plan(self.project, plan)
+            self.store.set_phase("blocked", "follow-up plan needs human re-approval")
+            self.store.log("followup", "plan changed; approval required before execution")
+            return False
+        except Exception:  # noqa: BLE001 - legacy projects without a mission keep running
+            pass
         docs.changelog_entry(
             self.project,
             f"پیگیری خودکار — دور {rounds + 1}",
@@ -452,6 +820,7 @@ class Supervisor:
         result = executor.run_prompt(
             self.project, prompt, timeout=float(cfg.get("planner_timeout_s", 300))
         )
+        self.store.data["stats"].setdefault("executor_calls", 0)
         self.store.data["stats"]["executor_calls"] += 1
         usage = result.meta.get("usage") or {}
         if usage:
@@ -534,9 +903,12 @@ class Supervisor:
     def _record_attempt(self, step, state, result, files, passed: bool) -> None:
         """Write the attempt into CHANGELOG.md and refresh CHECKLIST.md."""
         try:
+            status = state.get("status") or ("passed" if passed else "failed")
             bullets: list[str] = []
             if passed and state.get("commit"):
                 bullets.append(f"کامیت: `{state['commit']}`")
+            elif status == STEPS_UNREVIEWED:
+                bullets.append("نتیجه: بدون بازبینی؛ شواهد برای بازبینی مجدد نگه داشته شد")
             elif not passed:
                 bullets.append("نتیجه: رد شد؛ به مرحلهٔ بعد نرفت")
             if state.get("duration_s") is not None:
@@ -552,9 +924,14 @@ class Supervisor:
                 bullets.append(f"یادداشت داور: {str(state['reason'])[:200]}")
             for gap in (state.get("gaps") or [])[:3]:
                 bullets.append(f"ایراد: {str(gap)[:200]}")
+            label = (
+                "قبول" if passed
+                else "بدون بازبینی" if status == STEPS_UNREVIEWED
+                else "رد"
+            )
             heading = (
                 f"{step.id} «{step.title}» — "
-                f"{'قبول' if passed else 'رد'} در تلاش {state['attempts']}"
+                f"{label} در تلاش {state.get('attempts', 0)}"
             )
             docs.changelog_entry(self.project, heading, bullets)
             docs.write_checklist(self.project, self.steps, self.store)

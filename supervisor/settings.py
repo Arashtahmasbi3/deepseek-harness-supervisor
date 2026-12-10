@@ -20,8 +20,7 @@ DEFAULTS = {
         "checklist": "CHECKLIST.md",
     },
     "judge": {
-        "enabled": True,
-        "require_model": True,
+        "enabled": True,        "require_model": True,
         "base_url": "http://127.0.0.1:11434",
         "model": "qwen3:4b",
         "num_ctx": 8192,
@@ -33,6 +32,7 @@ DEFAULTS = {
     },
     "executor": {
         "mode": "script",
+        "adapter": "headless",
         "dsh_command": "",
         "dsh_home": "",
         "permission_mode": "workspace-write",
@@ -40,11 +40,58 @@ DEFAULTS = {
         "session_mode": "per_project",
         "timeout_s": 1800,
     },
+    "watch": {
+        "enabled": False,
+        "require_ready": True,
+    },
+    "quality": {
+        "require_command_check": False,
+        "judge_high_confidence_veto": False,
+        "judge_veto_confidence": 0.8,
+    },
+    "correction": {
+        "enabled": False,
+        "max_attempts": 3,
+        "timeout_s": 300,
+        "producer": "",
+        "regression_commands": [],
+        "static_commands": [],
+        "security_commands": [],
+    },
+    "tests": {
+        "enabled": False,
+        "profile": "",
+        "required": [],
+        "allow_load": False,
+        "allow_network": False,
+        "isolated": False,
+        "commands": {},
+        "browser": {},
+    },
+    "release": {
+        "quality_gate": False,
+        "branch_per_step": False,
+        "allow_push": False,
+        "allow_merge": False,
+        "allow_deploy": False,
+    },
+    "reviewers": {
+        "enabled": False,
+        "domains": [],
+        "max_workers": 4,
+        "max_changed_files": 40,
+    },
+    "budget": {
+        "max_tokens": 0,
+        "max_cost_usd": 0.0,
+        "hard": True,
+    },
     "limits": {
         "max_attempts_per_step": 2,
         "max_total_minutes": 120,
         "max_executor_calls": 60,
         "max_judge_calls": 60,
+        "max_total_tokens": 0,
     },
     "git": {"enabled": True, "user_name": "supervisor", "user_email": "supervisor@local"},
     # followup: let the executor propose extra steps when it discovers leftovers.
@@ -81,10 +128,10 @@ def available_projects() -> list[str]:
 class Project:
     """One supervised project: config + plan + workspace + state."""
 
-    def __init__(self, name: str):
+    def __init__(self, name: str, root: Path | None = None):
         self.name = name
-        self.root = ROOT
-        self.dir = ROOT / "projects" / name
+        self.root = Path(root) if root else ROOT
+        self.dir = self.root / "projects" / name
         if not self.dir.is_dir():
             raise SystemExit(f"project not found: {self.dir}")
         config_path = self.dir / "config.json"

@@ -1,0 +1,7 @@
+﻿test_fixture_contains_initialize_status_and_assistant (tests.test_dsh_capabilities.TestDshFixtures) ... ok
+test_fixtures_have_no_obvious_secret (tests.test_dsh_capabilities.TestDshFixtures) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 2 tests in 0.004s
+System.Management.Automation.RemoteException
+OK

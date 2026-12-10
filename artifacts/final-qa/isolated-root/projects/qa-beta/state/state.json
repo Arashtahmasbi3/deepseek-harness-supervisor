@@ -1,0 +1,72 @@
+{
+  "project": "qa-beta",
+  "goal": "synthetic QA fixture",
+  "phase": "blocked",
+  "message": "منتظر تصمیم انسان",
+  "created_at": "2026-12-09T05:00:00+03:30",
+  "updated_at": "2026-12-09T05:30:00+03:30",
+  "current": "s2",
+  "steps": {
+    "s1": {
+      "id": "s1",
+      "title": "API اولیه",
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 0.9,
+      "gaps": [],
+      "checks": [],
+      "files": [],
+      "diff": "",
+      "commit": "abc1234",
+      "updated_at": "2026-12-09T05:30:00+03:30",
+      "finished_at": "2026-12-09T05:30:00+03:30"
+    },
+    "s2": {
+      "id": "s2",
+      "title": "API احراز هویت",
+      "status": "blocked",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 0,
+      "verdict": null,
+      "confidence": null,
+      "gaps": [],
+      "checks": [],
+      "files": [],
+      "diff": "",
+      "commit": null,
+      "updated_at": "2026-12-09T05:30:00+03:30",
+      "finished_at": null
+    }
+  },
+  "stats": {
+    "total_tokens": 10629,
+    "input_tokens": 1328,
+    "output_tokens": 531,
+    "cache_tokens": 5314,
+    "token_source": "dsh-session-incremental",
+    "executor_calls": 2,
+    "judge_calls": 1,
+    "blocked_events": 0
+  },
+  "counts": {
+    "total": 2,
+    "passed": 1,
+    "failed": 0,
+    "blocked": 0,
+    "pending": 1,
+    "running": 0,
+    "unreviewed": 0
+  },
+  "busy": null,
+  "review_pending": false,
+  "last_attempt": {
+    "id": "a-qa1",
+    "files": [],
+    "diff": "",
+    "checks": []
+  }
+}

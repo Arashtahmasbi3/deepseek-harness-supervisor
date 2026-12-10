@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from . import __version__
@@ -164,33 +165,54 @@ def cmd_status(args) -> int:
 
 
 def cmd_retry(args) -> int:
+    from .locks import ProjectBusy, ProjectLockManager
     from .state import STEPS_BLOCKED, STEPS_FAILED, STEPS_PENDING, Store
 
     project = Project(args.project)
     _raw, steps = load_plan(project)
-    store = Store(project.state_dir, project.name, project.goal_text(), steps)
-    if args.step:
-        if args.step not in store.data["steps"]:
-            print(f"unknown step: {args.step}")
-            return 1
-        targets = [args.step]
-    else:
-        targets = [
-            sid
-            for sid, s in store.data["steps"].items()
-            if s.get("status") in (STEPS_BLOCKED, STEPS_FAILED)
-        ]
-    for sid in targets:
-        step = store.data["steps"][sid]
-        step["status"] = STEPS_PENDING
-        step["attempts"] = 0
-        step["verdict"] = None
-        step["confidence"] = None
-        step["reason"] = ""
-        step["gaps"] = []
-        step["commit"] = None
-    store.data["phase"] = "running"
-    store.save()
+    manager = ProjectLockManager(root=getattr(project, "root", None))
+    try:
+        handle = manager.acquire(project, mode="retry")
+    except ProjectBusy as exc:
+        print(f"project is busy; retry refused:\n  {exc}")
+        return 3
+    try:
+        store = Store(project.state_dir, project.name, project.goal_text(), steps)
+        if args.step:
+            if args.step not in store.data["steps"]:
+                print(f"unknown step: {args.step}")
+                return 1
+            targets = [args.step]
+        else:
+            targets = [
+                sid
+                for sid, s in store.data["steps"].items()
+                if s.get("status") in (STEPS_BLOCKED, STEPS_FAILED)
+            ]
+        for sid in targets:
+            store.transition(
+                sid,
+                STEPS_PENDING,
+                attempts=0,
+                producer_attempts=0,
+                review_attempts=0,
+                verdict=None,
+                confidence=None,
+                reason="",
+                gaps=[],
+                commit=None,
+                last_attempt=None,
+                attempts_history=[],
+                review_pending=False,
+                blocked_reason="",
+                finished_at=None,
+                started_at=None,
+            )
+        store.data["phase"] = "running"
+        store.data["message"] = ""
+        store.save()
+    finally:
+        handle.release()
     print("بازگشایی شد: " + (", ".join(targets) if targets else "(هیچ)"))
     print("ادامه: python -m supervisor run --project " + project.name)
     return 0
@@ -205,10 +227,19 @@ def cmd_run(args) -> int:
         return 1
     if args.no_judge:
         project.cfg["judge"]["enabled"] = False
-    supervisor = Supervisor(project)
+    from .locks import ProjectBusy
+
+    try:
+        supervisor = Supervisor(project, lock=True, mode="run")
+    except ProjectBusy as exc:
+        print(f"[supervisor] پروژه در حال اجرا است؛ اجرای هم‌زمان مجاز نیست:\n  {exc}")
+        return 3
     print(f"[supervisor] project={project.name} executor={project.section('executor').get('mode')} "
           f"judge={project.section('judge').get('model')} steps={len(supervisor.steps)}")
-    supervisor.run()
+    ok = supervisor.run()
+    if not ok:
+        print(f"[supervisor] اجرا نشد: {supervisor.lock_error or 'lock unavailable'}")
+        return 3
     snap = supervisor.snapshot()
     print(f"\nphase={PHASE_FA.get(snap['phase'], snap['phase'])}  {snap.get('message', '')}")
     for step in snap["steps"].values():
@@ -233,8 +264,10 @@ def cmd_init(args) -> int:
         "plan_file": "plan.json",
         "workspace": "workspace",
         "state_dir": "state",
-        "executor": {"mode": mode},
+        "executor": {"mode": mode, "dsh_home": str(ROOT / "logs" / "dsh-home" / name)},
         "judge": {"enabled": True, "model": "qwen3:4b"},
+        "watch": {"enabled": False, "require_ready": True},
+        "quality": {"require_command_check": True, "judge_high_confidence_veto": True},
         "limits": {"max_attempts_per_step": 2, "max_total_minutes": 120},
     }
     (target / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -316,13 +349,111 @@ def _force_rmtree(path: Path) -> None:
     shutil.rmtree(path, onerror=onerror)
 
 
+def cmd_intake(args) -> int:
+    from . import intake
+
+    try:
+        if args.status:
+            if not args.project:
+                print("[intake] --status needs --project")
+                return 1
+            mission = intake.load(Project(args.project))
+            if not mission:
+                print("[intake] no mission for this project")
+                return 1
+            print(json.dumps(intake.summary(mission), ensure_ascii=False, indent=2))
+            return 0
+        if args.answer:
+            if not args.project:
+                print("[intake] --answer needs --project")
+                return 1
+            result = intake.add_answer(args.answer, args.project, use_llm=args.llm)
+        else:
+            text = args.text
+            if not text:
+                text = sys.stdin.read()
+            if not (text or "").strip():
+                print("[intake] یک هدف طبیعی وارد کن (--text یا stdin).")
+                return 1
+            result = intake.create(
+                text, project=args.project, use_llm=args.llm
+            )
+    except ValueError as exc:
+        print(f"[intake] {exc}")
+        return 1
+    mission = result["mission"]
+    print(json.dumps(intake.summary(mission), ensure_ascii=False, indent=2))
+    print(f"\n[intake] goal: {result['project'].goal_path}")
+    if mission["status"] == "needs_clarification":
+        print("[intake] ابهام/تناقض دارد؛ پاسخ بده و دوباره intake کن (--answer).")
+    print(f"[intake] برای تأیید: python -m supervisor approve --project {mission['project']} --goal")
+    return 0
+
+
+def cmd_approve(args) -> int:
+    from . import intake
+
+    if not args.goal and not args.plan:
+        print("[approve] یکی از --goal یا --plan را بده.")
+        return 1
+    try:
+        if args.goal:
+            mission = intake.approve_goal(args.project, version=args.version)
+            print(f"[approve] goal v{mission['current_goal_version']} تأیید شد.")
+        if args.plan:
+            mission = intake.approve_plan(args.project, version=args.version)
+            print(f"[approve] plan v{mission['current_plan_version']} تأیید شد.")
+    except ValueError as exc:
+        print(f"[approve] {exc}")
+        return 1
+    return 0
+
+
+def cmd_start(args) -> int:
+    """One command: goal intake -> goal approval -> draft plan -> approval gate."""
+    from . import intake, planner, preflight
+    from .plan import PlanInvalid
+
+    text = args.text or sys.stdin.read()
+    if not (text or "").strip():
+        print("[start] یک هدف طبیعی وارد کن (--text یا stdin).")
+        return 1
+    try:
+        created = intake.create(text, project=args.project, use_llm=args.llm)
+        mission = created["mission"]
+        if mission.get("status") == "needs_clarification":
+            print("[start] هدف ابهام دارد؛ اول پاسخ بده:")
+            print(json.dumps(intake.summary(mission), ensure_ascii=False, indent=2))
+            return 2
+        project = created["project"]
+        intake.approve_goal(project.name)
+        ready, detail = preflight.check(project.section("judge"))
+        if not ready:
+            print(f"[start] preflight failed: {detail}")
+            return 2
+        result = planner.build(project, rounds=args.rounds, from_raw=args.from_raw)
+        intake.register_plan(project, result["plan"])
+        print(json.dumps(intake.summary(intake.load(project) or {}), ensure_ascii=False, indent=2))
+        print(f"[start] plan draft ready; approve it with:")
+        print(f"  python -m supervisor approve --project {project.name} --plan")
+        return 0
+    except (ValueError, PlanInvalid) as exc:
+        print(f"[start] {exc}")
+        return 2
+
+
 def cmd_plan(args) -> int:
-    from . import planner, preflight
+    from . import intake, planner, preflight
 
     project = Project(args.project)
     if not project.goal_text():
         print("goal.md خالی است؛ اول هدف را بنویس.")
         return 1
+    mission = intake.load(project)
+    if mission and not mission.get("goal_approved"):
+        print("[plan] Goal تأیید نشده است؛ اول Goal را تأیید کن:")
+        print(f"  python -m supervisor approve --project {project.name} --goal")
+        return 2
     ready, detail = preflight.check(project.section("judge"))
     if not ready:
         print(f"[plan] preflight failed: {detail}")
@@ -330,8 +461,22 @@ def cmd_plan(args) -> int:
         return 2
     print(f"[plan] project={project.name}")
     print(f"[plan] goal: {project.goal_text().splitlines()[0][:100]}")
-    result = planner.build(project, rounds=args.rounds, from_raw=args.from_raw)
+    from .plan import PlanInvalid
+
+    try:
+        result = planner.build(project, rounds=args.rounds, from_raw=args.from_raw)
+    except PlanInvalid as exc:
+        print("[plan] پلن نامعتبر بود؛ فایل قبلی دست‌نخورده ماند:")
+        for error in exc.errors:
+            print("  - " + error)
+        return 2
     plan, cov = result["plan"], result["coverage"]
+    if mission:
+        mission = intake.register_plan(project, plan)
+        print(
+            f"[plan] draft v{mission.get('current_plan_version')} ثبت شد؛ "
+            f"برای اجرا تأیید لازم است: python -m supervisor approve --project {project.name} --plan"
+        )
     if result.get("unreviewed"):
         print("\n⚠ هشدار: داور در دسترس نبود؛ پلن بدون بازبینی اولاما ذخیره شد (unreviewed=true).")
 
@@ -370,21 +515,32 @@ def cmd_plan(args) -> int:
 
 
 def cmd_reset(args) -> int:
+    from .locks import ProjectBusy, ProjectLockManager
+
     project = Project(args.project)
+    manager = ProjectLockManager(root=getattr(project, "root", None))
+    try:
+        handle = manager.acquire(project, mode="reset")
+    except ProjectBusy as exc:
+        print(f"project is busy; reset refused:\n  {exc}")
+        return 3
     targets = [project.workspace, project.state_dir]
-    for target in targets:
-        try:
-            target.resolve().relative_to(project.dir.resolve())
-        except ValueError:
-            print(f"refusing to delete outside project dir: {target}")
+    try:
+        for target in targets:
+            try:
+                target.resolve().relative_to(project.dir.resolve())
+            except ValueError:
+                print(f"refusing to delete outside project dir: {target}")
+                return 1
+        if not args.yes:
+            print("این فرمان پوشهٔ کاری و وضعیت پروژه را پاک می‌کند. برای اجرا --yes اضافه کنید.")
             return 1
-    if not args.yes:
-        print("این فرمان پوشهٔ کاری و وضعیت پروژه را پاک می‌کند. برای اجرا --yes اضافه کنید.")
-        return 1
-    for target in targets:
-        if target.exists():
-            _force_rmtree(target)
-    project.ensure_dirs()
+        for target in targets:
+            if target.exists():
+                _force_rmtree(target)
+        project.ensure_dirs()
+    finally:
+        handle.release()
     print(f"reset done: {project.name}")
     return 0
 
@@ -466,6 +622,8 @@ def cmd_loop(args) -> int:
     print(loop_mod.render(summary))
     if args.dry:
         return 0
+    if summary.get("busy"):
+        return 3
     return 0 if summary.get("done") or summary.get("passed") else 2
 
 
@@ -536,6 +694,8 @@ def cmd_boot(args) -> int:
         kill_hosts=not args.no_kill,
         start_guard=not args.no_guard,
         start_watch=not args.no_watch,
+        start_scheduler=bool(args.scheduler),
+        scheduler_max_concurrency=args.scheduler_max_concurrency,
         guard_model=args.guard_model,
     )
 
@@ -556,6 +716,325 @@ def cmd_web(args) -> int:
     from .weblaunch import launch
 
     return launch(port=args.port, open_browser=not args.no_open)
+
+
+def cmd_rebuild_usage(args) -> int:
+    from .rebuild import run as rebuild_run
+
+    report = rebuild_run(apply=args.apply, db_path=Path(args.db) if args.db else None)
+    summary = report.get("summary") or {}
+    print(
+        f"[rebuild] applied={report.get('applied')} projects={summary.get('projects', 0)} "
+        f"rebuilt={summary.get('rebuilt', 0)} unknown={summary.get('unknown', 0)} "
+        f"errors={summary.get('errors', 0)}"
+    )
+    print(f"[rebuild] report: {report.get('md_report')}")
+    if not args.apply:
+        print("[rebuild] dry-run؛ برای نوشتن state ها --apply بده.")
+    return 0
+
+
+def cmd_scheduler(args) -> int:
+    from .scheduler import TaskScheduler
+
+    scheduler = TaskScheduler(
+        max_concurrency=args.max_concurrency,
+        backoff_base_s=args.backoff_base,
+        backoff_max_s=args.backoff_max,
+        stuck_after_s=args.stuck_after,
+    )
+    if args.pause:
+        scheduler.pause()
+        print("[scheduler] paused")
+        return 0
+    if args.resume:
+        scheduler.resume()
+        print("[scheduler] resumed")
+        return 0
+    if args.cancel:
+        ok = scheduler.cancel(args.cancel)
+        print(f"[scheduler] cancel {args.cancel}: {'ok' if ok else 'not cancellable'}")
+        return 0 if ok else 1
+    if args.enqueue:
+        try:
+            task = scheduler.enqueue(
+                args.enqueue,
+                priority=args.priority,
+                depends_on=args.depends_on or [],
+                max_attempts=args.max_attempts,
+                mode=args.mode,
+                force=args.force,
+            )
+        except ValueError as exc:
+            print(f"[scheduler] enqueue failed: {exc}")
+            return 1
+        if task.get("existing") or task.get("already_completed"):
+            print(f"[scheduler] task already exists: {task.get('id')} status={task.get('status')}")
+        else:
+            print(f"[scheduler] enqueued {task['id']} project={task['project']} priority={task['priority']}")
+    if args.status or not args.once and not args.watch:
+        print(json.dumps(scheduler.status(), ensure_ascii=False, indent=2))
+        return 0
+    if args.once:
+        scheduler.drain(timeout=args.timeout)
+        print(json.dumps(scheduler.status(), ensure_ascii=False, indent=2))
+        return 0
+    if args.watch:
+        print(f"[scheduler] watching queue every {args.interval}s (Ctrl+C to stop)")
+        try:
+            while True:
+                scheduler.tick()
+                time.sleep(max(1, args.interval))
+        except KeyboardInterrupt:
+            print("\n[scheduler] stopped")
+        return 0
+    return 0
+
+
+def cmd_correct(args) -> int:
+    from . import intake
+    from .correction import ClosedLoopCorrector
+    from .plan import load_plan
+    from .state import Store
+
+    project = Project(args.project)
+    block = intake.gate(project)
+    if block:
+        print(f"[correct] {block}")
+        return 2
+    _meta, steps = load_plan(project)
+    by_id = {step.id: step for step in steps}
+    store = Store(project.state_dir, project.name, project.goal_text(), steps)
+    step = by_id.get(args.step) if args.step else next(
+        (item for item in steps if store.step(item.id)["status"] in {"failed", "blocked"}),
+        steps[0] if steps else None,
+    )
+    if step is None:
+        print("[correct] step not found")
+        return 1
+    corrector = ClosedLoopCorrector(
+        project, step,
+        max_attempts=args.max_attempts,
+        timeout=args.timeout,
+        producer=args.producer,
+        session_id=args.session,
+        force=True,
+    )
+    result = corrector.run()
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("accepted") else 2
+
+
+def cmd_issues(args) -> int:
+    from .issues import IssueStore
+
+    store = IssueStore(Project(args.project))
+    print(json.dumps(store.all(args.status), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_revisions(args) -> int:
+    from .revision import RevisionStore
+
+    store = RevisionStore(Project(args.project))
+    items = store.for_step(args.step) if args.step else store.all()
+    print(json.dumps(items, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_test(args) -> int:
+    from .plan import load_plan
+    from .test_orchestrator import TestOrchestrator
+
+    project = Project(args.project)
+    _meta, steps = load_plan(project)
+    by_id = {step.id: step for step in steps}
+    step = by_id.get(args.step) if args.step else (steps[0] if steps else None)
+    files = [item.strip() for item in args.files.split(",") if item.strip()]
+    report = TestOrchestrator(project, step).run(
+        files=files or None, regression=not args.no_regression
+    )
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(f"[test] run={report['run_id']} profile={report.get('profile')} ok={report['ok']}")
+        for result in report["results"]:
+            print(f"  {result.get('suite'):<12} {result.get('status'):<10} "
+                  f"{str(result.get('reason') or '')[:80]}")
+        print(f"[test] report: {report['report_md']}")
+    return 0 if report.get("ok") else 2
+
+
+def cmd_release(args) -> int:
+    from .release import ReleaseError, ReleaseManager
+
+    project = Project(args.project)
+    manager = ReleaseManager(project)
+    try:
+        if args.prepare:
+            record = manager.prepare(args.task or "task", args.revision or "rev")
+            print(json.dumps(record, ensure_ascii=False, indent=2))
+            return 0
+        if args.commit:
+            quality = manager.quality_gate()
+            result = manager.commit(args.commit, args.task or "task",
+                                    args.revision or "rev", quality=quality)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        if args.rollback:
+            result = manager.rollback(args.rollback, approved=bool(args.approve))
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        print(json.dumps(manager.status(), ensure_ascii=False, indent=2))
+        return 0
+    except ReleaseError as exc:
+        print(f"[release] {exc}")
+        return 2
+
+
+def cmd_performance(args) -> int:
+    from .multiagent import PerformanceStore
+
+    store = PerformanceStore()
+    report = store.report(args.days)
+    if args.rank:
+        print(json.dumps(store.ranking(args.task_type), ensure_ascii=False, indent=2))
+    else:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    if args.write and args.project:
+        project = Project(args.project)
+        path = project.state_dir / f"performance-{args.days}d.md"
+        path.write_text("# Performance report\n\n```json\n" +
+                        json.dumps(report, ensure_ascii=False, indent=2) +
+                        "\n```\n", encoding="utf-8")
+        print(f"[performance] {path}")
+    return 0
+
+
+def cmd_budget(args) -> int:
+    from .multiagent import BudgetManager
+
+    print(json.dumps(BudgetManager(Project(args.project)).status(),
+                     ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_prompts(args) -> int:
+    from .prompts import PromptRegistry
+
+    project = Project(args.project)
+    registry = PromptRegistry(project)
+    if args.optimize and args.name:
+        failures = [item.strip() for item in args.optimize.split(",") if item.strip()]
+        print(json.dumps(registry.optimize(args.name, failures),
+                         ensure_ascii=False, indent=2))
+        return 0
+    if args.activate and args.name:
+        try:
+            record = registry.activate(args.name, args.activate, approved=bool(args.approve))
+        except (PermissionError, KeyError) as exc:
+            print(f"[prompts] {exc}")
+            return 2
+        print(json.dumps(record, ensure_ascii=False, indent=2))
+        return 0
+    print(json.dumps(registry.report(), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_team(args) -> int:
+    from .multiagent import ReviewBoard
+    from .plan import load_plan
+    from .state import Store
+
+    project = Project(args.project)
+    _meta, steps = load_plan(project)
+    step = next((item for item in steps if item.id == args.step), steps[0] if steps else None)
+    if step is None:
+        print("[team] no step")
+        return 1
+    store = Store(project.state_dir, project.name, project.goal_text(), steps)
+    state = store.step(step.id)
+    evidence = {
+        "checks": state.get("checks") or [],
+        "files": (state.get("last_attempt") or {}).get("files") or [],
+        "diff": (state.get("last_attempt") or {}).get("diff") or "",
+        "outside_scope": [],
+        "tests": (state.get("last_attempt") or {}).get("tests"),
+    }
+    board = ReviewBoard.from_config(project)
+    print(json.dumps(board.review(project, step, None, evidence, []),
+                     ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_agent(args) -> int:
+    import uuid
+    from .agent_comm import AgentCommunicationLayer
+    from .settings import Project
+    from . import intake
+
+    project = Project(args.project) if args.project else None
+    workspace = Path(project.workspace) if project else Path.cwd()
+    mission = intake.load(project) if project else None
+    mission_id = args.mission_id or (mission or {}).get("id") or (
+        f"mission-{project.name}" if project else "mission-cli"
+    )
+    task_id = args.task_id or "task-" + uuid.uuid4().hex[:10]
+    layer = AgentCommunicationLayer()
+    if args.capabilities:
+        print(json.dumps(layer.capabilities(), ensure_ascii=False, indent=2))
+        return 0
+    if args.select:
+        print(json.dumps(layer.select(task_type=args.task_type,
+                                      requires=[x for x in args.requires.split(",") if x],
+                                      preferred=args.producer), ensure_ascii=False, indent=2))
+        return 0
+    if args.history:
+        print(json.dumps(layer.history(args.session, limit=args.limit), ensure_ascii=False, indent=2))
+        return 0
+    if args.dlq:
+        print(json.dumps(layer.dead_letters(), ensure_ascii=False, indent=2))
+        return 0
+    if args.retry:
+        print(json.dumps(layer.retry(args.retry), ensure_ascii=False, indent=2))
+        return 0
+    if args.status:
+        if args.session:
+            print(json.dumps(layer.status(args.session), ensure_ascii=False, indent=2))
+        else:
+            print(json.dumps(layer.sessions.list(), ensure_ascii=False, indent=2))
+        return 0
+    if args.cancel:
+        ok = layer.cancel(args.session or args.cancel)
+        print(f"[agent] cancel: {'ok' if ok else 'not cancellable'}")
+        return 0 if ok else 1
+    if args.recover:
+        print(json.dumps(layer.recover(args.session or args.recover), ensure_ascii=False, indent=2))
+        return 0
+    if args.close:
+        layer.close(args.session or args.close)
+        print("[agent] closed")
+        return 0
+    config = dict(project.section("executor")) if project else {}
+    if args.dispatch:
+        result = layer.dispatch(
+            mission_id, task_id, args.dispatch, workspace=workspace,
+            producer=args.producer, requires=[x for x in args.requires.split(",") if x],
+            timeout=args.timeout, config=config, task_type=args.task_type,
+        )
+    elif args.message:
+        if not args.session:
+            print("[agent] --message needs --session")
+            return 1
+        result = layer.send_message(args.session, args.message, timeout=args.timeout,
+                                    task_id=task_id)
+    else:
+        print("[agent] one of --dispatch/--message/--status/--history/--cancel/--recover/--capabilities is required")
+        return 1
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if not args.keep and result.get("session_id"):
+        layer.close(result["session_id"])
+    return 0 if result.get("ok") else 2
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -616,6 +1095,29 @@ def build_parser() -> argparse.ArgumentParser:
     plan_cmd.add_argument("--from-raw", action="store_true", help="استفاده از آخرین خروجی ذخیره‌شدهٔ پلن‌ساز")
     plan_cmd.set_defaults(func=cmd_plan)
 
+    intake_cmd = sub.add_parser("intake", help="دریافت هدف طبیعی، ساخت Goal و سؤال‌های تکمیلی")
+    intake_cmd.add_argument("--text", default="", help="متن خام هدف؛ اگر خالی باشد از stdin خوانده می‌شود")
+    intake_cmd.add_argument("--project", default="", help="پروژهٔ موجود/جدید؛ خالی = ساخت خودکار")
+    intake_cmd.add_argument("--answer", default="", help="پاسخ تکمیلی به سؤال‌ها")
+    intake_cmd.add_argument("--status", action="store_true", help="نمایش mission پروژه")
+    intake_cmd.add_argument("--llm", action="store_true", help="استفاده از DeepSeek برای استخراج (اختیاری)")
+    intake_cmd.set_defaults(func=cmd_intake)
+
+    start_cmd = sub.add_parser("start", help="یک فرمان: هدف → Goal تأییدشده → پیش‌نویس Plan")
+    start_cmd.add_argument("--text", default="", help="متن خام هدف؛ اگر خالی باشد از stdin خوانده می‌شود")
+    start_cmd.add_argument("--project", default="", help="پروژهٔ موجود/جدید")
+    start_cmd.add_argument("--llm", action="store_true", help="استفاده از DeepSeek برای استخراج")
+    start_cmd.add_argument("--rounds", type=int, default=2)
+    start_cmd.add_argument("--from-raw", action="store_true")
+    start_cmd.set_defaults(func=cmd_start)
+
+    approve_cmd = sub.add_parser("approve", help="تأیید صریح Goal یا Plan (دروازهٔ اجرا)")
+    approve_cmd.add_argument("--project", required=True)
+    approve_cmd.add_argument("--goal", action="store_true")
+    approve_cmd.add_argument("--plan", action="store_true")
+    approve_cmd.add_argument("--version", type=int, default=0)
+    approve_cmd.set_defaults(func=cmd_approve)
+
     imp = sub.add_parser("import-chat", help="انتقال تاریخچهٔ سشن دسکتاپ به یک چت")
     imp.add_argument("--project", required=True)
     imp.add_argument("--session", default="")
@@ -636,15 +1138,131 @@ def build_parser() -> argparse.ArgumentParser:
     boot_cmd = sub.add_parser("boot", help="راه‌اندازی کامل: اولاما + نگهبان‌ها + مرورگر")
     boot_cmd.add_argument("--port", type=int, default=3080)
     boot_cmd.add_argument("--no-open", action="store_true")
-    boot_cmd.add_argument("--no-kill", action="store_true", help="هاست‌های دیگر DeepSeek Harness را نبند")
+    boot_cmd.add_argument("--no-kill", action="store_true", help="سازگاری قدیمی؛ در هر حالت میزبان‌های خارجی کشته نمی‌شوند")
     boot_cmd.add_argument("--no-guard", action="store_true", help="نگهبان ری‌استارت اولاما را بالا نیاور")
     boot_cmd.add_argument("--no-watch", action="store_true", help="ناظر خودکار پروژه‌ها را بالا نیاور")
+    boot_cmd.add_argument("--scheduler", action="store_true", help="زمان‌بند اجرای خودکار صف را (opt-in) بالا بیاور")
+    boot_cmd.add_argument("--scheduler-max-concurrency", type=int, default=1)
     boot_cmd.add_argument("--guard-model", default="qwen3:4b", help="مدل مورد انتظار نگهبان/داور")
     boot_cmd.set_defaults(func=cmd_boot)
 
     panel_cmd = sub.add_parser("panel", help="پنل زندهٔ فعالیت اولاما")
     panel_cmd.add_argument("--port", type=int, default=8771)
     panel_cmd.set_defaults(func=cmd_panel)
+
+    rebuild_cmd = sub.add_parser(
+        "rebuild-usage", help="بازسازی آمار توکن پروژه‌ها از Sessionهای DSH + migration تاریخچه"
+    )
+    rebuild_cmd.add_argument("--apply", action="store_true", help="نوشتن stats اصلاح‌شده در state.json")
+    rebuild_cmd.add_argument("--db", default="", help="مسیر telemetry.sqlite (پیش‌فرض logs/)")
+    rebuild_cmd.set_defaults(func=cmd_rebuild_usage)
+
+    sched_cmd = sub.add_parser("scheduler", help="صف و زمان‌بند اجرای پروژه‌ها")
+    sched_cmd.add_argument("--enqueue", default="", help="نام پروژه برای افزودن به صف")
+    sched_cmd.add_argument("--priority", type=int, default=0)
+    sched_cmd.add_argument("--depends-on", action="append", default=[], help="task id پیش‌نیاز (تکرارپذیر)")
+    sched_cmd.add_argument("--mode", default="run", choices=["run"])
+    sched_cmd.add_argument("--max-attempts", type=int, default=2)
+    sched_cmd.add_argument("--force", action="store_true", help="نادیده‌گرفتن dedupe برای task تکمیل‌شده")
+    sched_cmd.add_argument("--pause", action="store_true")
+    sched_cmd.add_argument("--resume", action="store_true")
+    sched_cmd.add_argument("--cancel", default="")
+    sched_cmd.add_argument("--status", action="store_true")
+    sched_cmd.add_argument("--once", action="store_true", help="اجرای صف تا خالی‌شدن ظرفیت فعلی")
+    sched_cmd.add_argument("--watch", action="store_true", help="حلقهٔ دائمی tick")
+    sched_cmd.add_argument("--interval", type=int, default=5)
+    sched_cmd.add_argument("--max-concurrency", type=int, default=1)
+    sched_cmd.add_argument("--backoff-base", type=float, default=5.0)
+    sched_cmd.add_argument("--backoff-max", type=float, default=300.0)
+    sched_cmd.add_argument("--stuck-after", type=float, default=180.0)
+    sched_cmd.add_argument("--timeout", type=float, default=300.0)
+    sched_cmd.set_defaults(func=cmd_scheduler)
+
+    agent_cmd = sub.add_parser("agent", help="ارتباط دوطرفه با Producer (DSH SDK / headless)")
+    agent_cmd.add_argument("--project", default="", help="پروژه برای workspace/mission/config")
+    agent_cmd.add_argument("--dispatch", default="", help="متن Task برای ارسال به Producer")
+    agent_cmd.add_argument("--message", default="", help="پیام جدید به Session فعال")
+    agent_cmd.add_argument("--session", default="", help="Session id")
+    agent_cmd.add_argument("--task-id", default="")
+    agent_cmd.add_argument("--mission-id", default="")
+    agent_cmd.add_argument("--producer", default="", help="dsh / headless / adapter name")
+    agent_cmd.add_argument("--requires", default="streaming,events")
+    agent_cmd.add_argument("--task-type", default="code", choices=["code", "long_running", "interactive", "self_correcting", "one_shot"])
+    agent_cmd.add_argument("--timeout", type=float, default=300.0)
+    agent_cmd.add_argument("--status", action="store_true")
+    agent_cmd.add_argument("--history", action="store_true")
+    agent_cmd.add_argument("--dlq", action="store_true", help="نمایش Dead Letter Queue")
+    agent_cmd.add_argument("--retry", default="", help="message_id برای retry")
+    agent_cmd.add_argument("--cancel", nargs="?", const="", default="")
+    agent_cmd.add_argument("--recover", nargs="?", const="", default="")
+    agent_cmd.add_argument("--close", nargs="?", const="", default="")
+    agent_cmd.add_argument("--capabilities", action="store_true")
+    agent_cmd.add_argument("--select", action="store_true")
+    agent_cmd.add_argument("--keep", action="store_true", help="Session/process را بعد از دستور باز نگه دار")
+    agent_cmd.add_argument("--limit", type=int, default=200)
+    agent_cmd.set_defaults(func=cmd_agent)
+
+    correct_cmd = sub.add_parser("correct", help="چرخهٔ خودکار اصلاح: Issue → Revision → Producer → Verify")
+    correct_cmd.add_argument("--project", required=True)
+    correct_cmd.add_argument("--step", default="")
+    correct_cmd.add_argument("--max-attempts", type=int, default=3)
+    correct_cmd.add_argument("--timeout", type=float, default=300.0)
+    correct_cmd.add_argument("--producer", default="")
+    correct_cmd.add_argument("--session", default="")
+    correct_cmd.set_defaults(func=cmd_correct)
+
+    issues_cmd = sub.add_parser("issues", help="نمایش Issueهای پروژه")
+    issues_cmd.add_argument("--project", required=True)
+    issues_cmd.add_argument("--status", default="")
+    issues_cmd.set_defaults(func=cmd_issues)
+
+    revisions_cmd = sub.add_parser("revisions", help="نمایش Revision Requestهای پروژه")
+    revisions_cmd.add_argument("--project", required=True)
+    revisions_cmd.add_argument("--step", default="")
+    revisions_cmd.set_defaults(func=cmd_revisions)
+
+    test_cmd = sub.add_parser("test", help="TestOrchestrator: انتخاب و اجرای تست‌های مرتبط + گزارش")
+    test_cmd.add_argument("--project", required=True)
+    test_cmd.add_argument("--step", default="")
+    test_cmd.add_argument("--files", default="", help="فایل‌های تغییرکرده (comma-separated)")
+    test_cmd.add_argument("--no-regression", action="store_true")
+    test_cmd.add_argument("--json", action="store_true")
+    test_cmd.set_defaults(func=cmd_test)
+
+    release_cmd = sub.add_parser("release", help="Branch/Commit/Rollback با Quality Gate و بدون Push خودکار")
+    release_cmd.add_argument("--project", required=True)
+    release_cmd.add_argument("--prepare", action="store_true")
+    release_cmd.add_argument("--commit", default="")
+    release_cmd.add_argument("--task", default="")
+    release_cmd.add_argument("--revision", default="")
+    release_cmd.add_argument("--rollback", default="")
+    release_cmd.add_argument("--approve", action="store_true", help="تأیید صریح rollback")
+    release_cmd.set_defaults(func=cmd_release)
+
+    perf_cmd = sub.add_parser("performance", help="گزارش عملکرد Agentها")
+    perf_cmd.add_argument("--project", default="")
+    perf_cmd.add_argument("--days", type=int, default=30)
+    perf_cmd.add_argument("--task-type", default="")
+    perf_cmd.add_argument("--rank", action="store_true")
+    perf_cmd.add_argument("--write", action="store_true")
+    perf_cmd.set_defaults(func=cmd_performance)
+
+    budget_cmd = sub.add_parser("budget", help="وضعیت بودجهٔ توکن/هزینه")
+    budget_cmd.add_argument("--project", required=True)
+    budget_cmd.set_defaults(func=cmd_budget)
+
+    prompts_cmd = sub.add_parser("prompts", help="نسخه‌ها/ارزیابی/بهبود Promptها")
+    prompts_cmd.add_argument("--project", required=True)
+    prompts_cmd.add_argument("--name", default="planner")
+    prompts_cmd.add_argument("--optimize", default="")
+    prompts_cmd.add_argument("--activate", default="")
+    prompts_cmd.add_argument("--approve", action="store_true")
+    prompts_cmd.set_defaults(func=cmd_prompts)
+
+    team_cmd = sub.add_parser("team", help="اجرای ReviewBoard تخصصی روی شواهد مرحله")
+    team_cmd.add_argument("--project", required=True)
+    team_cmd.add_argument("--step", default="")
+    team_cmd.set_defaults(func=cmd_team)
 
     proxy_cmd = sub.add_parser("proxy", help="proxy توکن‌شمار برای همهٔ کلاینت‌های اولاما")
     proxy_cmd.add_argument("--port", type=int, default=11435)
