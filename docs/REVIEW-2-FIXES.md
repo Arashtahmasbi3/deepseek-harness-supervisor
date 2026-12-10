@@ -75,6 +75,11 @@ The project started with the broken `add(a,b): return a-b`, DSH repaired it, ind
   - invalid hash exited 2; audit recorded user/time/commit.
   - evidence: `artifacts/review2/release-approval-user-test.txt`, `release-approval-audit.jsonl`.
 
+- Browser UI panel test:
+  - real Edge loaded `/live?token=read-ui`;
+  - project card showed `2 در صف` with no console errors;
+  - evidence: `artifacts/review2/panel-ui-user-test.json`, `panel-ui-queue.png`.
+
 ## Remaining gaps
 
 - Final 11-criterion fresh-project acceptance command and three consecutive Windows runs.

@@ -150,7 +150,7 @@
 
 ## ۴. چک‌لیست توسعه — P2
 
-- [x] Queue واقعی پنل؛ شاهد: `artifacts/review2/panel-queue-user-test.json` (HTTP 200، queue=2).
+- [x] Queue واقعی پنل؛ شاهد: `artifacts/review2/panel-queue-user-test.json` (HTTP 200، queue=2) و `panel-ui-user-test.json` (Edge UI، «۲ در صف»).
 - [ ] Firefox/WebKit.
 - [ ] axe-core.
 - [ ] baseline بصری تأییدشده.
