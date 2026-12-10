@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import sys
 import tempfile
@@ -249,6 +250,17 @@ class TestReview2(unittest.TestCase):
         code = cli.cmd_mark_ready(type("Args", (), {"project": "p"})())
         self.assertEqual(code, 0)
         self.assertTrue((root / "projects" / "p" / "state" / "READY-FOR-REVIEW").is_file())
+
+    def test_read_api_token_is_enforced(self):
+        from supervisor import ollama_panel
+        handler = object.__new__(ollama_panel.Handler)
+        with mock.patch.dict(os.environ, {"SUPERVISOR_PANEL_READ_TOKEN": "read"}, clear=False):
+            handler.headers = {"Host": "127.0.0.1:8771"}
+            self.assertFalse(handler._read_authorized({}))
+            self.assertFalse(handler._read_authorized({"token": ["bad"]}))
+            self.assertTrue(handler._read_authorized({"token": ["read"]}))
+            handler.headers = {"Host": "evil.example", "X-Panel-Token": "read"}
+            self.assertFalse(handler._read_authorized({}))
 
     def test_queue_pending_is_real(self):
         from supervisor import projects_api

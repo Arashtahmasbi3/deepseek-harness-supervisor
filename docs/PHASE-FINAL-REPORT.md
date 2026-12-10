@@ -12,9 +12,9 @@
 
 **Overall status: CONDITIONAL PASS — phase implementation complete, not unconditional production acceptance.**
 
-**Review-2 follow-up:** 10 findings were addressed on branch `fix/review-2`; see [REVIEW-2-FIXES.md](REVIEW-2-FIXES.md). Full suite after fixes: **215 tests OK**. Real CLI run (`python -m supervisor run`) with real DSH + qwen3:4b judge + git passed and committed `fe10d8d`.
+**Review-2 follow-up:** 10 findings were addressed on branch `fix/review-2`; see [REVIEW-2-FIXES.md](REVIEW-2-FIXES.md). Full suite after fixes: **216 tests OK**. Real CLI run (`python -m supervisor run`) with real DSH + qwen3:4b judge + git passed and committed `fe10d8d`.
 
-- Full test suite: **215 tests, OK, 0 failures, 0 skips** (`31.868s`).
+- Full test suite: **216 tests, OK, 0 failures, 0 skips** (`30.702s`).
 - Health E2E: **9/9 OK**, final line `سالم — کل زنجیره کار می‌کند`.
 - Real DSH SDK correction: **accepted** on a temporary bug project, same Session ID recorded.
 - Real DSH Session recovery: **same Session resumed after Supervisor layer restart**, prior string recalled.
@@ -168,7 +168,7 @@ Log: `artifacts/phase-tests/phase9.txt`.
 
 ```text
 python -m unittest discover -s tests -v
-Ran 215 tests in 31.868s
+Ran 216 tests in 30.702s
 OK
 
 python -m supervisor health --model qwen3:4b
@@ -223,7 +223,7 @@ Logs: `artifacts/review2/final-suite.txt`, `artifacts/review2/final-health.txt`.
 6. **Panel approval button** was not exercised in a browser; the HTTP API is tested. Queue count is still a placeholder `0`.
 7. **No full adversarial Docker escape/network test**; the fail-closed missing-Docker branch is tested.
 8. **Token cap** is implemented in `limits.max_total_tokens` and `_over_budget`, but no forced exhaustion test was run.
-9. **Final 11-criterion acceptance command and three consecutive Windows acceptance runs** were not implemented in this round. The 215-test suite, health, real correction and recovery prove major mechanics but not the complete fresh-project acceptance scenario.
+9. **Final 11-criterion acceptance command and three consecutive Windows acceptance runs** were not implemented in this round. The 216-test suite, health, real correction and recovery prove major mechanics but not the complete fresh-project acceptance scenario.
 10. No commit/push/merge was performed; all work is uncommitted and must be reviewed.
 
 ---

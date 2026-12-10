@@ -78,7 +78,7 @@
 ### ۱.۷ UI/API
 
 - [ ] `/api/projects` و `/api/live` خروجی 200 و schema درست.
-- [ ] `POST /api/approve` بدون token → 401.
+- [x] `POST /api/approve` بدون token → 401.
 - [ ] Origin/Host غیر loopback → رد.
 - [ ] پنل با ledger هم‌خوان باشد.
 - [x] شمارندهٔ صف واقعی باشد (control.queue_pending).
@@ -155,7 +155,7 @@
 - [ ] axe-core.
 - [ ] baseline بصری تأییدشده.
 - [x] پنل: queue واقعی (control.queue_pending).
-- [ ] token برای read APIها.
+- [x] token برای read APIها (SUPERVISOR_PANEL_READ_TOKEN؛ HTTP 401/200 تست شد).
 - [ ] visual failure → same Session.
 - [ ] release remote محلی + audit تأیید.
 - [ ] acceptance نهایی ۱۱ معیاره + سه Windows.
@@ -198,7 +198,7 @@ python -m supervisor release --project <name> --approve-hash <sha>
 2. crash پس از pass/pre-commit (end-to-end).
 3. acceptance نهایی ۱۱ معیاره روی پروژهٔ تازه.
 4. visual failure → same Session.
-5. queue واقعی + read API token.
+5. token cap exhaustion در Docker/container.
 6. Firefox/WebKit/axe/baseline.
 
 **وضعیت فعلی:** P0 تقریباً بسته؛ P1 نیمه‌باز؛ P2 تا حدی بسته (queue واقعی)؛ acceptance نهایی باز.

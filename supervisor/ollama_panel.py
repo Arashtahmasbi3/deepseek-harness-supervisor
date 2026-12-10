@@ -165,6 +165,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
         query = parse_qs(urlparse(self.path).query)
+        read_paths = {"/activity", "/status", "/api/projects", "/api/live", "/api/live/stream"}
+        if path in read_paths and not self._read_authorized(query):
+            self._json({"error": "unauthorized"}, status=401)
+            return
         project_name = (query.get("project") or [""])[0]
         project = projects_api.get_project(project_name) if project_name else None
         if path == "/activity":
@@ -227,6 +231,15 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._json({"ok": True, "project": project, "kind": kind,
                     "mission": intake.summary(mission)})
+
+    def _read_authorized(self, query: dict | None = None) -> bool:
+        expected = os.environ.get("SUPERVISOR_PANEL_READ_TOKEN") or ""
+        if not expected:
+            return True
+        query = query or {}
+        supplied = self.headers.get("X-Panel-Token") or (query.get("token") or [""])[0]
+        host = (self.headers.get("Host") or "").split(":")[0].strip("[]")
+        return bool(supplied) and supplied == expected and host in {"127.0.0.1", "localhost", "::1"}
 
     def _authorized(self) -> bool:
         expected = os.environ.get("SUPERVISOR_PANEL_TOKEN") or ""

@@ -309,6 +309,12 @@
     if(!S.project) return url;
     return url + (url.includes('?')?'&':'?') + 'project=' + encodeURIComponent(S.project);
   }
+  const READ_TOKEN=(new URLSearchParams(location.search).get('token')||localStorage.getItem('panelReadToken')||'');
+  if(READ_TOKEN) localStorage.setItem('panelReadToken',READ_TOKEN);
+  function withReadToken(url){
+    if(!READ_TOKEN) return url;
+    return url + (url.includes('?')?'&':'?') + 'token=' + encodeURIComponent(READ_TOKEN);
+  }
   const S = {data:null, range:60, paused:false, error:null, series:null, es:null, pollTimer:null, mode:'idle', project:'', projects:[]};
 
   /* ---------- canvas ---------- */
@@ -764,7 +770,7 @@
   }
   async function seed(){
     try{
-      const res=await fetch(withProject(`/api/live?seconds=${S.range}`),{cache:'no-store'});
+      const res=await fetch(withReadToken(withProject(`/api/live?seconds=${S.range}`)),{cache:'no-store'});
       if(!res.ok) throw new Error('HTTP '+res.status);
       const d=await res.json();
       S.data=d;
@@ -782,7 +788,7 @@
   }
   async function loadProjects(){
     try{
-      const res=await fetch('/api/projects',{cache:'no-store'});
+      const res=await fetch(withReadToken('/api/projects'),{cache:'no-store'});
       if(!res.ok) throw new Error('HTTP '+res.status);
       const data=await res.json();
       S.projects=data.projects||[];
@@ -813,7 +819,7 @@
   async function pollOnce(){
     if(S.paused) return;
     try{
-      const res=await fetch(withProject(`/api/live?seconds=${S.range}`),{cache:'no-store'});
+      const res=await fetch(withReadToken(withProject(`/api/live?seconds=${S.range}`)),{cache:'no-store'});
       if(!res.ok) throw new Error('HTTP '+res.status);
       const d=await res.json();
       S.data=d;
@@ -839,7 +845,7 @@
     stopUpdates();
     if(!window.EventSource){ startPolling(); return; }
     try{
-      const es=new EventSource(withProject('/api/live/stream'));
+      const es=new EventSource(withReadToken(withProject('/api/live/stream')));
       S.es=es;
       es.onopen=()=>setLive('sse');
       es.onmessage=(ev)=>{

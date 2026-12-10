@@ -174,6 +174,10 @@ python -m supervisor web  --port 3080     # فقط رابط وب (بدون watch
 python -m supervisor panel --port 8771
 ```
 
+اگر `SUPERVISOR_PANEL_READ_TOKEN` تنظیم شود، `/api/projects`، `/api/live`،
+`/api/live/stream`، `/activity` و `/status` فقط با `X-Panel-Token` یا `?token=`
+پاسخ می‌دهند؛ UI توکن را از `?token=` می‌گیرد و در localStorage نگه می‌دارد.
+
 - `http://127.0.0.1:8771/` — جدول رویدادهای داور
 - `http://127.0.0.1:8771/live` — داشبورد زنده + انتخاب پروژه: EEG، ECG، Task Manager، KPI، وضعیت Producer/Judge و export
 - `http://127.0.0.1:8771/api/projects` — وضعیت واقعی هر پروژه از `state.json` + Session/usage همان پروژه
