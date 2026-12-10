@@ -207,5 +207,17 @@ class ReleaseManager:
         exists = self.git("cat-file", "-e", f"{commit}^{{commit}}")
         if exists.returncode != 0:
             raise ReleaseError(f"commit not found: {commit}")
+        import getpass
+        record = {
+            "ts": _iso(), "commit": commit, "approved_by": getpass.getuser(),
+            "pushed": False, "action": "publish-approved",
+        }
+        try:
+            audit = self.state / "release-approvals.jsonl"
+            with audit.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
         return {"ok": True, "commit": commit, "pushed": False,
-                "instruction": "human may now push the approved commit"}
+                "instruction": "human may now push the approved commit",
+                "audit": record}

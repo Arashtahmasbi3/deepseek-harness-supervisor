@@ -3,7 +3,7 @@
 **Branch:** `fix/review-2`  
 **Base:** `f4b8a0c`  
 **Date:** 2026-12-10  
-**Test count:** 218 tests OK, 0 failures, 0 skips  
+**Test count:** 219 tests OK, 0 failures, 0 skips  
 **Real CLI E2E:** `python -m supervisor run` passed with real DSH + judge + git, commit `fe10d8d`.
 
 | # | Finding | Fix | Evidence |
@@ -57,7 +57,7 @@ The project started with the broken `add(a,b): return a-b`, DSH repaired it, ind
   - `dsh_session=session-f7c669442e1f42ed`; step b `session_continued=true`.
   - evidence: `artifacts/review2/two-step-session-result.json`.
 - Local Windows CI-equivalent validation:
-  - full suite 217 OK;
+  - full suite 219 OK;
   - `python -m supervisor validate --project demo` and `market-x8` both exit 0.
   - evidence: `artifacts/review2/ci-local-demo.txt`, `ci-local-market.txt`.
 - Token-cap user test:
@@ -68,15 +68,20 @@ The project started with the broken `add(a,b): return a-b`, DSH repaired it, ind
   - the real Playwright failure (`expected 80992...`, `actual 50079...`) is converted to a high-severity `visual` correction issue with hash/reason.
   - evidence: `artifacts/review2/visual-failure-feedback.json`.
   - Real closed loop: Playwright visual fail → correction prompt with hash → fake Producer restores CSS → Playwright passes → accepted.
-  - evidence: rtifacts/review2/visual-closed-loop.json; session session-2ba29af48c454a2d.
+  - evidence: `artifacts/review2/visual-closed-loop.json`; session `session-2ba29af48c454a2d`.
+
+- Publish approval user test:
+  - real CLI `release --approve-hash` returned `ok=true`, `pushed=false`;
+  - invalid hash exited 2; audit recorded user/time/commit.
+  - evidence: `artifacts/review2/release-approval-user-test.txt`, `release-approval-audit.jsonl`.
 
 ## Remaining gaps
 
 - Final 11-criterion fresh-project acceptance command and three consecutive Windows runs.
 - Windows GitHub Actions not executed here.
-- Visual-failure feedback to the same Session is not closed end-to-end.
-- Panel queue count still placeholder `0`.
-- Full Docker/container escape and token-exhaustion tests not run.
+- Visual correction closed loop used a controlled fake Producer, not a real DSH Session.
+- Full Docker/container escape test.
+- Firefox/WebKit/axe/approved visual baselines.
 - Existing projects without `dsh_home` may still use shared home.
 
 **This is a fix report, not a blanket production acceptance.**

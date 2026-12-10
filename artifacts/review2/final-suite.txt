@@ -164,6 +164,7 @@ test_retry_with_backoff (test_scheduler.TestScheduler) ... ok
 test_stuck_recovery_with_dead_owner (test_scheduler.TestScheduler) ... ok
 test_branch_commit_and_no_auto_release (test_security_release.TestRelease) ... ok
 test_commit_refused_without_quality_gate (test_security_release.TestRelease) ... ok
+test_publish_requires_exact_hash_and_is_audited (test_security_release.TestRelease) ... ok
 test_rollback_requires_approval (test_security_release.TestRelease) ... ok
 test_allowlist_rejects_unknown_executable (test_security_release.TestSecurity) ... ok
 test_run_command_logs (test_security_release.TestSecurity) ... ok
@@ -218,7 +219,7 @@ test_blocked_step_stops_the_observer (test_watch.TestOpenStep) ... ok
 test_reads_state_without_writing (test_watch.TestOpenStep) ... ok
 System.Management.Automation.RemoteException
 ----------------------------------------------------------------------
-Ran 218 tests in 31.551s
+Ran 219 tests in 31.142s
 System.Management.Automation.RemoteException
 OK
   drafting plan with DeepSeek ...

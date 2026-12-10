@@ -110,6 +110,17 @@ class TestRelease(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual((self.ws / "app.py").read_text(encoding="utf-8").strip(), "x = 1")
 
+    def test_publish_requires_exact_hash_and_is_audited(self):
+        manager = ReleaseManager(self.project)
+        sha = manager.git("rev-parse", "HEAD").stdout.strip()
+        with self.assertRaises(ReleaseError):
+            manager.publish_check(sha, approved=True, approved_commit="different")
+        result = manager.publish_check(sha, approved=True, approved_commit=sha)
+        self.assertTrue(result["ok"])
+        self.assertFalse(result["pushed"])
+        audit = self.project_dir / "state" / "release-approvals.jsonl"
+        self.assertIn(sha, audit.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
