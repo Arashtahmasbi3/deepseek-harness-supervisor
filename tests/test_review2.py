@@ -251,6 +251,21 @@ class TestReview2(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertTrue((root / "projects" / "p" / "state" / "READY-FOR-REVIEW").is_file())
 
+    def test_invalid_state_transition_is_rejected(self):
+        from supervisor.state import StateTransitionError, Store
+        root = Path(tempfile.mkdtemp(prefix="r2-state-"))
+        project = make_project(root)
+        (project.dir / "plan.json").write_text(json.dumps({"steps": [
+            {"id": "s1", "title": "t", "instruction": "i",
+             "acceptance": [], "checks": []}
+        ]}), encoding="utf-8")
+        from supervisor.plan import load_plan
+        steps = load_plan(project)[1]
+        store = Store(project.state_dir, project.name, project.goal_text(), steps)
+        store.transition("s1", "passed", reason="legacy")
+        with self.assertRaises(StateTransitionError):
+            store.transition("s1", "running", reason="illegal resume")
+
     def test_visual_failure_becomes_a_correction_issue(self):
         corrector = object.__new__(ClosedLoopCorrector)
         issues = corrector._test_issues({"tests": {"results": [{

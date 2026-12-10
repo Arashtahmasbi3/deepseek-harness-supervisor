@@ -14,6 +14,20 @@ STEPS_PASSED = "passed"
 STEPS_FAILED = "failed"
 STEPS_BLOCKED = "blocked"
 STEPS_UNREVIEWED = "unreviewed"
+ALLOWED_TRANSITIONS = {
+    STEPS_PENDING: {STEPS_RUNNING, STEPS_FAILED, STEPS_BLOCKED, STEPS_PENDING,
+                     STEPS_PASSED, STEPS_UNREVIEWED},
+    STEPS_RUNNING: {STEPS_RUNNING, STEPS_PASSED, STEPS_FAILED, STEPS_BLOCKED,
+                    STEPS_UNREVIEWED, STEPS_PENDING},
+    STEPS_FAILED: {STEPS_RUNNING, STEPS_FAILED, STEPS_BLOCKED, STEPS_PENDING},
+    STEPS_UNREVIEWED: {STEPS_RUNNING, STEPS_UNREVIEWED, STEPS_BLOCKED, STEPS_PENDING},
+    STEPS_BLOCKED: {STEPS_PENDING, STEPS_RUNNING, STEPS_BLOCKED},
+    STEPS_PASSED: {STEPS_PENDING, STEPS_PASSED},
+}
+
+
+class StateTransitionError(ValueError):
+    pass
 
 
 def now() -> str:
@@ -271,6 +285,12 @@ class Store:
             step = self.data.get("steps", {}).get(step_id)
             if not isinstance(step, dict):
                 return None
+            current = step.get("status") or STEPS_PENDING
+            allowed = ALLOWED_TRANSITIONS.get(current)
+            if allowed is not None and status not in allowed:
+                raise StateTransitionError(
+                    f"invalid step transition {step_id}: {current} -> {status}"
+                )
             step["status"] = status
             step["status_changed_at"] = now()
             for key, value in fields.items():

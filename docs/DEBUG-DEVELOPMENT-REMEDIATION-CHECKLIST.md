@@ -110,7 +110,7 @@
 - [x] crash `running` بدون evidence → failed/retry.
 - [x] crash پس از checks pass و قبل از commit (recovery کاربری CLI).
 - [ ] idempotency retry با duplicate command.
-- [ ] state transition validator برای from→toهای غیرمجاز.
+- [x] state transition validator برای from→toهای غیرمجاز (StateTransitionError).
 
 **شاهد:** `tests/test_review2.py::test_interrupted_step_with_evidence_is_re_reviewed`; `docs/STATE-MACHINE.md`.
 

@@ -3,7 +3,7 @@
 **Branch:** `fix/review-2`  
 **Base:** `f4b8a0c`  
 **Date:** 2026-12-10  
-**Test count:** 219 tests OK, 0 failures, 0 skips  
+**Test count:** 220 tests OK, 0 failures, 0 skips  
 **Real CLI E2E:** `python -m supervisor run` passed with real DSH + judge + git, commit `fe10d8d`.
 
 | # | Finding | Fix | Evidence |
