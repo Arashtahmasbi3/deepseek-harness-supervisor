@@ -1,0 +1,450 @@
+{
+  "state": {
+    "project": "review2-two",
+    "goal": "# two steps",
+    "phase": "done",
+    "message": "همه مراحل تأیید شدند",
+    "created_at": "2026-12-11T02:41:32+03:30",
+    "updated_at": "2026-12-11T02:42:02+03:30",
+    "started_at": "2026-12-11T02:41:32+03:30",
+    "finished_at": "2026-12-11T02:42:02+03:30",
+    "current": null,
+    "busy": null,
+    "steps": {
+      "a": {
+        "id": "a",
+        "title": "Create A",
+        "instruction": "Create a.txt containing exactly A. Do not create other files.",
+        "acceptance": [
+          "a.txt is A"
+        ],
+        "status": "passed",
+        "attempts": 1,
+        "producer_attempts": 1,
+        "review_attempts": 1,
+        "verdict": "pass",
+        "confidence": 1.0,
+        "reason": "داور خاموش است",
+        "gaps": [],
+        "checks": [
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`python -c \"from pathlib import Path; assert Path('a.txt').read_text()=='A'\"` exit=0 (expected 0); "
+          }
+        ],
+        "started_at": "2026-12-11T02:41:32+03:30",
+        "finished_at": "2026-12-11T02:41:50+03:30",
+        "status_changed_at": "2026-12-11T02:41:50+03:30",
+        "commit": null,
+        "duration_s": 0.0,
+        "executor_exit": 0,
+        "last_attempt": {
+          "attempt_id": "a-9a7d5c70e9",
+          "role": "producer",
+          "ts": "2026-12-11T02:41:50+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 0.0,
+          "mode": "agent",
+          "output": "Created `a.txt` in the workspace containing exactly the single byte `A` (ASCII 65, no trailing newline). No other files were created.\n\nCommands run:\n- `Get-ChildItem -Force` — confirmed the workspace started empty.\n- A verification command reading `a.txt` bytes and listing the directory — reported `Bytes: 65`, `Length: 1`, `Content: [A]`, and `a.txt` as the only file.\n\nCHECKLIST: none",
+          "error": "",
+          "session_id": "session-f7c669442e1f42ed",
+          "session_continued": false,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`python -c \"from pathlib import Path; assert Path('a.txt').read_text()=='A'\"` exit=0 (expected 0); "
+            }
+          ],
+          "files": [
+            "supervisor/security.py",
+            "artifacts/review2/two-dsh-home/",
+            "artifacts/review2/two-dsh-home2/",
+            "artifacts/review2/two-step-run.txt",
+            "projects/review2-two/"
+          ],
+          "diff": "supervisor/security.py | 33 +++++++++++++++++++++++++++++++--\n 1 file changed, 31 insertions(+), 2 deletions(-)",
+          "usage": {
+            "input": 178,
+            "output": 101,
+            "cache_read": 10240,
+            "cache_write": 0,
+            "total": 10519
+          },
+          "verdict": "pass",
+          "confidence": 1.0,
+          "reason": "داور خاموش است",
+          "gaps": [],
+          "commit": null,
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-11T02:41:50+03:30"
+        },
+        "attempts_history": [
+          {
+            "attempt_id": "a-9a7d5c70e9",
+            "role": "producer",
+            "ts": "2026-12-11T02:41:50+03:30",
+            "producer_attempts": 1,
+            "producer_ok": true,
+            "exit_code": 0,
+            "duration_s": 0.0,
+            "mode": "agent",
+            "output": "Created `a.txt` in the workspace containing exactly the single byte `A` (ASCII 65, no trailing newline). No other files were created.\n\nCommands run:\n- `Get-ChildItem -Force` — confirmed the workspace started empty.\n- A verification command reading `a.txt` bytes and listing the directory — reported `Bytes: 65`, `Length: 1`, `Content: [A]`, and `a.txt` as the only file.\n\nCHECKLIST: none",
+            "error": "",
+            "session_id": "session-f7c669442e1f42ed",
+            "session_continued": false,
+            "session_recovered": false,
+            "checks": [
+              {
+                "name": "command",
+                "ok": true,
+                "detail": "`python -c \"from pathlib import Path; assert Path('a.txt').read_text()=='A'\"` exit=0 (expected 0); "
+              }
+            ],
+            "files": [
+              "supervisor/security.py",
+              "artifacts/review2/two-dsh-home/",
+              "artifacts/review2/two-dsh-home2/",
+              "artifacts/review2/two-step-run.txt",
+              "projects/review2-two/"
+            ],
+            "diff": "supervisor/security.py | 33 +++++++++++++++++++++++++++++++--\n 1 file changed, 31 insertions(+), 2 deletions(-)",
+            "usage": {
+              "input": 178,
+              "output": 101,
+              "cache_read": 10240,
+              "cache_write": 0,
+              "total": 10519
+            }
+          },
+          {
+            "attempt_id": "a-9a7d5c70e9",
+            "role": "producer",
+            "ts": "2026-12-11T02:41:50+03:30",
+            "producer_attempts": 1,
+            "producer_ok": true,
+            "exit_code": 0,
+            "duration_s": 0.0,
+            "mode": "agent",
+            "output": "Created `a.txt` in the workspace containing exactly the single byte `A` (ASCII 65, no trailing newline). No other files were created.\n\nCommands run:\n- `Get-ChildItem -Force` — confirmed the workspace started empty.\n- A verification command reading `a.txt` bytes and listing the directory — reported `Bytes: 65`, `Length: 1`, `Content: [A]`, and `a.txt` as the only file.\n\nCHECKLIST: none",
+            "error": "",
+            "session_id": "session-f7c669442e1f42ed",
+            "session_continued": false,
+            "session_recovered": false,
+            "checks": [
+              {
+                "name": "command",
+                "ok": true,
+                "detail": "`python -c \"from pathlib import Path; assert Path('a.txt').read_text()=='A'\"` exit=0 (expected 0); "
+              }
+            ],
+            "files": [
+              "supervisor/security.py",
+              "artifacts/review2/two-dsh-home/",
+              "artifacts/review2/two-dsh-home2/",
+              "artifacts/review2/two-step-run.txt",
+              "projects/review2-two/"
+            ],
+            "diff": "supervisor/security.py | 33 +++++++++++++++++++++++++++++++--\n 1 file changed, 31 insertions(+), 2 deletions(-)",
+            "usage": {
+              "input": 178,
+              "output": 101,
+              "cache_read": 10240,
+              "cache_write": 0,
+              "total": 10519
+            },
+            "verdict": "pass",
+            "confidence": 1.0,
+            "reason": "داور خاموش است",
+            "gaps": [],
+            "commit": null,
+            "passed": true,
+            "machine_ok": true,
+            "advisor": [],
+            "status": "passed",
+            "reviewed_at": "2026-12-11T02:41:50+03:30"
+          }
+        ],
+        "review_pending": false,
+        "blocked_reason": "",
+        "session_continued": false,
+        "aspects": [],
+        "tokens_in": 178,
+        "tokens_out": 101,
+        "tokens_total": 10519,
+        "advisor": []
+      },
+      "b": {
+        "id": "b",
+        "title": "Create B",
+        "instruction": "Create b.txt containing exactly B. Do not create other files.",
+        "acceptance": [
+          "b.txt is B"
+        ],
+        "status": "passed",
+        "attempts": 1,
+        "producer_attempts": 1,
+        "review_attempts": 1,
+        "verdict": "pass",
+        "confidence": 1.0,
+        "reason": "داور خاموش است",
+        "gaps": [],
+        "checks": [
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`python -c \"from pathlib import Path; assert Path('b.txt').read_text()=='B'\"` exit=0 (expected 0); "
+          }
+        ],
+        "started_at": "2026-12-11T02:41:50+03:30",
+        "finished_at": "2026-12-11T02:42:02+03:30",
+        "status_changed_at": "2026-12-11T02:42:02+03:30",
+        "commit": null,
+        "duration_s": 0.0,
+        "executor_exit": 0,
+        "last_attempt": {
+          "attempt_id": "a-456ef0c1f8",
+          "role": "producer",
+          "ts": "2026-12-11T02:42:02+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 0.0,
+          "mode": "agent",
+          "output": "Created `b.txt` in the workspace containing exactly the single byte `B` (ASCII 66, no trailing newline). The existing `a.txt` was left untouched and no other files were created.\n\nCommands run:\n- A verification command reading `b.txt` bytes and listing the directory — reported `Bytes: 66`, `Length: 1`, `Content: [B]`, with `a.txt` and `b.txt` as the only files present.\n\nCHECKLIST: none",
+          "error": "",
+          "session_id": "session-f7c669442e1f42ed",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`python -c \"from pathlib import Path; assert Path('b.txt').read_text()=='B'\"` exit=0 (expected 0); "
+            }
+          ],
+          "files": [
+            "supervisor/security.py",
+            "artifacts/review2/two-dsh-home/",
+            "artifacts/review2/two-dsh-home2/",
+            "artifacts/review2/two-step-run.txt",
+            "projects/review2-two/"
+          ],
+          "diff": "supervisor/security.py | 33 +++++++++++++++++++++++++++++++--\n 1 file changed, 31 insertions(+), 2 deletions(-)",
+          "usage": {
+            "input": 209,
+            "output": 101,
+            "cache_read": 11136,
+            "cache_write": 0,
+            "total": 11446
+          },
+          "verdict": "pass",
+          "confidence": 1.0,
+          "reason": "داور خاموش است",
+          "gaps": [],
+          "commit": null,
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-11T02:42:02+03:30"
+        },
+        "attempts_history": [
+          {
+            "attempt_id": "a-456ef0c1f8",
+            "role": "producer",
+            "ts": "2026-12-11T02:42:02+03:30",
+            "producer_attempts": 1,
+            "producer_ok": true,
+            "exit_code": 0,
+            "duration_s": 0.0,
+            "mode": "agent",
+            "output": "Created `b.txt` in the workspace containing exactly the single byte `B` (ASCII 66, no trailing newline). The existing `a.txt` was left untouched and no other files were created.\n\nCommands run:\n- A verification command reading `b.txt` bytes and listing the directory — reported `Bytes: 66`, `Length: 1`, `Content: [B]`, with `a.txt` and `b.txt` as the only files present.\n\nCHECKLIST: none",
+            "error": "",
+            "session_id": "session-f7c669442e1f42ed",
+            "session_continued": true,
+            "session_recovered": false,
+            "checks": [
+              {
+                "name": "command",
+                "ok": true,
+                "detail": "`python -c \"from pathlib import Path; assert Path('b.txt').read_text()=='B'\"` exit=0 (expected 0); "
+              }
+            ],
+            "files": [
+              "supervisor/security.py",
+              "artifacts/review2/two-dsh-home/",
+              "artifacts/review2/two-dsh-home2/",
+              "artifacts/review2/two-step-run.txt",
+              "projects/review2-two/"
+            ],
+            "diff": "supervisor/security.py | 33 +++++++++++++++++++++++++++++++--\n 1 file changed, 31 insertions(+), 2 deletions(-)",
+            "usage": {
+              "input": 209,
+              "output": 101,
+              "cache_read": 11136,
+              "cache_write": 0,
+              "total": 11446
+            }
+          },
+          {
+            "attempt_id": "a-456ef0c1f8",
+            "role": "producer",
+            "ts": "2026-12-11T02:42:02+03:30",
+            "producer_attempts": 1,
+            "producer_ok": true,
+            "exit_code": 0,
+            "duration_s": 0.0,
+            "mode": "agent",
+            "output": "Created `b.txt` in the workspace containing exactly the single byte `B` (ASCII 66, no trailing newline). The existing `a.txt` was left untouched and no other files were created.\n\nCommands run:\n- A verification command reading `b.txt` bytes and listing the directory — reported `Bytes: 66`, `Length: 1`, `Content: [B]`, with `a.txt` and `b.txt` as the only files present.\n\nCHECKLIST: none",
+            "error": "",
+            "session_id": "session-f7c669442e1f42ed",
+            "session_continued": true,
+            "session_recovered": false,
+            "checks": [
+              {
+                "name": "command",
+                "ok": true,
+                "detail": "`python -c \"from pathlib import Path; assert Path('b.txt').read_text()=='B'\"` exit=0 (expected 0); "
+              }
+            ],
+            "files": [
+              "supervisor/security.py",
+              "artifacts/review2/two-dsh-home/",
+              "artifacts/review2/two-dsh-home2/",
+              "artifacts/review2/two-step-run.txt",
+              "projects/review2-two/"
+            ],
+            "diff": "supervisor/security.py | 33 +++++++++++++++++++++++++++++++--\n 1 file changed, 31 insertions(+), 2 deletions(-)",
+            "usage": {
+              "input": 209,
+              "output": 101,
+              "cache_read": 11136,
+              "cache_write": 0,
+              "total": 11446
+            },
+            "verdict": "pass",
+            "confidence": 1.0,
+            "reason": "داور خاموش است",
+            "gaps": [],
+            "commit": null,
+            "passed": true,
+            "machine_ok": true,
+            "advisor": [],
+            "status": "passed",
+            "reviewed_at": "2026-12-11T02:42:02+03:30"
+          }
+        ],
+        "review_pending": false,
+        "blocked_reason": "",
+        "session_continued": true,
+        "aspects": [],
+        "tokens_in": 209,
+        "tokens_out": 101,
+        "tokens_total": 11446,
+        "advisor": []
+      }
+    },
+    "stats": {
+      "executor_calls": 2,
+      "judge_calls": 0,
+      "blocked_events": 0,
+      "input_tokens": 387,
+      "output_tokens": 202,
+      "cache_tokens": 21376,
+      "total_tokens": 21965
+    },
+    "ledger": [
+      {
+        "ts": "2026-12-11T02:41:32+03:30",
+        "kind": "lock",
+        "text": "run 14b388a272ef46459e26a9c2ac9e4c37 acquired project lock"
+      },
+      {
+        "ts": "2026-12-11T02:41:32+03:30",
+        "kind": "docs",
+        "text": "ساخته شد: master-prompt.md, CHANGELOG.md, CHECKLIST.md"
+      },
+      {
+        "ts": "2026-12-11T02:41:32+03:30",
+        "kind": "run",
+        "text": "started with 2 step(s)"
+      },
+      {
+        "ts": "2026-12-11T02:41:32+03:30",
+        "kind": "attempt",
+        "text": "a producer attempt 1 (a-9a7d5c70e9)",
+        "step": "a"
+      },
+      {
+        "ts": "2026-12-11T02:41:50+03:30",
+        "kind": "executed",
+        "text": "a exit=0 in 0.0s",
+        "step": "a"
+      },
+      {
+        "ts": "2026-12-11T02:41:50+03:30",
+        "kind": "passed",
+        "text": "a accepted"
+      },
+      {
+        "ts": "2026-12-11T02:41:50+03:30",
+        "kind": "attempt",
+        "text": "b producer attempt 1 (a-456ef0c1f8)",
+        "step": "b"
+      },
+      {
+        "ts": "2026-12-11T02:42:02+03:30",
+        "kind": "executed",
+        "text": "b exit=0 in 0.0s",
+        "step": "b"
+      },
+      {
+        "ts": "2026-12-11T02:42:02+03:30",
+        "kind": "passed",
+        "text": "b accepted"
+      },
+      {
+        "ts": "2026-12-11T02:42:02+03:30",
+        "kind": "phase",
+        "text": "done: همه مراحل تأیید شدند"
+      }
+    ],
+    "transitions": [
+      {
+        "ts": "2026-12-11T02:41:32+03:30",
+        "step": "a",
+        "status": "running"
+      },
+      {
+        "ts": "2026-12-11T02:41:50+03:30",
+        "step": "a",
+        "status": "passed",
+        "reason": "داور خاموش است"
+      },
+      {
+        "ts": "2026-12-11T02:41:50+03:30",
+        "step": "b",
+        "status": "running"
+      },
+      {
+        "ts": "2026-12-11T02:42:02+03:30",
+        "step": "b",
+        "status": "passed",
+        "reason": "داور خاموش است"
+      }
+    ],
+    "archived_steps": {},
+    "session_recoveries": [],
+    "dsh_session": "session-f7c669442e1f42ed"
+  },
+  "a": "A",
+  "b": "B"
+}

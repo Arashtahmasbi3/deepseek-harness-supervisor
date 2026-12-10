@@ -1,0 +1,5 @@
+﻿plan ok: 3 step(s), executor=script
+  s1: ساخت ماژول clean.py  (3 checks, 3 criteria)
+  s2: نوشتن و اجرای تست‌ها  (3 checks, 2 criteria)
+  s3: مستندسازی README  (2 checks, 3 criteria)
+  [هشدار] step s3: no 'command' check — nothing is actually executed

@@ -24,7 +24,7 @@ No document should present `fix/review-2` as released until it is pushed/merged.
 
 | Claim | Exact command | Evidence | Status |
 |---|---|---|---|
-| Unit/integration suite | `python -m unittest discover -s tests -v` | `artifacts/review2/final-suite.txt` — `Ran 214 tests ... OK` | local branch only |
+| Unit/integration suite | `python -m unittest discover -s tests -v` | `artifacts/review2/final-suite.txt` — `Ran 215 tests ... OK` | local branch only |
 | Focused review-2 regression | `python -m unittest tests.test_review2 -v` | 10 tests OK | local branch only |
 | Health chain | `python -m supervisor health --model qwen3:4b` | `artifacts/review2/final-health.txt` — 9/9 OK | local environment |
 | Real CLI run | `python -m supervisor run --project review2-e2e2` | `artifacts/review2/e2e2-run.txt`; commit `fe10d8d` | local temp project, not committed |
@@ -46,7 +46,7 @@ No document should present `fix/review-2` as released until it is pushed/merged.
 
 Current state:
 
-- remote-visible code: `f4b8a0c` — 214-test/review-2 claims are **not** remote-verified.
+- remote-visible code: `f4b8a0c` — 215-test/review-2 claims are **not** remote-verified.
 - local branch `fix/review-2`: tests and e2e evidence exist; **not remote-verified**.
 - Windows CI: **CONFIGURED ONLY**.
 - Firefox/WebKit/axe/Lighthouse/approved visual baselines: **UNVERIFIED** (see final QA).

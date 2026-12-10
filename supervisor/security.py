@@ -108,6 +108,35 @@ def ensure_inside(workspace: Path, path: str | Path) -> Path:
     return target
 
 
+def _split_windows_command(text: str) -> list[str]:
+    """MSVCRT-ish splitter: only double quotes group; single quotes are literal."""
+    args: list[str] = []
+    buf: list[str] = []
+    quoted = False
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if char == '"':
+            if quoted and index + 1 < len(text) and text[index + 1] == '"':
+                buf.append('"')
+                index += 2
+                continue
+            quoted = not quoted
+            index += 1
+            continue
+        if char in " \t" and not quoted:
+            if buf:
+                args.append("".join(buf))
+                buf = []
+            index += 1
+            continue
+        buf.append(char)
+        index += 1
+    if buf:
+        args.append("".join(buf))
+    return args
+
+
 def _shell_metachar(text: str) -> str:
     quote = ""
     escaped = False
@@ -140,7 +169,7 @@ def validate_command(command: str, *, allowlist: set[str] | None = None,
         if forbidden in lower:
             raise CommandDenied(f"forbidden operation: {forbidden}")
     try:
-        argv = shlex.split(text, posix=False)
+        argv = _split_windows_command(text) if os.name == "nt" else shlex.split(text, posix=True)
     except ValueError as exc:
         raise CommandDenied(f"cannot parse command: {exc}") from exc
     if not argv:
@@ -168,7 +197,7 @@ def validate_command(command: str, *, allowlist: set[str] | None = None,
             break
         if sub in {"push", "merge", "reset"}:
             raise CommandDenied(f"git {sub} is forbidden without explicit release approval")
-    return [str(item).strip('"').strip("'") for item in argv]
+    return [str(item).strip('"') for item in argv]
 
 
 def _kill_tree(proc: subprocess.Popen) -> None:

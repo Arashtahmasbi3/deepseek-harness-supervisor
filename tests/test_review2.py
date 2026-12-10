@@ -185,6 +185,13 @@ class TestReview2(unittest.TestCase):
         allowed = security.scrub_env({"PATH": "x", "DEEPSEEK_API_KEY": "secret"}, allow_secret=True)
         self.assertEqual(allowed["DEEPSEEK_API_KEY"], "secret")
 
+    def test_quoted_python_check_preserves_single_quotes(self):
+        command = 'python -c "from pathlib import Path; assert Path(\'a.txt\').read_text()==\'A\'"'
+        argv = security.validate_command(command)
+        self.assertEqual(argv[0], "python")
+        self.assertIn("Path('a.txt')", argv[2])
+        self.assertTrue(argv[2].endswith("=='A'"))
+
     def test_git_option_and_shell_are_rejected(self):
         with self.assertRaises(security.CommandDenied):
             security.validate_command("git -C . push")

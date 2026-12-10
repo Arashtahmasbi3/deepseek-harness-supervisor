@@ -1,0 +1,5 @@
+﻿plan ok: 4 step(s), executor=dsh
+  s1: شناسنامهٔ محصول X8  (1 checks, 2 criteria)
+  s2: فروشندگان تأییدشده و کانال‌های استان  (1 checks, 2 criteria)
+  s3: منبع و سطح اطمینان برای هر ردیف  (1 checks, 2 criteria)
+  s4: خلاصه، محدودیت‌ها و قالب فایل  (1 checks, 2 criteria)

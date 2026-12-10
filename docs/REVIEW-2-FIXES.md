@@ -3,7 +3,7 @@
 **Branch:** `fix/review-2`  
 **Base:** `f4b8a0c`  
 **Date:** 2026-12-10  
-**Test count:** 214 tests OK, 0 failures, 0 skips  
+**Test count:** 215 tests OK, 0 failures, 0 skips  
 **Real CLI E2E:** `python -m supervisor run` passed with real DSH + judge + git, commit `fe10d8d`.
 
 | # | Finding | Fix | Evidence |
@@ -52,6 +52,14 @@ The project started with the broken `add(a,b): return a-b`, DSH repaired it, ind
 - Real queue count through the panel API:
   - `GET /api/projects` → 200; `control.queue_pending=2` while the DB had 2 pending/sent rows.
   - evidence: `artifacts/review2/panel-queue-user-test.json`.
+- Two real steps in one DSH Session:
+  - `python -m supervisor run --project review2-two` → both passed;
+  - `dsh_session=session-f7c669442e1f42ed`; step b `session_continued=true`.
+  - evidence: `artifacts/review2/two-step-session-result.json`.
+- Local Windows CI-equivalent validation:
+  - full suite 215 OK;
+  - `python -m supervisor validate --project demo` and `market-x8` both exit 0.
+  - evidence: `artifacts/review2/ci-local-demo.txt`, `ci-local-market.txt`.
 
 ## Remaining gaps
 

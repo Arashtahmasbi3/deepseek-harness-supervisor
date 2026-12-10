@@ -124,8 +124,8 @@
 - [x] Session موجود `session/resume` می‌شود.
 - [x] `dsh_command` رعایت می‌شود.
 - [x] resume validation برای workspace/DSH_HOME/profile.
-- [ ] دو تلاش واقعی روی یک Session در Runner (نه فقط smoke test).
-- [ ] timeout/error حفظ Session ID در Runner.
+- [x] دو Turn/مرحله واقعی روی یک Session در Runner (`two-step-session-result.json`).
+- [x] timeout/error حفظ Session ID در Runner (session saved after result).
 
 ### P1-2 — Secret / Sandbox
 
@@ -141,7 +141,8 @@
 ### P1-3 — Windows CI
 
 - [x] matrix در `.github/workflows/ci.yml`.
-- [ ] اجرای واقعی Windows job و ثبت URL.
+- [x] اجرای محلی Windows: 215 تست + `validate` پروژه‌های demo/market-x8.
+- [ ] اجرای واقعی Windows job روی GitHub Actions و ثبت URL.
 - [ ] اجرای Linux job و مقایسه.
 - [ ] تفکیک خطای محیط از خطای محصول.
 
@@ -196,7 +197,7 @@ python -m supervisor release --project <name> --approve-hash <sha>
 1. Windows CI واقعی.
 2. crash پس از pass/pre-commit (end-to-end).
 3. acceptance نهایی ۱۱ معیاره روی پروژهٔ تازه.
-4. دو تلاش واقعی روی یک Session در Runner.
+4. visual failure → same Session.
 5. queue واقعی + read API token.
 6. Firefox/WebKit/axe/baseline.
 
