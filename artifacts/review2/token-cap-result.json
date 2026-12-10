@@ -1,0 +1,77 @@
+{
+  "project": "review2-token",
+  "goal": "# token",
+  "phase": "error",
+  "message": "سقف توکن تمام شد",
+  "created_at": "2026-12-11T03:00:45+03:30",
+  "updated_at": "2026-12-11T03:00:46+03:30",
+  "started_at": "2026-12-11T03:00:46+03:30",
+  "finished_at": "2026-12-11T03:00:46+03:30",
+  "current": null,
+  "busy": null,
+  "steps": {
+    "s1": {
+      "id": "s1",
+      "title": "t",
+      "instruction": "do",
+      "acceptance": [
+        "ok"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "producer_attempts": 0,
+      "review_attempts": 0,
+      "verdict": null,
+      "confidence": null,
+      "reason": "",
+      "gaps": [],
+      "checks": [],
+      "started_at": null,
+      "finished_at": null,
+      "status_changed_at": "2026-12-11T03:00:45+03:30",
+      "commit": null,
+      "duration_s": null,
+      "executor_exit": null,
+      "last_attempt": null,
+      "attempts_history": [],
+      "review_pending": false,
+      "blocked_reason": "",
+      "session_continued": null,
+      "aspects": []
+    }
+  },
+  "stats": {
+    "executor_calls": 0,
+    "judge_calls": 0,
+    "blocked_events": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "total_tokens": 5
+  },
+  "ledger": [
+    {
+      "ts": "2026-12-11T03:00:46+03:30",
+      "kind": "lock",
+      "text": "run c2d24d36dd484ae3a3166bd240143ab0 acquired project lock"
+    },
+    {
+      "ts": "2026-12-11T03:00:46+03:30",
+      "kind": "docs",
+      "text": "ساخته شد: master-prompt.md, CHANGELOG.md, CHECKLIST.md"
+    },
+    {
+      "ts": "2026-12-11T03:00:46+03:30",
+      "kind": "run",
+      "text": "started with 1 step(s)"
+    },
+    {
+      "ts": "2026-12-11T03:00:46+03:30",
+      "kind": "phase",
+      "text": "error: سقف توکن تمام شد"
+    }
+  ],
+  "transitions": [],
+  "archived_steps": {},
+  "session_recoveries": []
+}

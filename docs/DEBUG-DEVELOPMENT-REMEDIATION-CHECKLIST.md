@@ -136,7 +136,7 @@
 - [x] Docker نبود = fail-closed.
 - [x] Job Object child limit.
 - [ ] تست Docker escape/network در محیط container.
-- [ ] token cap exhaustion.
+- [x] token cap exhaustion؛ 	est_token_cap_blocks_next_attempt, 	oken-cap-result.json.
 
 ### P1-3 — Windows CI
 

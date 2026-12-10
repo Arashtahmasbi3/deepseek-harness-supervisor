@@ -251,6 +251,20 @@ class TestReview2(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertTrue((root / "projects" / "p" / "state" / "READY-FOR-REVIEW").is_file())
 
+    def test_token_cap_blocks_next_attempt(self):
+        class Store:
+            data = {"stats": {"executor_calls": 0, "judge_calls": 0,
+                              "blocked_events": 0, "total_tokens": 5}}
+
+        sup = object.__new__(Supervisor)
+        sup.store = Store()
+        sup.limits = {"max_total_tokens": 1, "max_total_minutes": 120}
+        sup.t0 = None
+        with mock.patch.object(Supervisor, "_finish") as finish:
+            self.assertTrue(sup._over_budget())
+        finish.assert_called_once()
+        self.assertIn("توکن", finish.call_args.args[1])
+
     def test_read_api_token_is_enforced(self):
         from supervisor import ollama_panel
         handler = object.__new__(ollama_panel.Handler)
