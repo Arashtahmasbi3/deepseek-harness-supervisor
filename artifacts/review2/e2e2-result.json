@@ -1,0 +1,255 @@
+{
+  "state": {
+    "project": "review2-e2e2",
+    "goal": "# Fix add\n\nFix `calc.add` so `add(2, 3) == 5`.",
+    "phase": "done",
+    "message": "همه مراحل تأیید شدند",
+    "created_at": "2026-12-10T23:07:57+03:30",
+    "updated_at": "2026-12-10T23:08:16+03:30",
+    "started_at": "2026-12-10T23:07:57+03:30",
+    "finished_at": "2026-12-10T23:08:16+03:30",
+    "current": null,
+    "busy": null,
+    "steps": {
+      "fix-add": {
+        "id": "fix-add",
+        "title": "Fix add bug",
+        "instruction": "Fix calc.add so add(2,3) == 5. Edit only calc.py and verify the command.",
+        "acceptance": [
+          "add(2, 3) == 5"
+        ],
+        "status": "passed",
+        "attempts": 1,
+        "producer_attempts": 1,
+        "review_attempts": 1,
+        "verdict": "pass",
+        "confidence": 0.99,
+        "reason": "تغییرات در فایل calc.py برای اجرای تست انجام شد و نتیجه تست 5 است",
+        "gaps": [],
+        "checks": [
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`python -c \"from calc import add; assert add(2,3)==5\"` exit=0 (expected 0); "
+          }
+        ],
+        "started_at": "2026-12-10T23:07:57+03:30",
+        "finished_at": "2026-12-10T23:08:16+03:30",
+        "status_changed_at": "2026-12-10T23:08:16+03:30",
+        "commit": "fe10d8d",
+        "duration_s": 0.0,
+        "executor_exit": 0,
+        "last_attempt": {
+          "attempt_id": "a-daaaa3ef6a",
+          "role": "producer",
+          "ts": "2026-12-10T23:08:14+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 0.0,
+          "mode": "agent",
+          "output": "باگ در تابع جمع برطرف شد: عملگر `-` به `+` تغییر کرد و طبق سبک پروژه یک توضیح کوتاه فارسی بالای تابع اضافه شد. فقط فایل [calc.py](calc.py) ویرایش شد و تغییر دیگری در پروژه اعمال نشد.\n\n**تغییر انجامشده** ([calc.py:1-3](calc.py#L1-L3)):\n- `return a - b` ← `return a + b`\n- افزودن مستندسطر `\"\"\"جمع دو عدد را برمیگرداند.\"\"\"`\n\n**دستورهای اجراشده برای تأیید:**\n- `python -c \"from calc import add; assert add(2, 3) == 5, ...; print('add(2, 3) =', add(2, 3))\"` → خروجی: `add(2, 3) = 5`\n- `git diff` → نمایش دیف بالا (فقط همان تغییر مورد انتظار)\n\nمعیار پذیرش برقرار است: `add(2, 3) == 5`.\n\nCHECKLIST: none",
+          "error": "",
+          "session_id": "session-445337bba9094581",
+          "session_continued": false,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`python -c \"from calc import add; assert add(2,3)==5\"` exit=0 (expected 0); "
+            }
+          ],
+          "files": [
+            "calc.py"
+          ],
+          "diff": "calc.py | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)",
+          "usage": {
+            "input": 252,
+            "output": 252,
+            "cache_read": 10624,
+            "cache_write": 0,
+            "total": 11128
+          },
+          "verdict": "pass",
+          "confidence": 0.99,
+          "reason": "تغییرات در فایل calc.py برای اجرای تست انجام شد و نتیجه تست 5 است",
+          "gaps": [],
+          "commit": "fe10d8d",
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-10T23:08:16+03:30"
+        },
+        "attempts_history": [
+          {
+            "attempt_id": "a-daaaa3ef6a",
+            "role": "producer",
+            "ts": "2026-12-10T23:08:14+03:30",
+            "producer_attempts": 1,
+            "producer_ok": true,
+            "exit_code": 0,
+            "duration_s": 0.0,
+            "mode": "agent",
+            "output": "باگ در تابع جمع برطرف شد: عملگر `-` به `+` تغییر کرد و طبق سبک پروژه یک توضیح کوتاه فارسی بالای تابع اضافه شد. فقط فایل [calc.py](calc.py) ویرایش شد و تغییر دیگری در پروژه اعمال نشد.\n\n**تغییر انجامشده** ([calc.py:1-3](calc.py#L1-L3)):\n- `return a - b` ← `return a + b`\n- افزودن مستندسطر `\"\"\"جمع دو عدد را برمیگرداند.\"\"\"`\n\n**دستورهای اجراشده برای تأیید:**\n- `python -c \"from calc import add; assert add(2, 3) == 5, ...; print('add(2, 3) =', add(2, 3))\"` → خروجی: `add(2, 3) = 5`\n- `git diff` → نمایش دیف بالا (فقط همان تغییر مورد انتظار)\n\nمعیار پذیرش برقرار است: `add(2, 3) == 5`.\n\nCHECKLIST: none",
+            "error": "",
+            "session_id": "session-445337bba9094581",
+            "session_continued": false,
+            "session_recovered": false,
+            "checks": [
+              {
+                "name": "command",
+                "ok": true,
+                "detail": "`python -c \"from calc import add; assert add(2,3)==5\"` exit=0 (expected 0); "
+              }
+            ],
+            "files": [
+              "calc.py"
+            ],
+            "diff": "calc.py | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)",
+            "usage": {
+              "input": 252,
+              "output": 252,
+              "cache_read": 10624,
+              "cache_write": 0,
+              "total": 11128
+            }
+          },
+          {
+            "attempt_id": "a-daaaa3ef6a",
+            "role": "producer",
+            "ts": "2026-12-10T23:08:14+03:30",
+            "producer_attempts": 1,
+            "producer_ok": true,
+            "exit_code": 0,
+            "duration_s": 0.0,
+            "mode": "agent",
+            "output": "باگ در تابع جمع برطرف شد: عملگر `-` به `+` تغییر کرد و طبق سبک پروژه یک توضیح کوتاه فارسی بالای تابع اضافه شد. فقط فایل [calc.py](calc.py) ویرایش شد و تغییر دیگری در پروژه اعمال نشد.\n\n**تغییر انجامشده** ([calc.py:1-3](calc.py#L1-L3)):\n- `return a - b` ← `return a + b`\n- افزودن مستندسطر `\"\"\"جمع دو عدد را برمیگرداند.\"\"\"`\n\n**دستورهای اجراشده برای تأیید:**\n- `python -c \"from calc import add; assert add(2, 3) == 5, ...; print('add(2, 3) =', add(2, 3))\"` → خروجی: `add(2, 3) = 5`\n- `git diff` → نمایش دیف بالا (فقط همان تغییر مورد انتظار)\n\nمعیار پذیرش برقرار است: `add(2, 3) == 5`.\n\nCHECKLIST: none",
+            "error": "",
+            "session_id": "session-445337bba9094581",
+            "session_continued": false,
+            "session_recovered": false,
+            "checks": [
+              {
+                "name": "command",
+                "ok": true,
+                "detail": "`python -c \"from calc import add; assert add(2,3)==5\"` exit=0 (expected 0); "
+              }
+            ],
+            "files": [
+              "calc.py"
+            ],
+            "diff": "calc.py | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)",
+            "usage": {
+              "input": 252,
+              "output": 252,
+              "cache_read": 10624,
+              "cache_write": 0,
+              "total": 11128
+            },
+            "verdict": "pass",
+            "confidence": 0.99,
+            "reason": "تغییرات در فایل calc.py برای اجرای تست انجام شد و نتیجه تست 5 است",
+            "gaps": [],
+            "commit": "fe10d8d",
+            "passed": true,
+            "machine_ok": true,
+            "advisor": [],
+            "status": "passed",
+            "reviewed_at": "2026-12-10T23:08:16+03:30"
+          }
+        ],
+        "review_pending": false,
+        "blocked_reason": "",
+        "session_continued": false,
+        "aspects": [],
+        "tokens_in": 252,
+        "tokens_out": 252,
+        "tokens_total": 11128,
+        "advisor": []
+      }
+    },
+    "stats": {
+      "executor_calls": 1,
+      "judge_calls": 1,
+      "blocked_events": 0,
+      "input_tokens": 252,
+      "output_tokens": 252,
+      "cache_tokens": 10624,
+      "total_tokens": 11128
+    },
+    "ledger": [
+      {
+        "ts": "2026-12-10T23:07:57+03:30",
+        "kind": "lock",
+        "text": "run 324c82b67e294339889766620a05f107 acquired project lock"
+      },
+      {
+        "ts": "2026-12-10T23:07:57+03:30",
+        "kind": "git",
+        "text": "git repository ready"
+      },
+      {
+        "ts": "2026-12-10T23:07:57+03:30",
+        "kind": "docs",
+        "text": "ساخته شد: master-prompt.md, CHANGELOG.md, CHECKLIST.md"
+      },
+      {
+        "ts": "2026-12-10T23:07:57+03:30",
+        "kind": "run",
+        "text": "started with 1 step(s)"
+      },
+      {
+        "ts": "2026-12-10T23:07:57+03:30",
+        "kind": "attempt",
+        "text": "fix-add producer attempt 1 (a-daaaa3ef6a)",
+        "step": "fix-add"
+      },
+      {
+        "ts": "2026-12-10T23:08:14+03:30",
+        "kind": "executed",
+        "text": "fix-add exit=0 in 0.0s",
+        "step": "fix-add"
+      },
+      {
+        "ts": "2026-12-10T23:08:16+03:30",
+        "kind": "judged",
+        "text": "fix-add: pass (0.99)",
+        "step": "fix-add"
+      },
+      {
+        "ts": "2026-12-10T23:08:16+03:30",
+        "kind": "passed",
+        "text": "fix-add accepted @fe10d8d"
+      },
+      {
+        "ts": "2026-12-10T23:08:16+03:30",
+        "kind": "phase",
+        "text": "done: همه مراحل تأیید شدند"
+      }
+    ],
+    "transitions": [
+      {
+        "ts": "2026-12-10T23:07:57+03:30",
+        "step": "fix-add",
+        "status": "running"
+      },
+      {
+        "ts": "2026-12-10T23:08:16+03:30",
+        "step": "fix-add",
+        "status": "passed",
+        "reason": "تغییرات در فایل calc.py برای اجرای تست انجام شد و نتیجه تست 5 است"
+      }
+    ],
+    "archived_steps": {},
+    "session_recoveries": [],
+    "dsh_session": "session-445337bba9094581",
+    "last_judge": {
+      "ts": "2026-12-10T23:08:16+03:30",
+      "verdict": "pass",
+      "model": "qwen3:4b"
+    }
+  },
+  "calc_py": "def add(a, b):\n    \"\"\"جمع دو عدد را برمی‌گرداند.\"\"\"\n    return a + b\n"
+}

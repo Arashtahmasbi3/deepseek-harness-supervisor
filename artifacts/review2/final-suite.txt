@@ -1,0 +1,266 @@
+﻿test_code_step_needs_command_check (test_acceptance.TestAcceptance) ... ok
+test_external_checks_are_hash_guarded (test_acceptance.TestAcceptance) ... ok
+test_quality_gate_does_not_require_command_for_legacy_config (test_acceptance.TestAcceptance) ... ok
+test_high_confidence_fail_needs_human (test_acceptance.TestHumanVeto) ... ok
+test_low_confidence_or_disabled_does_not_veto (test_acceptance.TestHumanVeto) ... ok
+test_cancel_and_recover (test_agent.TestCommunicationLayer) ... ok
+test_dispatch_links_result_to_task_and_ack (test_agent.TestCommunicationLayer) ... ok
+test_followup_uses_same_session_and_next_revision (test_agent.TestCommunicationLayer) ... ok
+test_producer_selection_and_capabilities (test_agent.TestCommunicationLayer) ... ok
+test_protocol_errors_do_not_create_messages (test_agent.TestCommunicationLayer) ... ok
+test_ack_links_to_original (test_agent.TestMessageProtocol) ... ok
+test_invalid_fields_are_rejected (test_agent.TestMessageProtocol) ... ok
+test_valid_round_trip (test_agent.TestMessageProtocol) ... ok
+test_persist_and_idempotent_enqueue (test_agent.TestMessageQueue) ... ok
+test_retry_and_dead_letter (test_agent.TestMessageQueue) ... ok
+test_survives_reopen (test_agent.TestMessageQueue) ... ok
+test_capability_discovery (test_agent.TestProducerRegistry) ... ok
+test_explicit_preference_wins (test_agent.TestProducerRegistry) ... ok
+test_revision_sequence_persist (test_agent.TestSessionManager) ... ok
+test_agent_executor_returns_correlated_result (test_agent.TestSupervisorExecutorBridge) ... ok
+test_no_progress_escalates_to_human (test_correction.TestClosedLoop) ... ok
+test_real_bug_is_fixed_and_accepted (test_correction.TestClosedLoop) ... ok
+test_regression_orchestrator_is_attached_to_revision (test_correction.TestClosedLoop) ... ok
+test_reviewer_rejection_creates_another_revision (test_correction.TestClosedLoop) ... ok
+test_scope_violation_is_caught (test_correction.TestClosedLoop) ... ok
+test_real_failure_is_detected_and_deduplicated (test_correction.TestIssueDetection) ... ok
+test_scope_issue (test_correction.TestIssueDetection) ... ok
+test_fixture_contains_initialize_status_and_assistant (test_dsh_capabilities.TestDshFixtures) ... ok
+test_fixtures_have_no_obvious_secret (test_dsh_capabilities.TestDshFixtures) ... ok
+test_full_chain_with_mocks (test_health.TestHealthRun) ... ok
+test_reads_fresh_event_from_panel (test_health.TestPanelCheck) ... ok
+test_unreachable_panel_is_skipped (test_health.TestPanelCheck) ... ok
+test_ok_ignores_skipped_but_not_failed (test_health.TestReport) ... ok
+test_empty_is_zero (test_history.TestCost) ... ok
+test_estimate_cost (test_history.TestCost) ... ok
+test_prune_removes_old_rows (test_history.TestHistory) ... ok
+test_record_and_series (test_history.TestHistory) ... ok
+test_subsecond_duplicate_is_ignored (test_history.TestHistory) ... ok
+test_answer_creates_new_goal_version_and_resets_approval (test_intake.TestGoalIntake) ... ok
+test_contradiction_marks_needs_clarification (test_intake.TestGoalIntake) ... ok
+test_custom_analyzer_is_used (test_intake.TestGoalIntake) ... ok
+test_natural_text_creates_mission_and_goal_version (test_intake.TestGoalIntake) ... ok
+test_scheduler_refuses_unapproved_mission (test_intake.TestGoalIntake) ... ok
+test_cycle_and_duplicate_are_rejected (test_intake.TestPlanQualityGate) ... ok
+test_missing_acceptance_and_checks_are_rejected (test_intake.TestPlanQualityGate) ... ok
+test_mission_requirement_must_be_covered (test_intake.TestPlanQualityGate) ... ok
+test_normalise_keeps_planning_fields (test_intake.TestPlanQualityGate) ... ok
+test_oversized_and_escaping_scope_are_rejected (test_intake.TestPlanQualityGate) ... ok
+test_plan_gate_blocks_until_both_approvals (test_intake.TestPlanQualityGate) ... ok
+test_down_snapshot (test_live_e2e.TestLiveHTTP) ... ok
+test_healthy_snapshot (test_live_e2e.TestLiveHTTP) ... ok
+test_live_page_served (test_live_e2e.TestLiveHTTP) ... ok
+test_missing_model_snapshot (test_live_e2e.TestLiveHTTP) ... ok
+test_all_states_reachable (test_mbt.TestGuiModel) ... ok
+test_random_walk_is_valid (test_mbt.TestGuiModel) ... ok
+test_transition_coverage_covers_everything (test_mbt.TestGuiModel) ... ok
+test_transitions_reference_defined_states (test_mbt.TestGuiModel) ... ok
+test_all_states_reachable (test_mbt.TestSupervisorModel) ... ok
+test_transition_coverage_covers_everything (test_mbt.TestSupervisorModel) ... ok
+test_transitions_reference_defined_states (test_mbt.TestSupervisorModel) ... ok
+test_budget_blocks_hard_limit (test_multiagent.TestParallelAndBudget) ... ok
+test_parallel_executor_priority (test_multiagent.TestParallelAndBudget) ... ok
+test_agent_selector_uses_performance (test_multiagent.TestPerformance) ... ok
+test_performance_metrics_and_ranking (test_multiagent.TestPerformance) ... ok
+test_versions_eval_and_explicit_activation (test_multiagent.TestPromptRegistry) ... ok
+test_architecture_scope (test_multiagent.TestReviewers) ... ok
+test_board_parallel_and_disagreement (test_multiagent.TestReviewers) ... ok
+test_security_reviewer_catches_secret (test_multiagent.TestReviewers) ... ok
+test_security_veto_cannot_be_outvoted (test_multiagent.TestReviewers) ... ok
+test_test_engineer_requires_test_evidence (test_multiagent.TestReviewers) ... ok
+test_ui_requires_evidence (test_multiagent.TestReviewers) ... ok
+test_browser_screenshot_and_visual_baseline (test_orchestrator.TestBrowserOptional) ... ok
+test_failure_is_reported_with_evidence (test_orchestrator.TestOrchestratorSuite) ... ok
+test_passing_suite_and_report (test_orchestrator.TestOrchestratorSuite) ... ok
+test_skipped_required_suite_is_not_ok (test_orchestrator.TestOrchestratorSuite) ... ok
+test_affected_suites_for_api_auth_css_payment (test_orchestrator.TestProfiles) ... ok
+test_python_detection (test_orchestrator.TestProfiles) ... ok
+test_commit_failure_is_not_a_pass_in_loop (test_phase1.TestAttemptSemantics) ... ok
+test_judge_outage_does_not_consume_producer_and_review_reuses_evidence (test_phase1.TestAttemptSemantics) ... ok
+test_stale_session_is_detected_and_recovered (test_phase1.TestAttemptSemantics) ... ok
+test_unknown_session_event_is_typed (test_phase1.TestAttemptSemantics) ... ok
+test_build_refuses_uncovered_plan (test_phase1.TestPlanAndState) ... ok
+test_duplicate_ids_and_dependency_cycle_are_invalid (test_phase1.TestPlanAndState) ... ok
+test_invalid_plan_does_not_overwrite_existing_file (test_phase1.TestPlanAndState) ... ok
+test_removed_step_is_archived_not_counted_as_blocked (test_phase1.TestPlanAndState) ... ok
+test_boot_does_not_touch_external_host (test_phase1.TestProcessRegistry) ... ok
+test_boot_opt_in_starts_scheduler (test_phase1.TestProcessRegistry) ... ok
+test_leftovers_from_previous_run_are_detected (test_phase1.TestProcessRegistry) ... ok
+test_only_registered_process_is_terminated (test_phase1.TestProcessRegistry) ... ok
+test_stale_pidfile_does_not_kill_unowned_process (test_phase1.TestProcessRegistry) ... ok
+test_cross_process_rejection_and_dead_owner_recovery (test_phase1.TestProjectLock) ... ok
+test_events_are_recorded (test_phase1.TestProjectLock) ... ok
+test_independent_projects_can_hold_locks_at_once (test_phase1.TestProjectLock) ... ok
+test_release_by_non_owner_is_refused (test_phase1.TestProjectLock) ... ok
+test_second_owner_is_rejected_and_release_allows_reacquire (test_phase1.TestProjectLock) ... ok
+test_history_path_is_explicit (test_phase1.TestTelemetryIsolation) ... ok
+test_module_singleton_does_not_open_db_on_import (test_phase1.TestTelemetryIsolation) ... ok
+test_persist_false_does_not_open_real_db (test_phase1.TestTelemetryIsolation) ... ok
+test_fingerprint_detects_same_size_content_and_revert (test_phase1.TestWatch) ... ok
+test_judge_recovery_reenables_tick (test_phase1.TestWatch) ... ok
+test_live_run_and_watch_are_serialized (test_phase1.TestWatch) ... ok
+test_locked_project_is_skipped (test_phase1.TestWatch) ... ok
+test_run_and_watch_cannot_tick_the_same_project (test_phase1.TestWatch) ... ok
+test_running_step_is_not_open_for_watch (test_phase1.TestWatch) ... ok
+test_unreviewed_is_retried_on_same_fingerprint (test_phase1.TestWatch) ... ok
+test_attempt_evidence_package (test_phases_3_9.TestControlAndRelease) ... ok
+test_project_control_fields (test_phases_3_9.TestControlAndRelease) ... ok
+test_publish_requires_exact_commit (test_phases_3_9.TestControlAndRelease) ... ok
+test_agent_events_are_mirrored_to_state_ledger (test_phases_3_9.TestExecutorAndEvents) ... ok
+test_persistent_adapter_is_selected (test_phases_3_9.TestExecutorAndEvents) ... ok
+test_authorization_rejects_missing_token_or_bad_origin (test_phases_3_9.TestPanelApprovalAuth) ... ok
+test_missing_docker_refuses_fallback (test_phases_3_9.TestSandboxFailClosed) ... ok
+test_resume_mismatch_is_rejected (test_phases_3_9.TestSessionRegistry) ... ok
+test_plan_change_invalidates_approval (test_phases_6.TestPlanHashGate) ... ok
+test_start_registers_draft_plan (test_phases_6.TestStartCommand) ... ok
+test_live_with_project_passes_the_selected_project (test_projects_api.TestLiveBinding) ... ok
+test_live_without_project_has_no_linked_session (test_projects_api.TestLiveBinding) ... ok
+test_projects_endpoint (test_projects_api.TestLiveBinding) ... ok
+test_busy_and_owner_are_exposed (test_projects_api.TestProjectViews) ... ok
+test_each_project_uses_its_own_session (test_projects_api.TestProjectViews) ... ok
+test_legacy_state_token_mismatch_is_reported (test_projects_api.TestProjectViews) ... ok
+test_no_session_is_unknown_not_zero (test_projects_api.TestProjectViews) ... ok
+test_payload_lists_all_projects (test_projects_api.TestProjectViews) ... ok
+test_producer_and_judge_are_separate (test_projects_api.TestProjectViews) ... ok
+test_record_and_recent (test_proxy.TestProxyLog) ... ok
+test_ollama_ndjson_final_counts (test_proxy.TestProxyParsing) ... ok
+test_ollama_usage (test_proxy.TestProxyParsing) ... ok
+test_openai_sse_usage (test_proxy.TestProxyParsing) ... ok
+test_openai_usage (test_proxy.TestProxyParsing) ... ok
+test_old_schema_is_backed_up_and_legacy_values_are_flagged (test_rebuild.TestHistoryMigration) ... ok
+test_unknown_tokens_are_null_not_zero (test_rebuild.TestHistoryMigration) ... ok
+test_dry_run_does_not_change_state_stats (test_rebuild.TestRebuild) ... ok
+test_rebuild_uses_session_and_keeps_old_stats (test_rebuild.TestRebuild) ... ok
+test_check_env_has_no_api_key (test_review2.TestReview2) ... ok
+test_corrector_uses_same_store_and_does_not_finish_early (test_review2.TestReview2) ... ok
+test_external_acceptance_ignores_workspace_test (test_review2.TestReview2) ... ok
+test_finish_attempt_keeps_check_gaps_without_verdict (test_review2.TestReview2) ... ok
+test_git_option_and_shell_are_rejected (test_review2.TestReview2) ... ok
+test_mark_ready_command_creates_signal (test_review2.TestReview2) ... ok
+test_persistent_adapter_reuses_saved_session (test_review2.TestReview2) ... ok
+test_quality_defaults_are_safe (test_review2.TestReview2) ... ok
+test_ready_signal_is_consumed_after_tick (test_review2.TestReview2) ... ok
+test_release_requires_step_and_tests (test_review2.TestReview2) ... ok
+test_scheduler_runs_a_real_script_project (test_scheduler.TestDefaultRunnerIntegration) ... ok
+test_cancel_pending (test_scheduler.TestScheduler) ... ok
+test_cancel_running (test_scheduler.TestScheduler) ... ok
+test_completed_task_is_not_enqueued_again (test_scheduler.TestScheduler) ... ok
+test_concurrency_cap (test_scheduler.TestScheduler) ... ok
+test_dependencies_wait_for_prerequisite (test_scheduler.TestScheduler) ... ok
+test_dependency_failure_blocks_child (test_scheduler.TestScheduler) ... ok
+test_events_are_written (test_scheduler.TestScheduler) ... ok
+test_interrupted_task_recovers_after_restart (test_scheduler.TestScheduler) ... ok
+test_pause_and_resume (test_scheduler.TestScheduler) ... ok
+test_priority_order (test_scheduler.TestScheduler) ... ok
+test_project_lock_defers_task (test_scheduler.TestScheduler) ... ok
+test_queue_survives_restart (test_scheduler.TestScheduler) ... ok
+test_retry_with_backoff (test_scheduler.TestScheduler) ... ok
+test_stuck_recovery_with_dead_owner (test_scheduler.TestScheduler) ... ok
+test_branch_commit_and_no_auto_release (test_security_release.TestRelease) ... ok
+test_commit_refused_without_quality_gate (test_security_release.TestRelease) ... ok
+test_rollback_requires_approval (test_security_release.TestRelease) ... ok
+test_allowlist_rejects_unknown_executable (test_security_release.TestSecurity) ... ok
+test_run_command_logs (test_security_release.TestSecurity) ... ok
+test_secret_scrub_and_path_guard (test_security_release.TestSecurity) ... ok
+test_commit_failure_fails_the_step (test_supervisor.TestAdvisorRole) ... ok
+test_judge_goes_down_mid_tick_marks_unreviewed (test_supervisor.TestAdvisorRole) ... ok
+test_missing_model_blocks_and_marks_unreviewed (test_supervisor.TestAdvisorRole) ... ok
+test_negative_judge_does_not_block (test_supervisor.TestAdvisorRole) ... ok
+test_workspace_gets_its_own_repo_even_inside_another (test_supervisor.TestEnsureRepo) ... ok
+test_advisor_blocks_down_judge_by_default (test_supervisor.TestGate) ... ok
+test_advisor_can_opt_out_of_model_requirement (test_supervisor.TestGate) ... ok
+test_advisor_softens_negative_judge (test_supervisor.TestGate) ... ok
+test_deterministic_false_always_fails (test_supervisor.TestGate) ... ok
+test_gate_mode_still_gates (test_supervisor.TestGate) ... ok
+test_start_app_does_not_spawn_a_second_process (test_supervisor.TestGuard) ... ok
+test_tags_and_model_readiness (test_supervisor.TestGuard) ... ok
+test_unreachable_api (test_supervisor.TestGuard) ... ok
+test_up_but_model_missing_does_not_restart (test_supervisor.TestGuard) ... ok
+test_disabled_judge_is_ready (test_supervisor.TestPreflight) ... ok
+test_missing_model_is_not_ready_and_recorded (test_supervisor.TestPreflight) ... ok
+test_require_model_false_is_ready (test_supervisor.TestPreflight) ... ok
+test_run_blocks_before_executor_when_judge_missing (test_supervisor.TestRunnerPreflight) ... ok
+test_dangerous_command_is_blocked (test_supervisor.TestSandbox) ... ok
+test_network_blocked_via_dead_proxy (test_supervisor.TestSandbox) ... ok
+test_simple_command_runs (test_supervisor.TestSandbox) ... ok
+test_spawn_child_is_blocked_on_windows (test_supervisor.TestSandbox) ... ok
+test_extract_final_message (test_supervisor.TestValidation) ... ok
+test_step_without_checks_is_invalid (test_supervisor.TestValidation) ... ok
+test_end_records_token_metrics (test_telemetry.TestActivityMetrics) ... ok
+test_note_is_an_info_event (test_telemetry.TestActivityMetrics) ... ok
+test_error_rate_uses_chat_denominator (test_telemetry.TestOllamaProbeAndErrorRate) ... ok
+test_no_chat_means_error_rate_is_none (test_telemetry.TestOllamaProbeAndErrorRate) ... ok
+test_probe_get_is_nonblocking_without_data (test_telemetry.TestOllamaProbeAndErrorRate) ... ok
+test_parses_requests_models_and_cloud_errors (test_telemetry.TestServerLog) ... ok
+test_tags_health_error_is_not_a_model_error (test_telemetry.TestServerLog) ... ok
+test_snapshot_shape_and_token_sum (test_telemetry.TestTelemetrySnapshot) ... ok
+test_cumulative_events_are_not_summed (test_usage.TestUsageMath) ... ok
+test_duplicate_event_key_is_counted_once (test_usage.TestUsageMath) ... ok
+test_incremental_events_are_summed_per_unique_step (test_usage.TestUsageMath) ... ok
+test_status_lines_are_summed_not_maxed (test_usage.TestUsageMath) ... ok
+test_cumulative_two_message_fixture (test_usage.TestZstdUsage) ... ok
+test_duplicate_step_is_not_double_counted (test_usage.TestZstdUsage) ... ok
+test_incremental_two_message_fixture (test_usage.TestZstdUsage) ... ok
+test_multiple_sessions_are_aggregated_separately (test_usage.TestZstdUsage) ... ok
+test_partial_final_frame_is_uncertain_not_zero (test_usage.TestZstdUsage) ... ok
+test_changes_with_artifacts_but_not_git (test_watch.TestFingerprint) ... ok
+test_disabled_watch_does_not_tick (test_watch.TestObserveProject) ... ok
+test_judge_down_does_not_tick (test_watch.TestObserveProject) ... ok
+test_waits_for_ready_signal (test_watch.TestObserveProject) ... ok
+test_waits_for_settle_and_ticks_once (test_watch.TestObserveProject) ... ok
+test_blocked_step_stops_the_observer (test_watch.TestOpenStep) ... ok
+test_reads_state_without_writing (test_watch.TestOpenStep) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 212 tests in 31.165s
+System.Management.Automation.RemoteException
+OK
+  drafting plan with DeepSeek ...
+==========================================================
+  boot: Ollama + guard + observer + sync + panel + browser UI
+==========================================================
+[1/8] external DeepSeek Harness hosts are left untouched.
+  note: kill-all was removed; only supervisor-owned processes are managed.
+  no leftover supervisor-owned process
+[2/8] checking the local judge (model qwen3:4b) ...
+  ollama: ready
+[3/8] starting the guard (auto-restart; pause with logs/guard.pause) ...
+  skipped (--no-guard)
+[4/8] starting sync watcher ...
+[5/8] starting the project observer (watch) ...
+  skipped (--no-watch)
+  scheduler: off (opt-in via --scheduler)
+[6/8] starting the token proxy (http://127.0.0.1:11435) ...
+[7/8] starting the Ollama activity panel (http://127.0.0.1:8771/) ...
+[8/8] starting the web host and opening both panels in the browser ...
+==========================================================
+  boot: Ollama + guard + observer + sync + panel + browser UI
+==========================================================
+[1/8] external DeepSeek Harness hosts are left untouched.
+  note: kill-all was removed; only supervisor-owned processes are managed.
+  no leftover supervisor-owned process
+[2/8] checking the local judge (model qwen3:4b) ...
+  ollama: ready
+[3/8] starting the guard (auto-restart; pause with logs/guard.pause) ...
+  skipped (--no-guard)
+[4/8] starting sync watcher ...
+[5/8] starting the project observer (watch) ...
+  skipped (--no-watch)
+  starting the opt-in scheduler (executes queued projects) ...
+[6/8] starting the token proxy (http://127.0.0.1:11435) ...
+[7/8] starting the Ollama activity panel (http://127.0.0.1:8771/) ...
+[8/8] starting the web host and opening both panels in the browser ...
+[watch] t: judge unavailable — down
+[watch] t: ticking s1 (pending) fp=2b6d7c2e50ec31c89d119f9f
+[watch] t: ticking s1 (pending) fp=2b6d7c2e50ec31c89d119f9f
+[watch] t: ticking s1 (pending) fp=2b6d7c2e50ec31c89d119f9f
+{}
+[start] plan draft ready; approve it with:
+  python -m supervisor approve --project p --plan
+[ready] p: READY-FOR-REVIEW created
+[watch] p: ticking s1 (pending) fp=2b6d7c2e50ec31c89d119f9f
+[release] --commit requires --step and passing tests
+[guard] an Ollama process is already running; not spawning another
+[guard] ollama is up but not ready: model missing
+[watch] t: judge unavailable — model missing
+[watch] t: ticking s1 (pending) fp=2b6d7c2e50ec31c89d119f9f

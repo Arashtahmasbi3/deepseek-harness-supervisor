@@ -94,7 +94,8 @@ python -m supervisor test --project <p> --files "styles/main.css,api/routes.py"
 
 ```powershell
 python -m supervisor release --project <p> --prepare --task t1 --revision r1
-python -m supervisor release --project <p> --commit "fix" --task t1 --revision r1
+python -m supervisor release --project <p> --commit "fix" --step s1 --task t1 --revision r1
+python -m supervisor release --project <p> --approve-hash <full-commit-sha>
 python -m supervisor release --project <p> --rollback <release-id> --approve
 ```
 
@@ -280,9 +281,11 @@ python -m supervisor init --project my-app --mode dsh
 
 - هر مرحلهٔ قبول‌شده یک `git commit` می‌شود؛ **اگر commit ناموفق باشد، مرحله موفق
   ثبت نمی‌شود** و حکم آن `fail` است (نه `pass`).
-- چک‌های `command` با `shell=True` اجرا می‌شوند ولی یک denylist جلوی فرمان‌های
-  فاجعه‌بار (`rm -rf /`، `format`، `shutdown`، …) را می‌گیرد. این محافظِ حداقلی است،
-  نه sandbox؛ اجرا با همان دسترسی کاربر است.
+- چک‌های `command` به‌صورت **argv** و بدون shell اجرا می‌شوند؛ allowlist فقط یک
+  لایهٔ کاهش ریسک است، **مرز امنیتی نیست** و جای sandbox/VM/container را نمی‌گیرد.
+  اجرای واقعی با همان دسترسی کاربر است؛ برای جداسازی کامل از Docker یا VM استفاده کن.
+- کلید `DEEPSEEK_API_KEY` فقط به پروسهٔ DSH داده می‌شود؛ محیط چک‌ها و تست‌ها آن را
+  نمی‌بیند.
 - `limits.max_attempts_per_step` سقف **تلاش تولید** است؛ قطع داور تلاش را مصرف
   نمی‌کند و شواهد برای بازبینی مجدد نگه داشته می‌شود. `max_total_minutes` سقف زمان است.
 - `boot` فقط PIDهایی را متوقف می‌کند که در `logs/processes.json` با PID + زمان شروع

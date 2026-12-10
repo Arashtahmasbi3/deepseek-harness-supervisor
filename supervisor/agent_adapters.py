@@ -267,7 +267,7 @@ class DSHAdapter(ProducerAdapter):
         if cfg.get("permission_mode"):
             env["DSH_PERMISSION_MODE"] = str(cfg["permission_mode"])
         from .security import scrub_env
-        return scrub_env(env)
+        return scrub_env(env, allow_secret=True)
 
     def start(self, session: dict, workspace: Path) -> dict:
         sid = session["session_id"]
@@ -275,12 +275,12 @@ class DSHAdapter(ProducerAdapter):
             existing = self._sessions.get(sid)
             if existing and existing.alive() and self._state.get(sid, {}).get("initialized"):
                 return {"ok": True, **self._state[sid]}
-            dsh = resolve_dsh({})
+            cfg = session.get("config") or {}
+            dsh = resolve_dsh(cfg)
             if not dsh:
                 raise AdapterError("dsh not found")
             rpc = _RpcSession([dsh, "--profile", "sdk"], Path(workspace), self._env(session))
             rpc.start()
-            cfg = session.get("config") or {}
             params = {
                 "cwd": str(Path(workspace)),
                 "provider": str(cfg.get("provider") or "deepseek-official"),

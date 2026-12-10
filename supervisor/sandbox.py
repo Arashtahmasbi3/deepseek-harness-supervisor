@@ -106,22 +106,24 @@ def run(command: str, cwd, timeout: float = 300, env=None, memory_mb: int = 0, c
     """
     try:
         from .security import CommandDenied, validate_command
-        validate_command(command, allow_shell=False)
+        argv = validate_command(command, allow_shell=False)
     except CommandDenied as exc:
         return SimpleNamespace(returncode=-126, stdout="", stderr=f"[security] {exc}")
     memory_mb = int(memory_mb or os.environ.get("SUPERVISOR_SANDBOX_MEMORY_MB") or 2048)
     cpu_s = float(cpu_s or os.environ.get("SUPERVISOR_SANDBOX_CPU_S") or timeout)
     backend = (os.environ.get("SUPERVISOR_SANDBOX") or "job").lower()
     if backend == "docker":
-        return _run_docker(command, cwd, timeout, env)
-    return _run_job(command, cwd, timeout, env, memory_mb=memory_mb, cpu_s=cpu_s)
+        return _run_docker(argv, cwd, timeout, env)
+    return _run_job(argv, cwd, timeout, env, memory_mb=memory_mb, cpu_s=cpu_s)
 
 
-def _run_docker(command: str, cwd, timeout: float, env=None):
+def _run_docker(argv, cwd, timeout: float, env=None):
+    if isinstance(argv, str):
+        argv = [argv]
     docker = shutil.which("docker")
     if not docker:
         if os.environ.get("SUPERVISOR_SANDBOX_ALLOW_FALLBACK") == "1":
-            result = _run_job(command, cwd, timeout, env)
+            result = _run_job(argv, cwd, timeout, env)
             result.stderr = (result.stderr or "") + "\n[sandbox] docker not found; explicit fallback to job object"
             return result
         return SimpleNamespace(
@@ -129,9 +131,10 @@ def _run_docker(command: str, cwd, timeout: float, env=None):
             stderr="[sandbox] docker backend requested but docker is unavailable; refusing to weaken isolation",
         )
     image = os.environ.get("SUPERVISOR_SANDBOX_IMAGE") or "python:3.11-alpine"
+    import shlex as _shlex
     argv = [
         docker, "run", "--rm", "--network", "none", "--read-only",
-        "-v", f"{cwd}:/ws", "-w", "/ws", image, "sh", "-c", command,
+        "-v", f"{cwd}:/ws", "-w", "/ws", image, "sh", "-c", _shlex.join(argv),
     ]
     try:
         proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -146,11 +149,11 @@ def _run_docker(command: str, cwd, timeout: float, env=None):
         return SimpleNamespace(returncode=-1, stdout="", stderr=f"docker run failed: {exc}")
 
 
-def _run_job(command: str, cwd, timeout: float, env=None, memory_mb: int = 0, cpu_s: float = 0):
+def _run_job(argv, cwd, timeout: float, env=None, memory_mb: int = 0, cpu_s: float = 0):
     if os.name != "nt":
         try:
             done = subprocess.run(
-                command, cwd=str(cwd), shell=True, capture_output=True,
+                argv, cwd=str(cwd), shell=False, capture_output=True,
                 text=True, encoding="utf-8", errors="replace",
                 timeout=timeout, env=_dead_proxy_env(env),
             )
@@ -161,7 +164,7 @@ def _run_job(command: str, cwd, timeout: float, env=None, memory_mb: int = 0, cp
     kernel32 = ctypes.windll.kernel32
     job = kernel32.CreateJobObjectW(None, None)
     if not job:
-        return _fallback(command, cwd, timeout, env)
+        return _fallback(argv, cwd, timeout, env)
 
     info = _JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
     info.BasicLimitInformation.LimitFlags = (
@@ -169,7 +172,7 @@ def _run_job(command: str, cwd, timeout: float, env=None, memory_mb: int = 0, cp
         | _JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION
         | _JOB_OBJECT_LIMIT_ACTIVE_PROCESS
     )
-    info.BasicLimitInformation.ActiveProcessLimit = 2
+    info.BasicLimitInformation.ActiveProcessLimit = 1
     if memory_mb and int(memory_mb) > 0:
         info.ProcessMemoryLimit = int(memory_mb) * 1024 * 1024
         info.JobMemoryLimit = int(memory_mb) * 1024 * 1024
@@ -183,7 +186,7 @@ def _run_job(command: str, cwd, timeout: float, env=None, memory_mb: int = 0, cp
 
     try:
         proc = subprocess.Popen(
-            command, cwd=str(cwd), shell=True, stdout=subprocess.PIPE,
+            argv, cwd=str(cwd), shell=False, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
             env=_dead_proxy_env(env),
         )
@@ -210,10 +213,10 @@ def _run_job(command: str, cwd, timeout: float, env=None, memory_mb: int = 0, cp
     return SimpleNamespace(returncode=proc.returncode, stdout=out or "", stderr=err or "")
 
 
-def _fallback(command: str, cwd, timeout: float, env) -> SimpleNamespace:
+def _fallback(argv, cwd, timeout: float, env) -> SimpleNamespace:
     try:
         done = subprocess.run(
-            command, cwd=str(cwd), shell=True, capture_output=True,
+            argv, cwd=str(cwd), shell=False, capture_output=True,
             text=True, encoding="utf-8", errors="replace", timeout=timeout, env=_dead_proxy_env(env),
         )
     except subprocess.TimeoutExpired:

@@ -112,7 +112,10 @@ class AgentCommunicationLayer:
             session["config"] = dict(config)
             self.sessions.update(session["session_id"], config=dict(config))
         try:
-            started = adapter.start(session, Path(workspace))
+            if session_id and self.sessions.get(session_id):
+                started = adapter.resume(session, Path(workspace))
+            else:
+                started = adapter.start(session, Path(workspace))
             if not started.get("ok"):
                 raise AdapterError(str(started.get("error") or "producer start failed"))
         except Exception as exc:  # noqa: BLE001

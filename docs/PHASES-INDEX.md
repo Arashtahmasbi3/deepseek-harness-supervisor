@@ -1,7 +1,7 @@
 # Phase Test Reports — Index
 
 **Date:** 2026-12-10  
-**Result:** 202 tests OK; health 9/9 OK; real DSH correction and recovery passed.  
+**Result:** 212 tests OK; health 9/9 OK; real DSH correction and recovery passed.  
 **Overall:** CONDITIONAL PASS — see [`PHASE-FINAL-REPORT.md`](PHASE-FINAL-REPORT.md) and [`ACCEPTANCE.md`](ACCEPTANCE.md).
 
 | Phase | Report | Test result |

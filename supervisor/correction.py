@@ -15,7 +15,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import evidence, executor, issues as issues_mod
+from . import acceptance, evidence, executor, issues as issues_mod
 from .agent_comm import AgentCommunicationLayer
 from .revision import Revision, RevisionStore, format_request
 from .state import STEPS_BLOCKED, STEPS_PASSED, STEPS_PENDING, Store
@@ -46,7 +46,7 @@ class Verifier:
         for cache in self.workspace.rglob("__pycache__"):
             shutil.rmtree(cache, ignore_errors=True)
         values = executor.placeholders(self.project, self.step, attempt)
-        checks = evidence.run_checks(self.workspace, self.step, values)
+        checks = acceptance.run_checks(self.project, self.workspace, self.step, values)
         files = [path for path in evidence.changed_files(self.workspace)
                  if not _ignored_path(path)]
         diff = evidence.diff_stat(self.workspace)
@@ -159,9 +159,15 @@ class ClosedLoopCorrector:
         producer: str = "",
         session_id: str = "",
         force: bool = False,
+        store=None,
+        commit_fn=None,
+        judge_fn=None,
     ):
         self.project = project
         self.step = step
+        self.store = store
+        self.commit_fn = commit_fn
+        self.judge_fn = judge_fn
         self.layer = layer or AgentCommunicationLayer(root=getattr(project, "root", None))
         self.verifier = verifier or Verifier(project, step)
         if reviewer is None and (
@@ -241,15 +247,23 @@ class ClosedLoopCorrector:
 
     def _update_state(self, *, accepted: bool, escalated: bool, reason: str) -> None:
         try:
-            from .plan import load_plan
-            _meta, all_steps = load_plan(self.project)
-            store = Store(self.project.state_dir, self.project.name,
-                          self.project.goal_text(), all_steps or [self.step])
+            store = self.store
+            if store is None:
+                from .plan import load_plan
+                _meta, all_steps = load_plan(self.project)
+                store = Store(self.project.state_dir, self.project.name,
+                              self.project.goal_text(), all_steps or [self.step])
             if accepted:
                 store.transition(self.step.id, STEPS_PASSED,
                                  blocked_reason="", gaps=[], finished_at=_iso())
                 counts = store.counts()
-                store.set_phase("done" if counts.get("pending", 0) == 0 else "running",
+                all_passed = (
+                    counts.get("pending", 0) == 0
+                    and counts.get("running", 0) == 0
+                    and counts.get("failed", 0) == 0
+                    and counts.get("blocked", 0) == 0
+                )
+                store.set_phase("done" if all_passed else "running",
                                 "closed-loop correction accepted")
             elif escalated:
                 store.transition(self.step.id, STEPS_BLOCKED,
@@ -369,6 +383,22 @@ class ClosedLoopCorrector:
                 no_progress=no_progress, diff_hash=diff_hash,
             )
             if review.get("verdict") == "pass":
+                if self.judge_fn is not None:
+                    judged = self.judge_fn(self.step, after)
+                    if not judged.get("ok"):
+                        return self._escalate(
+                            "correction passed reviewer but judge failed: " +
+                            str(judged.get("reason") or "judge rejected"),
+                            self.revisions.get(revision.revision_id),
+                        )
+                if self.commit_fn is not None:
+                    commit = self.commit_fn(self.step, after)
+                    if not commit.get("ok"):
+                        return self._escalate(
+                            "correction passed review but commit failed: " +
+                            str(commit.get("error") or "commit failed"),
+                            self.revisions.get(revision.revision_id),
+                        )
                 for issue in open_issues:
                     self.issue_store.resolve(str(issue.get("issue_id")))
                 self._update_state(accepted=True, escalated=False,

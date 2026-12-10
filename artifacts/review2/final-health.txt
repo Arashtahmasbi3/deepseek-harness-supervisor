@@ -1,0 +1,15 @@
+﻿
+==============================================================
+  سلامت اتصال DeepSeek → ناظر → Ollama
+==============================================================
+[OK  ] ollama_ready             0.11s  guard.ensure(model=qwen3:4b) -> ready
+[OK  ] judge_model              0.08s  qwen3:4b ready (2 local models)
+[OK  ] preflight_gate           0.08s  qwen3:4b ready (2 local models)
+[OK  ] dead_judge_rejected      2.02s  ping on a dead port returned False: Ollama unreachable at http://127.0.0.1:9: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+[OK  ] dsh_executor             4.95s  exit=0 file=True content=True error=-
+[OK  ] machine_checks           0.00s  health.txt=PASS; CONNECTION-OK=PASS
+[OK  ] ollama_verdict           1.47s  verdict=pass confidence=0.99 reason=health.txt exists and contains CONNECTION-OK as verified by machine checks
+[OK  ] activity_ledger          0.01s  1 fresh judge event(s); last=2026-12-10 23:13:02
+[SKIP] panel_live               2.03s  panel not running (<urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>)
+--------------------------------------------------------------
+نتیجه: سالم — کل زنجیره کار می‌کند.

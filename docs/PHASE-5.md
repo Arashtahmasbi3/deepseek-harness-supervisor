@@ -55,8 +55,23 @@ Evidence chain:
 - `limits.max_total_tokens` was added to the default settings and checked by `Supervisor._over_budget`.
 - A full over-budget integration run was not executed.
 
+## Real CLI end-to-end (review-2 follow-up)
+
+```text
+python -m supervisor run --project review2-e2e2
+[supervisor] project=review2-e2e2 executor=dsh judge=qwen3:4b steps=1
+phase=تمام شد  همه مراحل تأیید شدند
+  fix-add قبول  verdict=pass commit=fe10d8d
+```
+
+This is the main `run` path, not a direct `ClosedLoopCorrector` call. It started with
+`add(a,b): return a-b`, used real DSH, real `qwen3:4b` judge and git, and committed
+the passing result. Evidence: `artifacts/review2/e2e2-result.json`.
+
 ## Gap
 
+- The real run passed on the first attempt; the failure-feedback path is separately
+  proven by `tests/test_review2.py::test_finish_attempt_keeps_check_gaps_without_verdict`.
 - No dedicated `projects/e2e-correction` checked-in project; the proof uses a temporary project.
 - No explicit test that forces token exhaustion.
 - Correction used one revision; “two same errors → needs_human” is covered by existing correction tests, not by this real DSH run.

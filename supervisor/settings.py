@@ -45,8 +45,8 @@ DEFAULTS = {
         "require_ready": True,
     },
     "quality": {
-        "require_command_check": False,
-        "judge_high_confidence_veto": False,
+        "require_command_check": True,
+        "judge_high_confidence_veto": True,
         "judge_veto_confidence": 0.8,
     },
     "correction": {

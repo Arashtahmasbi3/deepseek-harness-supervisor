@@ -12,7 +12,9 @@
 
 **Overall status: CONDITIONAL PASS — phase implementation complete, not unconditional production acceptance.**
 
-- Full test suite: **202 tests, OK, 0 failures, 0 skips** (`29.365s`).
+**Review-2 follow-up:** 10 findings were addressed on branch `fix/review-2`; see [REVIEW-2-FIXES.md](REVIEW-2-FIXES.md). Full suite after fixes: **212 tests OK**. Real CLI run (`python -m supervisor run`) with real DSH + qwen3:4b judge + git passed and committed `fe10d8d`.
+
+- Full test suite: **212 tests, OK, 0 failures, 0 skips** (`29.365s`).
 - Health E2E: **9/9 OK**, final line `سالم — کل زنجیره کار می‌کند`.
 - Real DSH SDK correction: **accepted** on a temporary bug project, same Session ID recorded.
 - Real DSH Session recovery: **same Session resumed after Supervisor layer restart**, prior string recalled.
@@ -166,14 +168,14 @@ Log: `artifacts/phase-tests/phase9.txt`.
 
 ```text
 python -m unittest discover -s tests -v
-Ran 202 tests in 29.365s
+Ran 212 tests in 32.332s
 OK
 
 python -m supervisor health --model qwen3:4b
 9/9 OK
 ```
 
-Logs: `artifacts/phase-tests/final-suite.txt`, `artifacts/phase-tests/final-health.txt`.
+Logs: `artifacts/review2/final-suite.txt`, `artifacts/review2/final-health.txt`.
 
 ---
 
@@ -221,7 +223,7 @@ Logs: `artifacts/phase-tests/final-suite.txt`, `artifacts/phase-tests/final-heal
 6. **Panel approval button** was not exercised in a browser; the HTTP API is tested. Queue count is still a placeholder `0`.
 7. **No full adversarial Docker escape/network test**; the fail-closed missing-Docker branch is tested.
 8. **Token cap** is implemented in `limits.max_total_tokens` and `_over_budget`, but no forced exhaustion test was run.
-9. **Final 11-criterion acceptance command and three consecutive Windows acceptance runs** were not implemented in this round. The 202-test suite, health, real correction and recovery prove major mechanics but not the complete fresh-project acceptance scenario.
+9. **Final 11-criterion acceptance command and three consecutive Windows acceptance runs** were not implemented in this round. The 212-test suite, health, real correction and recovery prove major mechanics but not the complete fresh-project acceptance scenario.
 10. No commit/push/merge was performed; all work is uncommitted and must be reviewed.
 
 ---

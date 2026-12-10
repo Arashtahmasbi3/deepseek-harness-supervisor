@@ -337,7 +337,8 @@ class TestAttemptSemantics(unittest.TestCase):
         )
         self.assertIn("does not exist", executor.extract_error(stdout))
         response = mock.Mock(returncode=1, stdout=stdout, stderr="")
-        with mock.patch("supervisor.executor.subprocess.run", return_value=response):
+        with mock.patch("supervisor.executor.resolve_dsh", return_value="dsh"), \
+             mock.patch("supervisor.executor.subprocess.run", return_value=response):
             result = executor.exec_dsh(make_project(self.tmp), "task", session_id="s1")
         self.assertTrue(result.meta.get("stale_session"))
         self.assertIn("STALE_SESSION", result.error)

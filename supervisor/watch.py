@@ -129,6 +129,25 @@ def _ready_for_review(project, watch_cfg: dict) -> bool:
     return str(state.get("phase") or "") in {"ready_for_review", "review_ready"}
 
 
+def _consume_ready(project) -> None:
+    """A review signal is one-shot; it must not retrigger forever."""
+    try:
+        (project.state_dir / "READY-FOR-REVIEW").unlink(missing_ok=True)
+    except OSError:
+        pass
+    path = project.state_dir / "state.json"
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(state, dict):
+            return
+        state["ready_for_review"] = False
+        if state.get("phase") in {"ready_for_review", "review_ready"}:
+            state["phase"] = "running"
+        path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    except (OSError, ValueError):
+        pass
+
+
 def _judge_model(project, fallback: str = "") -> str:
     return str(project.section("judge").get("model") or fallback or "qwen3:4b")
 
@@ -234,6 +253,7 @@ def observe_project(
             else "passed" if summary.get("passed")
             else "failed"
         )
+        _consume_ready(project)
     record["summary"] = {
         key: summary.get(key)
         for key in ("step", "passed", "verdict", "blocked_by", "error", "machine_ok")

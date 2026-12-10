@@ -118,10 +118,10 @@ class ReleaseManager:
         if block:
             return {"ok": False, "reason": block, "checks": []}
         if step is None:
-            return {"ok": True, "reason": "no step supplied", "checks": []}
+            return {"ok": False, "reason": "no step supplied; release commit requires tests", "checks": []}
         tests_cfg = self.project.section("tests")
         if not tests_cfg.get("enabled", False):
-            return {"ok": True, "reason": "test orchestrator disabled", "checks": []}
+            return {"ok": False, "reason": "test orchestrator disabled; release commit refused", "checks": []}
         report = TestOrchestrator(self.project, step).run(files=None, regression=True)
         return {"ok": bool(report.get("ok")), "reason": "test orchestrator",
                 "report": report}

@@ -209,6 +209,47 @@ class Supervisor:
         record = state.get("last_attempt")
         return isinstance(record, dict) and bool(record.get("attempt_id")) and bool(record.get("producer_ok"))
 
+    def _judge_correction(self, step, evidence_data: dict | None = None) -> dict:
+        if not self.judge.enabled:
+            return {"ok": True, "verdict": None, "reason": "judge disabled"}
+        data = evidence_data or {}
+        checks = data.get("checks") or []
+        files = data.get("files") or []
+        result = executor.ExecResult(True, 0, output="", mode="correction")
+        try:
+            digest = evidence.build_digest(
+                self.project.goal_text(), step, result, checks, files,
+                str(data.get("diff") or ""),
+                previews=evidence.file_previews(self.project.workspace, files),
+                structure=evidence.file_structure(self.project.workspace, files),
+                inventory=evidence.workspace_inventory(self.project.workspace),
+                rules=docs.master_prompt(self.project),
+            )
+            verdict = self.judge.verdict(digest)
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": f"judge error: {exc}"}
+        passed, note = gate.decide(
+            self.project.section("judge"),
+            bool(checks) and all(item.get("ok") for item in checks),
+            verdict, None,
+        )
+        human, reason = gate.needs_human(self.project, verdict)
+        if human:
+            return {"ok": False, "verdict": verdict, "reason": reason,
+                    "gaps": verdict.get("gaps") or [reason]}
+        return {"ok": bool(passed), "verdict": verdict, "reason": note}
+
+    def _commit_correction(self, step, evidence_data: dict | None = None) -> dict:
+        if not self.git_cfg.get("enabled", True):
+            return {"ok": True, "commit": ""}
+        commit = evidence.commit_step(self.project.workspace, f"step {step.id}: {step.title}")
+        if commit is None:
+            return {"ok": False, "error": "commit failed"}
+        state = self.store.step(step.id)
+        state["commit"] = commit
+        self.store.save()
+        return {"ok": True, "commit": commit}
+
     def _run_steps(self) -> bool:
         max_attempts = self._limits()
         for step in self.steps:
@@ -264,6 +305,9 @@ class Supervisor:
                         timeout=float(core_cfg.get("timeout_s") or 300),
                         producer=str(core_cfg.get("producer") or ""),
                         session_id=session_id,
+                        store=self.store,
+                        commit_fn=self._commit_correction,
+                        judge_fn=self._judge_correction,
                     )
                     correction = corrector.run()
                     if correction.get("accepted"):
@@ -694,6 +738,15 @@ class Supervisor:
         producer = int(state.get("producer_attempts") or 0)
         review = int(state.get("review_attempts") or 0) + 1
         verdict = verdict or {}
+        failed_checks = [
+            f"{check.get('name')}: {check.get('detail')}"
+            for check in (record.get("checks") or [])
+            if not check.get("ok")
+        ]
+        reason = verdict.get("reason") or record.get("reason") or (
+            failed_checks[0] if failed_checks else ""
+        )
+        gaps = list(verdict.get("gaps") or record.get("gaps") or failed_checks)
         status = STEPS_PASSED if passed else STEPS_FAILED
         fields = {
             "attempts": max(producer, review),
@@ -702,8 +755,8 @@ class Supervisor:
             "finished_at": now(),
             "verdict": verdict.get("verdict") or ("pass" if passed else "fail"),
             "confidence": verdict.get("confidence"),
-            "reason": verdict.get("reason") or "",
-            "gaps": list(verdict.get("gaps") or []),
+            "reason": reason,
+            "gaps": gaps,
             "commit": record.get("commit"),
             "advisor": record.get("advisor") or [],
             "blocked_reason": "",

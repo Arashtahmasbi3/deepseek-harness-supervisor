@@ -354,7 +354,9 @@ def tick(
             "finished_at": now(),
             "verdict": (verdict or {}).get("verdict") or ("fail" if not passed else "pass"),
             "confidence": (verdict or {}).get("confidence"),
-            "reason": (verdict or {}).get("reason") or ("بررسی ماشینی قبول شد" if passed else "چک ماشینی رد شد"),
+            "reason": (verdict or {}).get("reason") or ("بررسی ماشینی قبول شد" if passed else (
+                (gaps[0] if gaps else "چک ماشینی رد شد")
+            )),
             "gaps": gaps,
             "commit": commit,
             "advisor": advisor_note if passed else [],

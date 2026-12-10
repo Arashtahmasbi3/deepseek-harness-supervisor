@@ -124,8 +124,10 @@ def run(project, step, workspace: Path, attempt: int, session_id: str = "", gaps
     values = placeholders(project, step, attempt)
 
     if mode in {"agent", "sdk", "persistent"} or (mode == "dsh" and adapter in {"persistent", "sdk", "agent"}):
+        session_file = Path(project.state_dir) / "agent-session.txt"
+        session_id = session_file.read_text(encoding="utf-8").strip() if session_file.is_file() else ""
         return agent_exec(project, task_text(project, step, gaps=gaps, resume_note=resume_note),
-                          timeout=timeout, task_id=step.id)
+                          timeout=timeout, task_id=step.id, session_id=session_id)
 
     if mode == "script":
         if not step.command:
@@ -170,7 +172,7 @@ def run(project, step, workspace: Path, attempt: int, session_id: str = "", gaps
     return ExecResult(False, -1, mode=mode, error=f"unknown executor mode {mode!r}")
 
 
-def agent_exec(project, task: str, timeout: float = 0.0, task_id: str = "") -> ExecResult:
+def agent_exec(project, task: str, timeout: float = 0.0, task_id: str = "", session_id: str = "") -> ExecResult:
     """Run one step through the Producer communication layer.
 
     This is the bridge that lets `Supervisor` use the same session/task protocol
@@ -196,6 +198,7 @@ def agent_exec(project, task: str, timeout: float = 0.0, task_id: str = "") -> E
             timeout=limit,
             config=cfg,
             task_type="code",
+            session_id=session_id,
         )
     except Exception as exc:  # noqa: BLE001 - return a structured executor failure
         result = {"ok": False, "error": f"{type(exc).__name__}: {exc}",
@@ -277,7 +280,7 @@ def exec_dsh(project, task: str, session_id: str = "", timeout: float = 0.0) -> 
         if key:
             env["DEEPSEEK_API_KEY"] = key
     from . import security as security_mod
-    env = security_mod.scrub_env(env)
+    env = security_mod.scrub_env(env, allow_secret=True)
     limit = float(timeout or cfg.get("timeout_s") or 1800)
     started = time.monotonic()
     try:

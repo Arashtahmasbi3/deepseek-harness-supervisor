@@ -31,7 +31,7 @@ SAFE_ENV = {
     "TEMP", "TMP", "HOME", "USERPROFILE", "LANG", "LC_ALL",
     "PYTHONPATH", "PYTHONIOENCODING", "PYTHONDONTWRITEBYTECODE",
     "NODE_PATH", "NODE_OPTIONS", "npm_config_cache",
-    "DEEPSEEK_API_KEY", "DEEPSEEK_BASE_URL", "DSH_HOME", "DSH_PROFILE",
+    "DEEPSEEK_BASE_URL", "DSH_HOME", "DSH_PROFILE",
     "DSH_INSTALL_DIR", "DSH_NODE_EXECUTABLE", "DSH_EXE", "DSH_PERMISSION_MODE",
     "SUPERVISOR_ATTEMPT",
     "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY",
@@ -73,15 +73,18 @@ class RunResult:
     denied: bool = False
 
 
-def scrub_env(env: dict | None = None, extra: dict | None = None) -> dict:
+def scrub_env(env: dict | None = None, extra: dict | None = None,
+              *, allow_secret: bool = False) -> dict:
     source = env if env is not None else os.environ
     clean = {key: value for key, value in source.items() if key in SAFE_ENV}
-    # Do not let a generic token leak into a test/producer subprocess.
+    # Do not let a generic token leak into a test/producer subprocess. Only the
+    # DSH transport may explicitly receive the model credential.
     for key in list(clean):
         upper = key.upper()
         if any(token in upper for token in ("TOKEN", "SECRET", "PASSWORD", "PRIVATE_KEY")):
-            if key != "DEEPSEEK_API_KEY":
-                clean.pop(key, None)
+            clean.pop(key, None)
+    if allow_secret and "DEEPSEEK_API_KEY" in source:
+        clean["DEEPSEEK_API_KEY"] = source["DEEPSEEK_API_KEY"]
     if extra:
         clean.update({key: str(value) for key, value in extra.items() if key in SAFE_ENV})
     clean.setdefault("PYTHONDONTWRITEBYTECODE", "1")
@@ -105,6 +108,28 @@ def ensure_inside(workspace: Path, path: str | Path) -> Path:
     return target
 
 
+def _shell_metachar(text: str) -> str:
+    quote = ""
+    escaped = False
+    for char in text:
+        if escaped:
+            escaped = False
+            continue
+        if char == "\\" and quote != "'":
+            escaped = True
+            continue
+        if quote:
+            if char == quote:
+                quote = ""
+            continue
+        if char in {"'", '"'}:
+            quote = char
+            continue
+        if char in ";&|<>`\n":
+            return char
+    return ""
+
+
 def validate_command(command: str, *, allowlist: set[str] | None = None,
                      allow_shell: bool = False) -> list[str]:
     text = str(command or "").strip()
@@ -120,7 +145,7 @@ def validate_command(command: str, *, allowlist: set[str] | None = None,
         raise CommandDenied(f"cannot parse command: {exc}") from exc
     if not argv:
         raise CommandDenied("empty argv")
-    if not allow_shell and any(token in {"&&", "||", ";", "|", "&", ">", ">>", "<"} for token in argv):
+    if not allow_shell and _shell_metachar(text):
         raise CommandDenied("shell chaining/redirection is not allowed")
     first = argv[0].strip('"').strip("'")
     executable = Path(first).name.lower()
@@ -128,7 +153,19 @@ def validate_command(command: str, *, allowlist: set[str] | None = None,
     if executable not in allowed:
         raise CommandDenied(f"command is not in allowlist: {executable}")
     if executable in {"git", "git.exe"}:
-        sub = next((arg.lower() for arg in argv[1:] if not arg.startswith("-")), "")
+        sub = ""
+        value_options = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
+        index = 1
+        while index < len(argv):
+            arg = str(argv[index])
+            if arg in value_options:
+                index += 2
+                continue
+            if arg.startswith("-"):
+                index += 1
+                continue
+            sub = arg.lower()
+            break
         if sub in {"push", "merge", "reset"}:
             raise CommandDenied(f"git {sub} is forbidden without explicit release approval")
     return [str(item).strip('"').strip("'") for item in argv]
@@ -200,7 +237,7 @@ def run_command(
         clean_env["no_proxy"] = ""
     try:
         proc = subprocess.Popen(
-            argv, cwd=str(cwd), shell=allow_shell, stdout=subprocess.PIPE,
+            argv, cwd=str(cwd), shell=False, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
             env=clean_env,
         )

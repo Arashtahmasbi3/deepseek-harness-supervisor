@@ -10,10 +10,14 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
+import subprocess
+import sys
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from . import evidence
+from . import evidence, security
 
 
 def _iso() -> str:
@@ -50,6 +54,33 @@ class AcceptanceStore:
 
     def step_path(self, step_id: str) -> Path:
         return self.dir / f"{step_id}.json"
+
+    def external_test_dir(self, step_id: str) -> Path:
+        return self.dir / "tests" / str(step_id)
+
+    def test_hashes(self, step) -> dict:
+        directory = self.external_test_dir(step.id)
+        if not directory.is_dir():
+            return {}
+        return {
+            path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sorted(directory.glob("test_*.py"))
+        }
+
+    def check_test_integrity(self, step) -> str:
+        """Seal external test files on first use; later changes are rejected."""
+        hashes = self.test_hashes(step)
+        if not hashes:
+            return ""
+        entry = self.data["steps"].setdefault(str(step.id), {})
+        stored = entry.get("test_hashes")
+        if stored is None:
+            entry["test_hashes"] = hashes
+            self._save()
+            return ""
+        if stored != hashes:
+            return "external acceptance tests changed since first seal"
+        return ""
 
     def sync(self, steps: list[dict]) -> dict:
         """Write acceptance snapshots for all steps (called at plan write)."""
@@ -97,10 +128,56 @@ class AcceptanceStore:
         return list(payload.get("checks") or []), ""
 
 
+def run_external_tests(project, step) -> dict | None:
+    """Run sealed acceptance tests from outside the producer workspace."""
+    test_dir = Path(project.dir) / "acceptance" / "tests" / str(step.id)
+    tests = sorted(test_dir.glob("test_*.py")) if test_dir.is_dir() else []
+    if not tests:
+        return None
+    store = AcceptanceStore(project)
+    integrity = store.check_test_integrity(step)
+    if integrity:
+        return {"name": "acceptance-tests", "ok": False,
+                "detail": "acceptance test integrity failed: " + integrity}
+    temp = Path(tempfile.mkdtemp(prefix="acceptance-"))
+    try:
+        clean = temp / "workspace"
+        security.isolated_copy(project, clean)
+        target = clean / "__acceptance__" / "tests"
+        target.mkdir(parents=True, exist_ok=True)
+        (clean / "__acceptance__" / "__init__.py").write_text("", encoding="utf-8")
+        (target / "__init__.py").write_text("", encoding="utf-8")
+        for path in tests:
+            shutil.copy2(path, target / path.name)
+        env = security.scrub_env(os.environ)
+        env["PYTHONPATH"] = str(clean)
+        done = subprocess.run(
+            [sys.executable, "-m", "unittest", "discover",
+             "-s", str(target), "-t", str(clean), "-p", "test_*.py"],
+            cwd=str(clean), capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=180, env=env,
+        )
+        output = ((done.stdout or "") + "\n" + (done.stderr or "")).strip()
+        return {
+            "name": "acceptance-tests",
+            "ok": done.returncode == 0,
+            "detail": f"external tests exit={done.returncode}; {output[-500:]}",
+        }
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"name": "acceptance-tests", "ok": False,
+                "detail": f"external acceptance error: {type(exc).__name__}: {exc}"}
+    finally:
+        shutil.rmtree(temp, ignore_errors=True)
+
+
 def run_checks(project, workspace: Path, step, values: dict | None = None) -> list[dict]:
     checks, error = AcceptanceStore(project).checks_for(step)
     if error:
         return [{"name": "acceptance-integrity", "ok": False, "detail": error}]
-    return evidence.run_checks(workspace, type("StepView", (), {
+    result = evidence.run_checks(workspace, type("StepView", (), {
         "checks": checks, "id": step.id,
     })(), values)
+    external = run_external_tests(project, step)
+    if external is not None:
+        result.append(external)
+    return result

@@ -31,7 +31,10 @@ class TestSecurity(unittest.TestCase):
     def test_secret_scrub_and_path_guard(self):
         env = security.scrub_env({"PATH": "x", "DEEPSEEK_API_KEY": "k",
                                   "GITHUB_TOKEN": "secret", "AWS_SECRET_ACCESS_KEY": "s"})
-        self.assertEqual(env["DEEPSEEK_API_KEY"], "k")
+        self.assertNotIn("DEEPSEEK_API_KEY", env)
+        allowed = security.scrub_env({"PATH": "x", "DEEPSEEK_API_KEY": "k"},
+                                     allow_secret=True)
+        self.assertEqual(allowed["DEEPSEEK_API_KEY"], "k")
         self.assertNotIn("GITHUB_TOKEN", env)
         self.assertNotIn("AWS_SECRET_ACCESS_KEY", env)
         with self.assertRaises(security.CommandDenied):

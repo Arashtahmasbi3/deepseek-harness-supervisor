@@ -1,0 +1,257 @@
+{
+  "project": "review2-e2e",
+  "state": {
+    "project": "review2-e2e",
+    "goal": "# Fix add\n\nFix `calc.add` so `add(2, 3) == 5`.",
+    "phase": "done",
+    "message": "همه مراحل تأیید شدند",
+    "created_at": "2026-12-10T23:05:36+03:30",
+    "updated_at": "2026-12-10T23:05:58+03:30",
+    "started_at": "2026-12-10T23:05:36+03:30",
+    "finished_at": "2026-12-10T23:05:58+03:30",
+    "current": null,
+    "busy": null,
+    "steps": {
+      "fix-add": {
+        "id": "fix-add",
+        "title": "Fix add bug",
+        "instruction": "Fix calc.add so add(2,3) == 5. Edit only calc.py and verify the command.",
+        "acceptance": [
+          "add(2, 3) == 5"
+        ],
+        "status": "passed",
+        "attempts": 1,
+        "producer_attempts": 1,
+        "review_attempts": 1,
+        "verdict": "pass",
+        "confidence": 0.99,
+        "reason": "تغییرات در calc.py به صورتی انجام شد که add(2, 3) = 5 و تست موفقیت‌آمیز بود",
+        "gaps": [],
+        "checks": [
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`python -c \"from calc import add; assert add(2,3)==5\"` exit=0 (expected 0); "
+          }
+        ],
+        "started_at": "2026-12-10T23:05:36+03:30",
+        "finished_at": "2026-12-10T23:05:58+03:30",
+        "status_changed_at": "2026-12-10T23:05:58+03:30",
+        "commit": "53498c0",
+        "duration_s": 0.0,
+        "executor_exit": 0,
+        "last_attempt": {
+          "attempt_id": "a-4321dc6af3",
+          "role": "producer",
+          "ts": "2026-12-10T23:05:51+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 0.0,
+          "mode": "agent",
+          "output": "Fixed.\n\n**What changed** — [calc.py](calc.py:1): the body of `add` returned `a - b`, so `add(2, 3)` produced `-1`. It now returns `a + b`. I also added a short Persian docstring above the function to match the project's code style (Persian docs, English identifiers). No other files were touched, and no libraries were added.\n\n**Commands run**\n- `python -c \"import calc; r = calc.add(2, 3); print('add(2, 3) =', r); assert r == 5, 'FAIL: expected 5'; print('PASS')\"` → output: `add(2, 3) = 5` / `PASS` (exit code 0)\n\nAcceptance criterion `add(2, 3) == 5` is met and verified by the assertion above.\n\nCHECKLIST: none",
+          "error": "",
+          "session_id": "session-905e1fcdb9f84002",
+          "session_continued": false,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`python -c \"from calc import add; assert add(2,3)==5\"` exit=0 (expected 0); "
+            }
+          ],
+          "files": [
+            "calc.py"
+          ],
+          "diff": "calc.py | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)",
+          "usage": {
+            "input": 234,
+            "output": 199,
+            "cache_read": 10624,
+            "cache_write": 0,
+            "total": 11057
+          },
+          "verdict": "pass",
+          "confidence": 0.99,
+          "reason": "تغییرات در calc.py به صورتی انجام شد که add(2, 3) = 5 و تست موفقیت‌آمیز بود",
+          "gaps": [],
+          "commit": "53498c0",
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-10T23:05:58+03:30"
+        },
+        "attempts_history": [
+          {
+            "attempt_id": "a-4321dc6af3",
+            "role": "producer",
+            "ts": "2026-12-10T23:05:51+03:30",
+            "producer_attempts": 1,
+            "producer_ok": true,
+            "exit_code": 0,
+            "duration_s": 0.0,
+            "mode": "agent",
+            "output": "Fixed.\n\n**What changed** — [calc.py](calc.py:1): the body of `add` returned `a - b`, so `add(2, 3)` produced `-1`. It now returns `a + b`. I also added a short Persian docstring above the function to match the project's code style (Persian docs, English identifiers). No other files were touched, and no libraries were added.\n\n**Commands run**\n- `python -c \"import calc; r = calc.add(2, 3); print('add(2, 3) =', r); assert r == 5, 'FAIL: expected 5'; print('PASS')\"` → output: `add(2, 3) = 5` / `PASS` (exit code 0)\n\nAcceptance criterion `add(2, 3) == 5` is met and verified by the assertion above.\n\nCHECKLIST: none",
+            "error": "",
+            "session_id": "session-905e1fcdb9f84002",
+            "session_continued": false,
+            "session_recovered": false,
+            "checks": [
+              {
+                "name": "command",
+                "ok": true,
+                "detail": "`python -c \"from calc import add; assert add(2,3)==5\"` exit=0 (expected 0); "
+              }
+            ],
+            "files": [
+              "calc.py"
+            ],
+            "diff": "calc.py | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)",
+            "usage": {
+              "input": 234,
+              "output": 199,
+              "cache_read": 10624,
+              "cache_write": 0,
+              "total": 11057
+            }
+          },
+          {
+            "attempt_id": "a-4321dc6af3",
+            "role": "producer",
+            "ts": "2026-12-10T23:05:51+03:30",
+            "producer_attempts": 1,
+            "producer_ok": true,
+            "exit_code": 0,
+            "duration_s": 0.0,
+            "mode": "agent",
+            "output": "Fixed.\n\n**What changed** — [calc.py](calc.py:1): the body of `add` returned `a - b`, so `add(2, 3)` produced `-1`. It now returns `a + b`. I also added a short Persian docstring above the function to match the project's code style (Persian docs, English identifiers). No other files were touched, and no libraries were added.\n\n**Commands run**\n- `python -c \"import calc; r = calc.add(2, 3); print('add(2, 3) =', r); assert r == 5, 'FAIL: expected 5'; print('PASS')\"` → output: `add(2, 3) = 5` / `PASS` (exit code 0)\n\nAcceptance criterion `add(2, 3) == 5` is met and verified by the assertion above.\n\nCHECKLIST: none",
+            "error": "",
+            "session_id": "session-905e1fcdb9f84002",
+            "session_continued": false,
+            "session_recovered": false,
+            "checks": [
+              {
+                "name": "command",
+                "ok": true,
+                "detail": "`python -c \"from calc import add; assert add(2,3)==5\"` exit=0 (expected 0); "
+              }
+            ],
+            "files": [
+              "calc.py"
+            ],
+            "diff": "calc.py | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)",
+            "usage": {
+              "input": 234,
+              "output": 199,
+              "cache_read": 10624,
+              "cache_write": 0,
+              "total": 11057
+            },
+            "verdict": "pass",
+            "confidence": 0.99,
+            "reason": "تغییرات در calc.py به صورتی انجام شد که add(2, 3) = 5 و تست موفقیت‌آمیز بود",
+            "gaps": [],
+            "commit": "53498c0",
+            "passed": true,
+            "machine_ok": true,
+            "advisor": [],
+            "status": "passed",
+            "reviewed_at": "2026-12-10T23:05:58+03:30"
+          }
+        ],
+        "review_pending": false,
+        "blocked_reason": "",
+        "session_continued": false,
+        "aspects": [],
+        "tokens_in": 234,
+        "tokens_out": 199,
+        "tokens_total": 11057,
+        "advisor": []
+      }
+    },
+    "stats": {
+      "executor_calls": 1,
+      "judge_calls": 1,
+      "blocked_events": 0,
+      "input_tokens": 234,
+      "output_tokens": 199,
+      "cache_tokens": 10624,
+      "total_tokens": 11057
+    },
+    "ledger": [
+      {
+        "ts": "2026-12-10T23:05:36+03:30",
+        "kind": "lock",
+        "text": "run e89f052e5e12439a9981812a391892b1 acquired project lock"
+      },
+      {
+        "ts": "2026-12-10T23:05:36+03:30",
+        "kind": "git",
+        "text": "git repository ready"
+      },
+      {
+        "ts": "2026-12-10T23:05:36+03:30",
+        "kind": "docs",
+        "text": "ساخته شد: master-prompt.md, CHANGELOG.md, CHECKLIST.md"
+      },
+      {
+        "ts": "2026-12-10T23:05:36+03:30",
+        "kind": "run",
+        "text": "started with 1 step(s)"
+      },
+      {
+        "ts": "2026-12-10T23:05:36+03:30",
+        "kind": "attempt",
+        "text": "fix-add producer attempt 1 (a-4321dc6af3)",
+        "step": "fix-add"
+      },
+      {
+        "ts": "2026-12-10T23:05:51+03:30",
+        "kind": "executed",
+        "text": "fix-add exit=0 in 0.0s",
+        "step": "fix-add"
+      },
+      {
+        "ts": "2026-12-10T23:05:58+03:30",
+        "kind": "judged",
+        "text": "fix-add: pass (0.99)",
+        "step": "fix-add"
+      },
+      {
+        "ts": "2026-12-10T23:05:58+03:30",
+        "kind": "passed",
+        "text": "fix-add accepted @53498c0"
+      },
+      {
+        "ts": "2026-12-10T23:05:58+03:30",
+        "kind": "phase",
+        "text": "done: همه مراحل تأیید شدند"
+      }
+    ],
+    "transitions": [
+      {
+        "ts": "2026-12-10T23:05:36+03:30",
+        "step": "fix-add",
+        "status": "running"
+      },
+      {
+        "ts": "2026-12-10T23:05:58+03:30",
+        "step": "fix-add",
+        "status": "passed",
+        "reason": "تغییرات در calc.py به صورتی انجام شد که add(2, 3) = 5 و تست موفقیت‌آمیز بود"
+      }
+    ],
+    "archived_steps": {},
+    "session_recoveries": [],
+    "dsh_session": "session-905e1fcdb9f84002",
+    "last_judge": {
+      "ts": "2026-12-10T23:05:58+03:30",
+      "verdict": "pass",
+      "model": "qwen3:4b"
+    }
+  },
+  "calc_py": "def add(a, b):\n    \"\"\"جمع دو عدد را برمی‌گرداند.\"\"\"\n    return a + b\n",
+  "run_log": "artifacts/review2-e2e-run.txt"
+}

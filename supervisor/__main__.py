@@ -865,6 +865,23 @@ def cmd_test(args) -> int:
     return 0 if report.get("ok") else 2
 
 
+def cmd_mark_ready(args) -> int:
+    project = Project(args.project)
+    project.state_dir.mkdir(parents=True, exist_ok=True)
+    (project.state_dir / "READY-FOR-REVIEW").write_text("ready\n", encoding="utf-8")
+    path = project.state_dir / "state.json"
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        state = {}
+    if isinstance(state, dict):
+        state["ready_for_review"] = True
+        state["phase"] = "ready_for_review"
+        path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[ready] {project.name}: READY-FOR-REVIEW created")
+    return 0
+
+
 def cmd_release(args) -> int:
     from .release import ReleaseError, ReleaseManager
 
@@ -875,8 +892,23 @@ def cmd_release(args) -> int:
             record = manager.prepare(args.task or "task", args.revision or "rev")
             print(json.dumps(record, ensure_ascii=False, indent=2))
             return 0
+        if args.approve_hash:
+            result = manager.publish_check(
+                args.approve_hash, approved=True, approved_commit=args.approve_hash
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
         if args.commit:
-            quality = manager.quality_gate()
+            if not args.step:
+                print("[release] --commit requires --step and passing tests")
+                return 2
+            from .plan import load_plan
+            _meta, steps = load_plan(project)
+            step = next((item for item in steps if item.id == args.step), None)
+            if step is None:
+                print(f"[release] unknown step: {args.step}")
+                return 2
+            quality = manager.quality_gate(step)
             result = manager.commit(args.commit, args.task or "task",
                                     args.revision or "rev", quality=quality)
             print(json.dumps(result, ensure_ascii=False, indent=2))
@@ -1118,6 +1150,10 @@ def build_parser() -> argparse.ArgumentParser:
     approve_cmd.add_argument("--version", type=int, default=0)
     approve_cmd.set_defaults(func=cmd_approve)
 
+    ready_cmd = sub.add_parser("mark-ready", help="اعلام صریح آمادهٔ بررسی برای watch")
+    ready_cmd.add_argument("--project", required=True)
+    ready_cmd.set_defaults(func=cmd_mark_ready)
+
     imp = sub.add_parser("import-chat", help="انتقال تاریخچهٔ سشن دسکتاپ به یک چت")
     imp.add_argument("--project", required=True)
     imp.add_argument("--session", default="")
@@ -1233,6 +1269,8 @@ def build_parser() -> argparse.ArgumentParser:
     release_cmd.add_argument("--project", required=True)
     release_cmd.add_argument("--prepare", action="store_true")
     release_cmd.add_argument("--commit", default="")
+    release_cmd.add_argument("--step", default="")
+    release_cmd.add_argument("--approve-hash", default="")
     release_cmd.add_argument("--task", default="")
     release_cmd.add_argument("--revision", default="")
     release_cmd.add_argument("--rollback", default="")
