@@ -3,7 +3,7 @@
 **Branch:** `fix/review-2`  
 **Base:** `f4b8a0c`  
 **Date:** 2026-12-10  
-**Test count:** 213 tests OK, 0 failures, 0 skips  
+**Test count:** 214 tests OK, 0 failures, 0 skips  
 **Real CLI E2E:** `python -m supervisor run` passed with real DSH + judge + git, commit `fe10d8d`.
 
 | # | Finding | Fix | Evidence |
@@ -42,6 +42,16 @@ Evidence:
 - `artifacts/review2-e2e2-run.txt`
 
 The project started with the broken `add(a,b): return a-b`, DSH repaired it, independent check and qwen3:4b judge passed, and the Supervisor committed the result.
+
+## User-facing verification after checklist stages
+
+- Interrupted-step recovery through the real CLI:
+  - `python -m supervisor run --project review2-interrupted`
+  - result `phase=done`, `recover-step passed`.
+  - evidence: `artifacts/review2/interrupted-recovery-result.json`, `interrupted-recovery-run.txt`.
+- Real queue count through the panel API:
+  - `GET /api/projects` → 200; `control.queue_pending=2` while the DB had 2 pending/sent rows.
+  - evidence: `artifacts/review2/panel-queue-user-test.json`.
 
 ## Remaining gaps
 

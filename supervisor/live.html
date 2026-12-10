@@ -520,7 +520,7 @@
       row('Producer', `${escapeHtml(producer.status||'—')} · تلاش ${escapeHtml(String(producer.producer_attempts||0))}`),
       row('Judge', `${escapeHtml(judge.status||'—')} · ${escapeHtml(judge.model||'—')}`),
       row('Session', session.id ? `<span class="num">${escapeHtml(session.id)}</span>` : '—'),
-      row('کنترل', `${escapeHtml(String((p.control&&p.control.events)||0))} رویداد · ${escapeHtml(String((p.control&&p.control.evidence_attempts)||0))} شاهد${(p.control&&p.control.needs_human)?' · <span style="color:var(--red)">نیازمند انسان</span>':''} <button class="ctl" style="font-size:10px;padding:2px 6px" onclick="approvePlan('${escapeHtml(p.id)}')">تأیید پلن</button>`),
+      row('کنترل', `${escapeHtml(String((p.control&&p.control.events)||0))} رویداد · ${escapeHtml(String((p.control&&p.control.evidence_attempts)||0))} شاهد · ${escapeHtml(String((p.control&&p.control.queue_pending)||0))} در صف${(p.control&&p.control.needs_human)?' · <span style="color:var(--red)">نیازمند انسان</span>':''} <button class="ctl" style="font-size:10px;padding:2px 6px" onclick="approvePlan('${escapeHtml(p.id)}')">تأیید پلن</button>`),
       row('توکن Session', tokens ? fmtTokens(tokens.total) : 'نامعلوم'),
       row('توکن State', stateTokens && stateTokens.known ? fmtTokens(stateTokens.total) : 'نامعلوم/قدیمی'),
       row('اختلاف', p.token_delta===null||p.token_delta===undefined ? '—' : fmt.format(p.token_delta)),

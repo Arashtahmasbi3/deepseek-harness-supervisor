@@ -124,6 +124,21 @@ def project_view(name: str, root: Path | None = None) -> dict:
         event_count = 0
     evidence_dir = project_dir / "state" / "evidence"
     evidence_attempts = sum(1 for path in evidence_dir.glob("*/*") if path.is_dir()) if evidence_dir.is_dir() else 0
+    queue_pending = 0
+    try:
+        import sqlite3
+        queue_db = base / "logs" / "agent-queue.sqlite"
+        if queue_db.is_file():
+            conn = sqlite3.connect(f"file:{queue_db}?mode=ro", uri=True)
+            try:
+                queue_pending = int(conn.execute(
+                    "SELECT COUNT(*) FROM messages WHERE session_id=? AND status IN ('pending','sent')",
+                    (str(state.get("dsh_session") or ""),),
+                ).fetchone()[0])
+            finally:
+                conn.close()
+    except Exception:  # noqa: BLE001 - dashboard must remain read-only/best-effort
+        queue_pending = 0
     needs_human = any(
         row["status"] == "blocked"
         and "human" in str(row.get("blocked_reason") or "").lower()
@@ -222,6 +237,7 @@ def project_view(name: str, root: Path | None = None) -> dict:
             "events": event_count,
             "evidence_attempts": evidence_attempts,
             "needs_human": needs_human,
+            "queue_pending": queue_pending,
         },
         "judge": {
             "enabled": bool(config_judge.get("enabled", True)),

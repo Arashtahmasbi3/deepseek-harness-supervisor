@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -241,6 +242,24 @@ class TestReview2(unittest.TestCase):
         code = cli.cmd_mark_ready(type("Args", (), {"project": "p"})())
         self.assertEqual(code, 0)
         self.assertTrue((root / "projects" / "p" / "state" / "READY-FOR-REVIEW").is_file())
+
+    def test_queue_pending_is_real(self):
+        from supervisor import projects_api
+        root = Path(tempfile.mkdtemp(prefix="r2-queue-"))
+        project = make_project(root)
+        (project.state_dir / "state.json").write_text(json.dumps({
+            "dsh_session": "s1", "steps": {},
+        }), encoding="utf-8")
+        queue = root / "logs" / "agent-queue.sqlite"
+        queue.parent.mkdir(parents=True)
+        conn = sqlite3.connect(queue)
+        conn.execute("CREATE TABLE messages (session_id TEXT, status TEXT)")
+        conn.executemany("INSERT INTO messages VALUES (?, ?)", [
+            ("s1", "pending"), ("s1", "sent"), ("s1", "acknowledged"), ("other", "pending"),
+        ])
+        conn.commit(); conn.close()
+        view = projects_api.project_view("p", root=root)
+        self.assertEqual(view["control"]["queue_pending"], 2)
 
 
 if __name__ == "__main__":

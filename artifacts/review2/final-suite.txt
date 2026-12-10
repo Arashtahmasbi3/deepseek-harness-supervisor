@@ -140,6 +140,7 @@ test_interrupted_step_with_evidence_is_re_reviewed (test_review2.TestReview2) ..
 test_mark_ready_command_creates_signal (test_review2.TestReview2) ... ok
 test_persistent_adapter_reuses_saved_session (test_review2.TestReview2) ... ok
 test_quality_defaults_are_safe (test_review2.TestReview2) ... ok
+test_queue_pending_is_real (test_review2.TestReview2) ... ok
 test_ready_signal_is_consumed_after_tick (test_review2.TestReview2) ... ok
 test_release_requires_step_and_tests (test_review2.TestReview2) ... ok
 test_scheduler_runs_a_real_script_project (test_scheduler.TestDefaultRunnerIntegration) ... ok
@@ -213,7 +214,7 @@ test_blocked_step_stops_the_observer (test_watch.TestOpenStep) ... ok
 test_reads_state_without_writing (test_watch.TestOpenStep) ... ok
 System.Management.Automation.RemoteException
 ----------------------------------------------------------------------
-Ran 213 tests in 31.277s
+Ran 214 tests in 31.102s
 System.Management.Automation.RemoteException
 OK
   drafting plan with DeepSeek ...

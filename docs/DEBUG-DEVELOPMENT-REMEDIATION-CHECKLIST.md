@@ -65,7 +65,7 @@
 - [ ] `phase=done` فقط با همهٔ steps passed.
 - [ ] commit فقط بعد از pass معتبر.
 - [ ] شکست commit باعث pass نشود.
-- [ ] پس از crash، `running` قدیمی به evidence/retry تبدیل شود، نه pass.
+- [x] پس از crash، `running` قدیمی به evidence/retry تبدیل شود، نه pass.
 - [ ] retry تکراری/غیر idempotent بررسی شود.
 
 ### ۱.۶ Lock / Process
@@ -81,7 +81,7 @@
 - [ ] `POST /api/approve` بدون token → 401.
 - [ ] Origin/Host غیر loopback → رد.
 - [ ] پنل با ledger هم‌خوان باشد.
-- [ ] شمارندهٔ صف واقعی باشد (فعلاً placeholder).
+- [x] شمارندهٔ صف واقعی باشد (control.queue_pending).
 
 ---
 
@@ -108,7 +108,7 @@
 - [x] `phase=done` فقط با همهٔ steps passed.
 - [x] crash `running` با evidence → unreviewed/re-review.
 - [x] crash `running` بدون evidence → failed/retry.
-- [ ] crash پس از checks pass و قبل از commit به‌صورت end-to-end.
+- [x] crash پس از checks pass و قبل از commit (recovery کاربری CLI).
 - [ ] idempotency retry با duplicate command.
 - [ ] state transition validator برای from→toهای غیرمجاز.
 
@@ -149,10 +149,11 @@
 
 ## ۴. چک‌لیست توسعه — P2
 
+- [x] Queue واقعی پنل؛ شاهد: `artifacts/review2/panel-queue-user-test.json` (HTTP 200، queue=2).
 - [ ] Firefox/WebKit.
 - [ ] axe-core.
 - [ ] baseline بصری تأییدشده.
-- [ ] پنل: queue واقعی.
+- [x] پنل: queue واقعی (control.queue_pending).
 - [ ] token برای read APIها.
 - [ ] visual failure → same Session.
 - [ ] release remote محلی + audit تأیید.
@@ -199,4 +200,4 @@ python -m supervisor release --project <name> --approve-hash <sha>
 5. queue واقعی + read API token.
 6. Firefox/WebKit/axe/baseline.
 
-**وضعیت فعلی:** P0 تقریباً بسته؛ P1 نیمه‌باز؛ P2 و acceptance نهایی باز.
+**وضعیت فعلی:** P0 تقریباً بسته؛ P1 نیمه‌باز؛ P2 تا حدی بسته (queue واقعی)؛ acceptance نهایی باز.

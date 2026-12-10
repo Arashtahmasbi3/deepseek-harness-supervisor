@@ -1,0 +1,236 @@
+{
+  "project": "review2-interrupted",
+  "goal": "# recover",
+  "phase": "done",
+  "message": "همه مراحل تأیید شدند",
+  "created_at": "2026-12-11T02:31:21+03:30",
+  "updated_at": "2026-12-11T02:31:21+03:30",
+  "started_at": "2026-12-11T02:31:21+03:30",
+  "finished_at": "2026-12-11T02:31:21+03:30",
+  "current": null,
+  "busy": null,
+  "steps": {
+    "recover-step": {
+      "id": "recover-step",
+      "title": "Recover existing result",
+      "instruction": "Recover without re-running",
+      "acceptance": [
+        "ok"
+      ],
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 1.0,
+      "reason": "داور خاموش است",
+      "gaps": [],
+      "checks": [
+        {
+          "name": "file_exists",
+          "ok": true,
+          "detail": "ok.txt exists"
+        },
+        {
+          "name": "command",
+          "ok": true,
+          "detail": "`python -c \"print(1)\"` exit=0 (expected 0); 1"
+        }
+      ],
+      "started_at": "2026-12-11T02:31:21+03:30",
+      "finished_at": "2026-12-11T02:31:21+03:30",
+      "status_changed_at": "2026-12-11T02:31:21+03:30",
+      "commit": null,
+      "duration_s": null,
+      "executor_exit": null,
+      "last_attempt": {
+        "attempt_id": "a-crash",
+        "producer_ok": true,
+        "exit_code": 0,
+        "duration_s": 0.1,
+        "mode": "script",
+        "output": "done",
+        "checks": [
+          {
+            "name": "file_exists",
+            "ok": true,
+            "detail": "ok.txt exists"
+          },
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`python -c \"print(1)\"` exit=0 (expected 0); 1"
+          }
+        ],
+        "review_only": true,
+        "review_started_at": "2026-12-11T02:31:21+03:30",
+        "files": [
+          "artifacts/review2/interrupted-recovery-run.txt",
+          "projects/review2-interrupted/"
+        ],
+        "diff": "",
+        "verdict": "pass",
+        "confidence": 1.0,
+        "reason": "داور خاموش است",
+        "gaps": [],
+        "commit": null,
+        "passed": true,
+        "machine_ok": true,
+        "advisor": [],
+        "status": "passed",
+        "reviewed_at": "2026-12-11T02:31:21+03:30",
+        "ts": "2026-12-11T02:31:21+03:30"
+      },
+      "attempts_history": [
+        {
+          "attempt_id": "a-crash",
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 0.1,
+          "mode": "script",
+          "output": "done",
+          "checks": [
+            {
+              "name": "file_exists",
+              "ok": true,
+              "detail": "ok.txt exists"
+            },
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`python -c \"print(1)\"` exit=0 (expected 0); 1"
+            }
+          ],
+          "review_only": true,
+          "review_started_at": "2026-12-11T02:31:21+03:30",
+          "files": [
+            "artifacts/review2/interrupted-recovery-run.txt",
+            "projects/review2-interrupted/"
+          ],
+          "diff": "",
+          "ts": "2026-12-11T02:31:21+03:30"
+        },
+        {
+          "attempt_id": "a-crash",
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 0.1,
+          "mode": "script",
+          "output": "done",
+          "checks": [
+            {
+              "name": "file_exists",
+              "ok": true,
+              "detail": "ok.txt exists"
+            },
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`python -c \"print(1)\"` exit=0 (expected 0); 1"
+            }
+          ],
+          "review_only": true,
+          "review_started_at": "2026-12-11T02:31:21+03:30",
+          "files": [
+            "artifacts/review2/interrupted-recovery-run.txt",
+            "projects/review2-interrupted/"
+          ],
+          "diff": "",
+          "verdict": "pass",
+          "confidence": 1.0,
+          "reason": "داور خاموش است",
+          "gaps": [],
+          "commit": null,
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-11T02:31:21+03:30",
+          "ts": "2026-12-11T02:31:21+03:30"
+        }
+      ],
+      "review_pending": false,
+      "blocked_reason": "",
+      "session_continued": null,
+      "aspects": [],
+      "advisor": []
+    }
+  },
+  "stats": {
+    "executor_calls": 0,
+    "judge_calls": 0,
+    "blocked_events": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "total_tokens": 0
+  },
+  "ledger": [
+    {
+      "ts": "2026-12-11T02:31:21+03:30",
+      "kind": "lock",
+      "text": "run 5aa93124a54c425181ea44b8384f8388 acquired project lock"
+    },
+    {
+      "ts": "2026-12-11T02:31:21+03:30",
+      "kind": "docs",
+      "text": "ساخته شد: master-prompt.md, CHANGELOG.md, CHECKLIST.md"
+    },
+    {
+      "ts": "2026-12-11T02:31:21+03:30",
+      "kind": "run",
+      "text": "started with 1 step(s)"
+    },
+    {
+      "ts": "2026-12-11T02:31:21+03:30",
+      "kind": "recovery",
+      "text": "recover-step: interrupted running step has stored evidence"
+    },
+    {
+      "ts": "2026-12-11T02:31:21+03:30",
+      "kind": "review",
+      "text": "recover-step: re-reviewing stored attempt"
+    },
+    {
+      "ts": "2026-12-11T02:31:21+03:30",
+      "kind": "review",
+      "text": "recover-step: stored attempt a-crash"
+    },
+    {
+      "ts": "2026-12-11T02:31:21+03:30",
+      "kind": "passed",
+      "text": "recover-step accepted"
+    },
+    {
+      "ts": "2026-12-11T02:31:21+03:30",
+      "kind": "phase",
+      "text": "done: همه مراحل تأیید شدند"
+    }
+  ],
+  "transitions": [
+    {
+      "ts": "2026-12-11T02:31:21+03:30",
+      "step": "recover-step",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-11T02:31:21+03:30",
+      "step": "recover-step",
+      "status": "unreviewed",
+      "reason": "recovered after interrupted run; stored evidence pending review"
+    },
+    {
+      "ts": "2026-12-11T02:31:21+03:30",
+      "step": "recover-step",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-11T02:31:21+03:30",
+      "step": "recover-step",
+      "status": "passed",
+      "reason": "داور خاموش است"
+    }
+  ],
+  "archived_steps": {},
+  "session_recoveries": []
+}
