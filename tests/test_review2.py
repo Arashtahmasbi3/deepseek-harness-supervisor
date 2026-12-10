@@ -251,6 +251,17 @@ class TestReview2(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertTrue((root / "projects" / "p" / "state" / "READY-FOR-REVIEW").is_file())
 
+    def test_visual_failure_becomes_a_correction_issue(self):
+        corrector = object.__new__(ClosedLoopCorrector)
+        issues = corrector._test_issues({"tests": {"results": [{
+            "suite": "visual", "status": "fail",
+            "reason": "visual regression: hash differs",
+            "expected_hash": "a", "actual_hash": "b",
+        }]}})
+        self.assertEqual(len(issues), 1)
+        self.assertEqual(issues[0]["category"], "visual")
+        self.assertIn("visual regression", issues[0]["detail"])
+
     def test_token_cap_blocks_next_attempt(self):
         class Store:
             data = {"stats": {"executor_calls": 0, "judge_calls": 0,

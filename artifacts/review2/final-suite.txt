@@ -146,6 +146,7 @@ test_read_api_token_is_enforced (test_review2.TestReview2) ... ok
 test_ready_signal_is_consumed_after_tick (test_review2.TestReview2) ... ok
 test_release_requires_step_and_tests (test_review2.TestReview2) ... ok
 test_token_cap_blocks_next_attempt (test_review2.TestReview2) ... ok
+test_visual_failure_becomes_a_correction_issue (test_review2.TestReview2) ... ok
 test_scheduler_runs_a_real_script_project (test_scheduler.TestDefaultRunnerIntegration) ... ok
 test_cancel_pending (test_scheduler.TestScheduler) ... ok
 test_cancel_running (test_scheduler.TestScheduler) ... ok
@@ -217,7 +218,7 @@ test_blocked_step_stops_the_observer (test_watch.TestOpenStep) ... ok
 test_reads_state_without_writing (test_watch.TestOpenStep) ... ok
 System.Management.Automation.RemoteException
 ----------------------------------------------------------------------
-Ran 217 tests in 30.747s
+Ran 218 tests in 31.551s
 System.Management.Automation.RemoteException
 OK
   drafting plan with DeepSeek ...

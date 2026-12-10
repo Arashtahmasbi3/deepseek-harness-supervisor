@@ -3,7 +3,7 @@
 **Branch:** `fix/review-2`  
 **Base:** `f4b8a0c`  
 **Date:** 2026-12-10  
-**Test count:** 217 tests OK, 0 failures, 0 skips  
+**Test count:** 218 tests OK, 0 failures, 0 skips  
 **Real CLI E2E:** `python -m supervisor run` passed with real DSH + judge + git, commit `fe10d8d`.
 
 | # | Finding | Fix | Evidence |
@@ -64,6 +64,10 @@ The project started with the broken `add(a,b): return a-b`, DSH repaired it, ind
   - seeded `total_tokens=5`, cap `1`;
   - `python -m supervisor run --project review2-token` stopped before execution with `phase=error`, `producer_attempts=0`.
   - evidence: `artifacts/review2/token-cap-result.json`.
+- Visual failure mapping:
+  - the real Playwright failure (`expected 80992...`, `actual 50079...`) is converted to a high-severity `visual` correction issue with hash/reason.
+  - evidence: `artifacts/review2/visual-failure-feedback.json`.
+  - This is mapping-only; the full visual→same-Session closed loop remains open.
 
 ## Remaining gaps
 

@@ -1,0 +1,25 @@
+{
+  "visual_status": "fail",
+  "reason": "visual regression: screenshot hash differs from baseline",
+  "issues": [
+    {
+      "category": "visual",
+      "title": "visual failure",
+      "detail": "visual regression: screenshot hash differs from baseline  C:\\Users\\Arash\\AppData\\Local\\Temp\\phase7-visual-u9ou4s7s\\projects\\project\\state\\test-runs\\test-20261210-131508-6b7b42\\screenshots\\phase7-actual.png 80992c427fa539a0e19a 50079792f81d8076eb3a",
+      "severity": "high",
+      "confidence": 0.95,
+      "source": "test-orchestrator",
+      "evidence": {
+        "suite": "visual",
+        "status": "fail",
+        "required": true,
+        "screenshot": "C:\\Users\\Arash\\AppData\\Local\\Temp\\phase7-visual-u9ou4s7s\\projects\\project\\state\\test-runs\\test-20261210-131508-6b7b42\\screenshots\\phase7-actual.png",
+        "baseline": "C:\\Users\\Arash\\AppData\\Local\\Temp\\phase7-visual-u9ou4s7s\\projects\\project\\state\\test-runs\\baselines\\phase7.png",
+        "expected_hash": "80992c427fa539a0e19a",
+        "actual_hash": "50079792f81d8076eb3a",
+        "reason": "visual regression: screenshot hash differs from baseline"
+      }
+    }
+  ],
+  "ok": true
+}

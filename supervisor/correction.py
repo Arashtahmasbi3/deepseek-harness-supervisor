@@ -297,6 +297,27 @@ class ClosedLoopCorrector:
         return {"accepted": False, "escalated": True, "reason": reason,
                 "escalation_file": str(path), "revisions": self.history}
 
+    def _test_issues(self, evidence_data: dict) -> list[dict]:
+        tests = evidence_data.get("tests") or {}
+        out = []
+        for result in tests.get("results") or []:
+            if result.get("status") not in {"fail", "error"}:
+                continue
+            suite = str(result.get("suite") or "test")
+            detail = " ".join(str(result.get(key) or "") for key in (
+                "reason", "error", "screenshot", "expected_hash", "actual_hash"
+            )).strip()
+            out.append({
+                "category": "visual" if suite in {"visual", "ui", "browser"} else "test",
+                "title": f"{suite} failure",
+                "detail": detail[:1200] or f"{suite} suite failed",
+                "severity": "high",
+                "confidence": 0.95,
+                "source": "test-orchestrator",
+                "evidence": result,
+            })
+        return out
+
     def run(self) -> dict:
         cfg = self.project.section("correction") if hasattr(self.project, "section") else {}
         if not cfg.get("enabled", True) and not self.force:
@@ -304,6 +325,7 @@ class ClosedLoopCorrector:
                     "reason": "correction disabled", "revisions": []}
         before = self.verifier.run()
         initial_issues = self._detect(before, 0)
+        initial_issues.extend(self._test_issues(before))
         if not initial_issues and all(c.get("ok") for c in before.get("checks") or []):
             return {"accepted": True, "escalated": False, "reason": "already passing",
                     "revisions": [], "evidence": before}
