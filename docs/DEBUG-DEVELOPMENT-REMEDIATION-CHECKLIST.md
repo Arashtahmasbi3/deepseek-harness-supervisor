@@ -140,9 +140,10 @@
 
 ### P1-3 — Windows CI
 
-- [x] matrix در `.github/workflows/ci.yml`.
-- [x] اجرای محلی Windows: 215 تست + `validate` پروژه‌های demo/market-x8.
+- [x] matrix در `.github/workflows/ci.yml` (+ `workflow_dispatch`).
+- [x] اجرای محلی Windows: 220 تست + `validate` پروژه‌های demo/market-x8.
 - [ ] اجرای واقعی Windows job روی GitHub Actions و ثبت URL.
+  - Remote run `48601625221` failed on Ubuntu and Windows; local fix not pushed.
 - [ ] اجرای Linux job و مقایسه.
 - [ ] تفکیک خطای محیط از خطای محصول.
 
