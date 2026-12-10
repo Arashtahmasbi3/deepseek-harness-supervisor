@@ -65,6 +65,43 @@ class FakeStore:
 
 
 class TestReview2(unittest.TestCase):
+    def test_interrupted_step_with_evidence_is_re_reviewed(self):
+        root = Path(tempfile.mkdtemp(prefix="r2-interrupt-"))
+        project = make_project(root)
+
+        class RecoveryStore:
+            def __init__(self):
+                self.calls = []
+                self.states = {
+                    "s1": {"status": "running", "last_attempt": {"attempt_id": "a1",
+                                                                  "producer_ok": True,
+                                                                  "checks": [{"ok": True}]}},
+                    "s2": {"status": "running", "last_attempt": None},
+                }
+
+            def step(self, sid):
+                return self.states[sid]
+
+            def transition(self, sid, status, **fields):
+                self.calls.append((sid, status, fields))
+
+            def log(self, *a, **k):
+                pass
+
+        store = RecoveryStore()
+        sup = object.__new__(Supervisor)
+        sup.project = project
+        sup.store = store
+        sup.steps = [
+            Step.from_dict({"id": "s1", "title": "t", "instruction": "i",
+                            "acceptance": [], "checks": []}, 0),
+            Step.from_dict({"id": "s2", "title": "t2", "instruction": "i",
+                            "acceptance": [], "checks": []}, 1),
+        ]
+        sup._recover_interrupted()
+        self.assertEqual(store.calls[0][1], "unreviewed")
+        self.assertEqual(store.calls[1][1], "failed")
+
     def test_finish_attempt_keeps_check_gaps_without_verdict(self):
         root = Path(tempfile.mkdtemp(prefix="r2-feedback-"))
         project = make_project(root)

@@ -177,12 +177,35 @@ class Supervisor:
             self.store.log("docs", "ساخته شد: " + ", ".join(created))
         docs.write_checklist(self.project, self.steps, self.store)
         self.store.log("run", f"started with {len(self.steps)} step(s)")
+        self._recover_interrupted()
         try:
             self._loop()
         except Exception as exc:  # noqa: BLE001 - surface, never lose the ledger
             self.store.log("error", f"supervisor crashed: {exc}")
             self.store.set_phase("error", f"خطای اجرایی: {exc}")
             raise
+
+    def _recover_interrupted(self) -> None:
+        """Turn a stale `running` marker into retryable evidence, never a pass."""
+        for step in self.steps:
+            state = self.store.step(step.id)
+            if state.get("status") != STEPS_RUNNING:
+                continue
+            record = state.get("last_attempt")
+            if isinstance(record, dict) and record.get("attempt_id") and record.get("checks"):
+                self.store.transition(
+                    step.id, STEPS_UNREVIEWED,
+                    reason="recovered after interrupted run; stored evidence pending review",
+                    review_pending=True,
+                )
+                self.store.log("recovery", f"{step.id}: interrupted running step has stored evidence")
+            else:
+                self.store.transition(
+                    step.id, STEPS_FAILED,
+                    reason="interrupted before a complete attempt record",
+                    blocked_reason="",
+                )
+                self.store.log("recovery", f"{step.id}: interrupted before result; retry allowed")
 
     def _loop(self) -> None:
         while True:

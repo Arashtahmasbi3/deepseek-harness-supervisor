@@ -48,8 +48,10 @@ Project phase: `running` → `done` only when every step is `passed`; otherwise 
 - [x] correction accepted → same Store, phase not prematurely done (`test_review2`)
 - [x] external test tamper → rejected (`test_review2`)
 - [x] restart Session → same Session resume (`phase4_recovery`)
-- [ ] crash after DSH result, before state/commit
-- [ ] crash after checks pass, before commit
+- [x] interrupted `running` with stored checks → unreviewed/re-review (`test_review2`)
+- [x] interrupted `running` without record → failed/retry (`test_review2`)
+- [ ] crash after DSH result, before state/commit (end-to-end)
+- [ ] crash after checks pass, before commit (end-to-end)
 - [ ] retry after restart with duplicate command
 - [ ] queue exactly-once under forced kill
 - [ ] project phase after correction with remaining pending steps in a real run

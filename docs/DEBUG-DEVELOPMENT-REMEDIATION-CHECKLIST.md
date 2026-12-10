@@ -1,0 +1,202 @@
+# چک‌لیست دیباگ، توسعه و اصلاح
+
+**مبنا:** گزارش `Report-Assessment.docx` و بازبینی دوم  
+**تاریخ:** 2026-12-11  
+**Remote baseline:** `main` @ `f4b8a0c`  
+**Local review branch:** `fix/review-2` (شامل اصلاحات + مستندات؛ remote نیست)  
+**قاعده:** هر تیک فقط با شاهد اجراشده؛ ادعای README یا unit test سبز به‌تنهایی پذیرش نیست.
+
+---
+
+## ۰. وضعیت baseline
+
+- [x] Remote `main` و commit آن ثبت شد: `f4b8a0c`.
+- [x] شاخهٔ محلی review مشخص شد و صریحاً «remote-نشده» برچسب خورد.
+- [x] ماتریس شواهد ساخته شد: `docs/BASELINE-EVIDENCE-MATRIX.md`.
+- [x] گزارش‌های قدیمی به‌عنوان historical/conditional علامت‌گذاری شدند.
+- [ ] شاخهٔ `fix/review-2` پس از بازبینی به remote منتقل شود.
+- [ ] README/گزارش‌ها با commit منتشرشدهٔ نهایی هم‌تراز شوند.
+
+**گیت:** تا push/merge، هیچ ادعای release بر پایهٔ branch محلی پذیرفته نیست.
+
+---
+
+## ۱. چک‌لیست دیباگ (برای هر خرابی)
+
+### ۱.۱ هویت و محیط
+
+- [ ] commit، branch، Python، Windows/Linux، نسخهٔ DSH و Ollama ثبت شود.
+- [ ] project/task/step/attempt/session/revision به هم متصل باشند.
+- [ ] `DSH_HOME`، workspace و profile بدانند تازه‌اند یا resume.
+- [ ] زمان شروع/پایان و PID فرآیندها ثبت شود.
+- [ ] secretها حذف/redact شوند.
+
+### ۱.۲ ورودی و خروجی Runner
+
+- [ ] prompt، command، cwd و env مجاز ثبت شود.
+- [ ] stdout/stderr، exit code، timeout و signal ثبت شود.
+- [ ] diff/فایل‌های تغییرکرده و scope ثبت شود.
+- [ ] خروجی DSH و خطاهای parse نگه داشته شود.
+
+### ۱.۳ JSON-RPC / Session
+
+- [ ] `initialize` و `serverInfo` ثبت شود.
+- [ ] `session/query` یا `session/resume` و receipt ثبت شود.
+- [ ] `session.status` (running/idle) ثبت شود.
+- [ ] `session.event`های turn/step/assistant/tool ثبت شوند.
+- [ ] `shutdown`/پایان پروسه ثبت شود.
+- [ ] اگر Session جدید ساخته شد، دلیلش مشخص باشد.
+- [ ] اگر resume شد، workspace/DSH_HOME/profile سازگار باشند.
+- [ ] فقدان cancel به‌عنوان محدودیت ثبت شود، نه pass.
+
+### ۱.۴ Acceptance و Judge
+
+- [ ] hash تعریف acceptance قبل/بعد ثبت شود.
+- [ ] hash تست‌های بیرونی seal شود.
+- [ ] اجرای acceptance روی کپی تمیز ثبت شود.
+- [ ] تست دستکاری‌شده/workspace test نادیده گرفته شود.
+- [ ] شکست ماشینی از رد داور جدا ثبت شود.
+- [ ] judge unavailable به `unreviewed` برود، نه pass.
+- [ ] judge fail با confidence بالا به `needs_human` برود.
+
+### ۱.۵ State و commit
+
+- [ ] هر transition با status/reason/event ثبت شود.
+- [ ] `phase=done` فقط با همهٔ steps passed.
+- [ ] commit فقط بعد از pass معتبر.
+- [ ] شکست commit باعث pass نشود.
+- [ ] پس از crash، `running` قدیمی به evidence/retry تبدیل شود، نه pass.
+- [ ] retry تکراری/غیر idempotent بررسی شود.
+
+### ۱.۶ Lock / Process
+
+- [ ] lock owner، PID، start time و heartbeat بررسی شود.
+- [ ] قفل مرده با قفل فعال اشتباه نشود.
+- [ ] فقط processهای owned متوقف شوند.
+- [ ] process tree/timeout ثبت شود.
+
+### ۱.۷ UI/API
+
+- [ ] `/api/projects` و `/api/live` خروجی 200 و schema درست.
+- [ ] `POST /api/approve` بدون token → 401.
+- [ ] Origin/Host غیر loopback → رد.
+- [ ] پنل با ledger هم‌خوان باشد.
+- [ ] شمارندهٔ صف واقعی باشد (فعلاً placeholder).
+
+---
+
+## ۲. چک‌لیست توسعه/اصلاح — P0
+
+### P0-1 — دروازهٔ پذیرش مستقل
+
+- [x] acceptance بیرون workspace.
+- [x] hash تعریف acceptance.
+- [x] hash آزمون‌های بیرونی + seal.
+- [x] اجرا روی کپی تمیز.
+- [x] تست تغییر workspace test.
+- [x] fixture خراب/رد.
+- [ ] manifest واحد evidence با hash قبل/بعد در همهٔ مسیرها.
+- [ ] اجرای acceptance روی checkout عمومی (نه فقط temp).
+
+**شاهد:** `tests/test_review2.py`, `tests/test_acceptance.py`; `docs/STATE-MACHINE.md`.
+
+### P0-2 — State/Corection
+
+- [x] بازخورد check در `reason/gaps` حفظ می‌شود.
+- [x] Corrector از Store مشترک استفاده می‌کند.
+- [x] judge/commit callback در correction.
+- [x] `phase=done` فقط با همهٔ steps passed.
+- [x] crash `running` با evidence → unreviewed/re-review.
+- [x] crash `running` بدون evidence → failed/retry.
+- [ ] crash پس از checks pass و قبل از commit به‌صورت end-to-end.
+- [ ] idempotency retry با duplicate command.
+- [ ] state transition validator برای from→toهای غیرمجاز.
+
+**شاهد:** `tests/test_review2.py::test_interrupted_step_with_evidence_is_re_reviewed`; `docs/STATE-MACHINE.md`.
+
+---
+
+## ۳. چک‌لیست توسعه/اصلاح — P1
+
+### P1-1 — Session پایدار
+
+- [x] `agent-session.txt` به Adapter می‌رسد.
+- [x] Session موجود `session/resume` می‌شود.
+- [x] `dsh_command` رعایت می‌شود.
+- [x] resume validation برای workspace/DSH_HOME/profile.
+- [ ] دو تلاش واقعی روی یک Session در Runner (نه فقط smoke test).
+- [ ] timeout/error حفظ Session ID در Runner.
+
+### P1-2 — Secret / Sandbox
+
+- [x] کلید از env چک حذف شد.
+- [x] کلید فقط به DSH می‌رسد.
+- [x] command check با argv بدون shell.
+- [x] `git -C . push` رد می‌شود.
+- [x] Docker نبود = fail-closed.
+- [x] Job Object child limit.
+- [ ] تست Docker escape/network در محیط container.
+- [ ] token cap exhaustion.
+
+### P1-3 — Windows CI
+
+- [x] matrix در `.github/workflows/ci.yml`.
+- [ ] اجرای واقعی Windows job و ثبت URL.
+- [ ] اجرای Linux job و مقایسه.
+- [ ] تفکیک خطای محیط از خطای محصول.
+
+---
+
+## ۴. چک‌لیست توسعه — P2
+
+- [ ] Firefox/WebKit.
+- [ ] axe-core.
+- [ ] baseline بصری تأییدشده.
+- [ ] پنل: queue واقعی.
+- [ ] token برای read APIها.
+- [ ] visual failure → same Session.
+- [ ] release remote محلی + audit تأیید.
+- [ ] acceptance نهایی ۱۱ معیاره + سه Windows.
+
+---
+
+## ۵. چک‌لیست هر تغییر
+
+- [ ] معیار پذیرش قبل از کد نوشته شد.
+- [ ] تست شکست‌خورده اول نوشته شد.
+- [ ] مسیر موفق/خطا/timeout/crash دیده شد.
+- [ ] تست منفی نشان می‌دهد gate می‌تواند رد کند.
+- [ ] acceptance از write عامل دور است.
+- [ ] hash/evidence ثبت شد.
+- [ ] run/loop/correct/retry/release سازگارند.
+- [ ] Session identity صریح است.
+- [ ] secret در log/evidence نیست.
+- [ ] commandها argv امن هستند.
+- [ ] regression test اضافه شد.
+- [ ] Windows CI مشخص است.
+- [ ] release فقط با quality gate + تأیید انسان.
+- [ ] README و گزارش با واقعیت همان commit هم‌خوان‌اند.
+
+---
+
+## ۶. فرمان‌های شاهد
+
+```powershell
+python -m unittest discover -s tests -v
+python -m unittest tests.test_review2 -v
+python -m supervisor health --model qwen3:4b
+python -m supervisor mark-ready --project <name>
+python -m supervisor release --project <name> --commit "..." --step <id> --task <t> --revision <r>
+python -m supervisor release --project <name> --approve-hash <sha>
+```
+
+## ۷. اولویت فوری بعدی
+
+1. Windows CI واقعی.
+2. crash پس از pass/pre-commit (end-to-end).
+3. acceptance نهایی ۱۱ معیاره روی پروژهٔ تازه.
+4. دو تلاش واقعی روی یک Session در Runner.
+5. queue واقعی + read API token.
+6. Firefox/WebKit/axe/baseline.
+
+**وضعیت فعلی:** P0 تقریباً بسته؛ P1 نیمه‌باز؛ P2 و acceptance نهایی باز.
