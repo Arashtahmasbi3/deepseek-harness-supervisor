@@ -1,0 +1,303 @@
+{
+  "ok": true,
+  "accepted": true,
+  "session_id": "session-2ba29af48c454a2d",
+  "prompt_contains_visual": true,
+  "prompt_contains_hash": true,
+  "prompts": [
+    "# Revision Request rev-e5baf30441d5 (attempt 1)\nProject: visual | step: ui | task: ui-rev1\n\nThe machine checks failed. Fix the root cause; do not merely describe it.\n\n## Issues\n- [high] visual failure: visual regression: screenshot hash differs from baseline  C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031202-b297c0\\screenshots\\visual-actual.png 80992c427fa539a0e19a 50079792f81d8076eb3a\n\n## Acceptance criteria violated\n- baseline\n\n## Expected change\nFix the failing checks at the root cause.\n\n## Allowed files\n- style.css\n\n## Required tests after the fix\n- visual\n\n## Rules\n- Change only the allowed files.\n- Preserve existing behavior; run the required tests.\n- If the right fix requires scope outside the allowed files, explain why instead of editing them.\n- End with a short summary and the exact commands/tests you ran."
+  ],
+  "result": {
+    "accepted": true,
+    "reason": "all checks passed and diff is within scope",
+    "session_id": "session-2ba29af48c454a2d"
+  },
+  "revisions": [
+    {
+      "revision_id": "rev-e5baf30441d5",
+      "attempt": 1,
+      "status": "requested",
+      "producer": "fake-visual",
+      "session_id": "session-2ba29af48c454a2d",
+      "result": {
+        "ok": true,
+        "mission_id": "mission-visual",
+        "task_id": "ui-rev1",
+        "session_id": "session-2ba29af48c454a2d",
+        "producer": "fake-visual",
+        "message_id": "msg-179f663a77e74b0c",
+        "result_message_id": "msg-1f1e4e1a0679435b",
+        "ack_id": "msg-058e20450d1e4b8e",
+        "correlation_id": "ui-rev1",
+        "revision": 1,
+        "sequence": 1,
+        "final": "restored baseline",
+        "error": "",
+        "status": "idle",
+        "usage": {},
+        "events": [
+          {
+            "type": "assistant/message"
+          }
+        ],
+        "selection": "explicit preference"
+      },
+      "review": {
+        "verdict": "pass",
+        "confidence": 0.9,
+        "reason": "all checks passed and diff is within scope",
+        "gaps": []
+      },
+      "before": {
+        "checks": [],
+        "files": [],
+        "diff": "",
+        "scope_ok": true,
+        "outside_scope": [],
+        "regression": [],
+        "workspace_dirty": false,
+        "tests": {
+          "run_id": "test-20261211-031202-b297c0",
+          "created_at": "2026-12-11T03:12:04+03:30",
+          "project": "visual",
+          "step": "ui",
+          "profile": "generic",
+          "files": [],
+          "selection": [
+            {
+              "suite": "unit",
+              "reason": "regression after revision",
+              "commands": [],
+              "required": false
+            },
+            {
+              "suite": "integration",
+              "reason": "regression after revision",
+              "commands": [],
+              "required": false
+            },
+            {
+              "suite": "visual",
+              "reason": "declared in step.required_tests",
+              "commands": [],
+              "required": true
+            },
+            {
+              "suite": "browser",
+              "reason": "browser config + UI change",
+              "commands": [],
+              "required": false
+            }
+          ],
+          "environment": {
+            "python": "3.10.6",
+            "platform": "Windows-10-10.0.26300-SP0",
+            "cwd": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\workspace",
+            "git_head": "",
+            "git_status": ""
+          },
+          "results": [
+            {
+              "suite": "unit",
+              "status": "skip",
+              "command": "",
+              "reason": "no command configured for this profile/suite",
+              "required": false
+            },
+            {
+              "suite": "integration",
+              "status": "skip",
+              "command": "",
+              "reason": "no command configured for this profile/suite",
+              "required": false
+            },
+            {
+              "ok": true,
+              "url": "http://127.0.0.1:5383/index.html",
+              "title": "",
+              "console_errors": [],
+              "page_errors": [],
+              "request_failed": [],
+              "http_errors": [],
+              "screenshot": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031202-b297c0\\screenshots\\visual.png",
+              "video": "",
+              "suite": "browser",
+              "status": "pass",
+              "command": "node browser_probe.js",
+              "duration_s": 1.578,
+              "log": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031202-b297c0\\browser.log",
+              "side_effects": [],
+              "reason": "declared in step.required_tests",
+              "required": true
+            },
+            {
+              "suite": "visual",
+              "status": "fail",
+              "required": true,
+              "screenshot": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031202-b297c0\\screenshots\\visual-actual.png",
+              "baseline": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\baselines\\visual.png",
+              "expected_hash": "80992c427fa539a0e19a",
+              "actual_hash": "50079792f81d8076eb3a",
+              "reason": "visual regression: screenshot hash differs from baseline"
+            }
+          ],
+          "summary": {
+            "passed": 1,
+            "failed": 1,
+            "skipped": 2,
+            "required_failed": 1,
+            "ok": false
+          },
+          "ok": false,
+          "artifacts": {
+            "run_dir": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031202-b297c0",
+            "screenshots": [
+              "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031202-b297c0\\screenshots"
+            ],
+            "videos": [
+              "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031202-b297c0\\videos"
+            ]
+          },
+          "report_json": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031202-b297c0\\report.json",
+          "report_md": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031202-b297c0\\report.md"
+        }
+      },
+      "after": {
+        "checks": [],
+        "files": [],
+        "diff": "",
+        "scope_ok": true,
+        "outside_scope": [],
+        "regression": [],
+        "workspace_dirty": false,
+        "tests": {
+          "run_id": "test-20261211-031204-1deee9",
+          "created_at": "2026-12-11T03:12:06+03:30",
+          "project": "visual",
+          "step": "ui",
+          "profile": "generic",
+          "files": [],
+          "selection": [
+            {
+              "suite": "unit",
+              "reason": "regression after revision",
+              "commands": [],
+              "required": false
+            },
+            {
+              "suite": "integration",
+              "reason": "regression after revision",
+              "commands": [],
+              "required": false
+            },
+            {
+              "suite": "visual",
+              "reason": "declared in step.required_tests",
+              "commands": [],
+              "required": true
+            },
+            {
+              "suite": "browser",
+              "reason": "browser config + UI change",
+              "commands": [],
+              "required": false
+            }
+          ],
+          "environment": {
+            "python": "3.10.6",
+            "platform": "Windows-10-10.0.26300-SP0",
+            "cwd": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\workspace",
+            "git_head": "",
+            "git_status": ""
+          },
+          "results": [
+            {
+              "suite": "unit",
+              "status": "skip",
+              "command": "",
+              "reason": "no command configured for this profile/suite",
+              "required": false
+            },
+            {
+              "suite": "integration",
+              "status": "skip",
+              "command": "",
+              "reason": "no command configured for this profile/suite",
+              "required": false
+            },
+            {
+              "ok": true,
+              "url": "http://127.0.0.1:5383/index.html",
+              "title": "",
+              "console_errors": [],
+              "page_errors": [],
+              "request_failed": [],
+              "http_errors": [],
+              "screenshot": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031204-1deee9\\screenshots\\visual.png",
+              "video": "",
+              "suite": "browser",
+              "status": "pass",
+              "command": "node browser_probe.js",
+              "duration_s": 1.672,
+              "log": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031204-1deee9\\browser.log",
+              "side_effects": [],
+              "reason": "declared in step.required_tests",
+              "required": true
+            },
+            {
+              "suite": "visual",
+              "status": "pass",
+              "required": true,
+              "screenshot": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031204-1deee9\\screenshots\\visual.png",
+              "baseline": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\baselines\\visual.png",
+              "hash": "80992c427fa539a0e19a"
+            }
+          ],
+          "summary": {
+            "passed": 2,
+            "failed": 0,
+            "skipped": 2,
+            "required_failed": 0,
+            "ok": true
+          },
+          "ok": true,
+          "artifacts": {
+            "run_dir": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031204-1deee9",
+            "screenshots": [
+              "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031204-1deee9\\screenshots"
+            ],
+            "videos": [
+              "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031204-1deee9\\videos"
+            ]
+          },
+          "report_json": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031204-1deee9\\report.json",
+          "report_md": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031204-1deee9\\report.md"
+        }
+      },
+      "issues_before": [
+        {
+          "category": "visual",
+          "title": "visual failure",
+          "detail": "visual regression: screenshot hash differs from baseline  C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031202-b297c0\\screenshots\\visual-actual.png 80992c427fa539a0e19a 50079792f81d8076eb3a",
+          "severity": "high",
+          "confidence": 0.95,
+          "source": "test-orchestrator",
+          "evidence": {
+            "suite": "visual",
+            "status": "fail",
+            "required": true,
+            "screenshot": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\test-20261211-031202-b297c0\\screenshots\\visual-actual.png",
+            "baseline": "C:\\Users\\Arash\\AppData\\Local\\Temp\\visual-loop-ovoxk3d8\\projects\\visual\\state\\test-runs\\baselines\\visual.png",
+            "expected_hash": "80992c427fa539a0e19a",
+            "actual_hash": "50079792f81d8076eb3a",
+            "reason": "visual regression: screenshot hash differs from baseline"
+          }
+        }
+      ],
+      "issues_after": [],
+      "no_progress": false,
+      "diff_hash": "4f53cda18c2baa0c"
+    }
+  ],
+  "css_after": "body{margin:0;background:#fff}#box{width:320px;height:200px;background:#ff0000}"
+}

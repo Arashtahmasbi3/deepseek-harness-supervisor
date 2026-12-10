@@ -67,7 +67,8 @@ The project started with the broken `add(a,b): return a-b`, DSH repaired it, ind
 - Visual failure mapping:
   - the real Playwright failure (`expected 80992...`, `actual 50079...`) is converted to a high-severity `visual` correction issue with hash/reason.
   - evidence: `artifacts/review2/visual-failure-feedback.json`.
-  - This is mapping-only; the full visual→same-Session closed loop remains open.
+  - Real closed loop: Playwright visual fail → correction prompt with hash → fake Producer restores CSS → Playwright passes → accepted.
+  - evidence: rtifacts/review2/visual-closed-loop.json; session session-2ba29af48c454a2d.
 
 ## Remaining gaps
 

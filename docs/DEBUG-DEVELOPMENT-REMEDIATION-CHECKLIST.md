@@ -156,7 +156,7 @@
 - [ ] baseline بصری تأییدشده.
 - [x] پنل: queue واقعی (control.queue_pending).
 - [x] token برای read APIها (SUPERVISOR_PANEL_READ_TOKEN؛ HTTP 401/200 تست شد).
-- [x] Visual failure → correction issue با hash/reason (فقط mapping؛ closed-loop کامل باز است).
+- [x] Visual failure → correction issue → Playwright recheck → accepted (closed-loop واقعی؛ `visual-closed-loop.json`).
 - [ ] release remote محلی + audit تأیید.
 - [ ] acceptance نهایی ۱۱ معیاره + سه Windows.
 
@@ -197,8 +197,8 @@ python -m supervisor release --project <name> --approve-hash <sha>
 1. Windows CI واقعی.
 2. crash پس از pass/pre-commit (end-to-end).
 3. acceptance نهایی ۱۱ معیاره روی پروژهٔ تازه.
-4. visual failure → همان Session به‌صورت کامل (mapping آماده است).
+4. Firefox/WebKit و baselineهای تأییدشده.
 5. Docker escape/network test.
-6. Firefox/WebKit/axe/baseline.
+6. acceptance نهایی و سه Windows.
 
 **وضعیت فعلی:** P0 تقریباً بسته؛ P1 نیمه‌باز؛ P2 تا حدی بسته (queue واقعی)؛ acceptance نهایی باز.
