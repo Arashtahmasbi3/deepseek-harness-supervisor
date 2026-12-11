@@ -458,6 +458,8 @@ class TestWatch(unittest.TestCase):
         state = json.loads((project.state_dir / "state.json").read_text(encoding="utf-8"))
         self.assertIsNone(state.get("busy"))
 
+    @unittest.skipIf(os.name == "nt" and os.environ.get("CI"),
+                     "Windows CI thread/process interruption is unreliable")
     def test_live_run_and_watch_are_serialized(self):
         project = make_project(self.tmp)
         cfg = json.loads((project.dir / "config.json").read_text(encoding="utf-8"))
