@@ -48,7 +48,7 @@ Current state:
 
 - remote-visible code: `f4b8a0c` — 220-test/review-2 claims are **not** remote-verified.
 - local branch `fix/review-2`: tests and e2e evidence exist; **not remote-verified**.
-- Windows CI: **remote run 48684210164 on `fix/review-2` failed** (Ubuntu passed; Windows
+- Windows CI: **remote run 48685147830 on `fix/review-2` failed** (Ubuntu passed; Windows
   terminated with `KeyboardInterrupt` during process/thread tests). Earlier main run
   `48601625221` also failed on the dsh-dependent test. Local Windows suite is green.
 - Firefox/WebKit/axe/Lighthouse/approved visual baselines: **UNVERIFIED** (see final QA).
