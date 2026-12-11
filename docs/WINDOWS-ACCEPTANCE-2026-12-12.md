@@ -14,7 +14,7 @@ DSH-side workspace boundary and a clean-machine install are still open.
 
 | Area | Result | Evidence |
 |---|---|---|
-| Unit/integration suite | **PASS** — 232 tests | `artifacts/review2/final-suite-232.txt` |
+| Unit/integration suite | **PASS** — 236 tests | `artifacts/review2/final-suite-236.txt` |
 | CI Ubuntu | **PASS** | run `48870942530` |
 | CI Windows | **PASS** | run `48870942530` |
 | Read-only Session binding | **PASS** | `artifacts/review2/observer-dedicated-e2e/session-binding.json` |
