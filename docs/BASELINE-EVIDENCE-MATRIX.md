@@ -2,7 +2,7 @@
 
 **Generated:** 2026-12-11  
 **Remote source of truth:** `origin/main` @ `f4b8a0c116c9524dcf505158efe412ca75b6a713`  
-**Local review branch:** `fix/review-2` @ `6c95c70` — **pushed to `origin/fix/review-2`; not merged**  
+**Local review branch:** `fix/review-2` @ `c7014e9` - **pushed to `origin/fix/review-2`; not merged**  
 **Rule:** until `fix/review-2` is reviewed and merged, claims tied to its code are branch evidence, not released `main`.
 
 ---
@@ -24,16 +24,16 @@ No document should present `fix/review-2` as released until it is pushed/merged.
 
 | Claim | Exact command | Evidence | Status |
 |---|---|---|---|
-| Unit/integration suite | `python -m unittest discover -s tests -v` | `artifacts/review2/final-suite.txt` — `Ran 220 tests ... OK` | local branch only |
+| Unit/integration suite | `python -m unittest discover -s tests -v` | `artifacts/review2/final-suite-221.txt` - `Ran 221 tests ... OK` | local branch |
 | Focused review-2 regression | `python -m unittest tests.test_review2 -v` | 10 tests OK | local branch only |
-| Health chain | `python -m supervisor health --model qwen3:4b` | `artifacts/review2/final-health.txt` — 9/9 OK | local environment |
+| Health chain | `python -m supervisor health --model qwen3:4b` | `artifacts/review2/health-after-ci.txt` - 8 OK + 1 SKIP (panel off) | local environment |
 | Real CLI run | `python -m supervisor run --project review2-e2e2` | `artifacts/review2/e2e2-run.txt`; commit `fe10d8d` | local temp project, not committed |
 | Real DSH correction | `python artifacts/phase-tests/phase5_real_dsh.py` | `artifacts/phase-tests/phase5-real-dsh.json` — accepted | temporary project |
 | Real Session recovery | `python artifacts/phase-tests/phase4_recovery.py` | same Session, prior string recalled | temporary project |
 | Integration audit | see `docs/INTEGRATION-AUDIT-2026-12-09.md` | raw NDJSON under `artifacts/integration-audit/` | DSH `0.2.2-rc.5` |
 | Web UI final QA | `artifacts/final-qa/audit.js` etc. | `docs/FINAL-QA-AUDIT-REPORT.md` | **Conditional Pass**, not full |
 | Release/publish guard | `tests/test_security_release.py` + `tests/test_review2.py` | tests OK | local branch only |
-| Windows CI | GitHub Actions config matrix | `.github/workflows/ci.yml`; run `48687097683` | **Ubuntu PASS; Windows FAIL (child exit 0xC000013A)** |
+| Windows CI | GitHub Actions matrix | `.github/workflows/ci.yml`; run `48705267245` | **Ubuntu PASS; Windows PASS** |
 
 ---
 
@@ -46,8 +46,8 @@ No document should present `fix/review-2` as released until it is pushed/merged.
 
 Current state:
 
-- remote-visible code: `f4b8a0c` — 220-test/review-2 claims are **not** remote-verified.
-- local branch `fix/review-2`: tests and e2e evidence exist; **not remote-verified**.
+- remote-visible `main`: `f4b8a0c` - still the published base; review branch is `fix/review-2` @ `c7014e9`.
+- local/remote review branch: 221 tests and fresh-project acceptance evidence recorded; not merged.
 - Windows diagnostic discriminator (`48689326650`):
   - unrelated `diag-sleep` 90s: **PASS**
   - controlled `diag-module` (`tests.test_scheduler`): **PASS**
@@ -92,8 +92,8 @@ Current state:
 ## 6. Next evidence gates
 
 - [ ] Push/review `fix/review-2` (requires owner action; not done).
-- [ ] Run Windows CI on the supported matrix and record the run URL.
-- [ ] Independent acceptance on a fresh project, with acceptance hash before/after and clean-checkout execution.
+- [x] Run Windows CI on the supported matrix and record the run URL (`48705267245`, both PASS).
+- [~] Fresh-project DSH acceptance passed for a one-step plan; consolidated 11-criterion scenario remains.
 - [ ] Crash/restart at post-DSH/pre-commit points, with idempotency evidence.
 - [ ] Real DSH + judge + git full path from the **public** commit (not only local temp).
 - [ ] Fresh UI evidence for Firefox/WebKit/axe if those remain release requirements.

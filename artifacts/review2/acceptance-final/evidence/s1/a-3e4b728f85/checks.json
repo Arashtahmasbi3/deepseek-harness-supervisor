@@ -1,0 +1,22 @@
+[
+  {
+    "name": "hello.py exists",
+    "ok": true,
+    "detail": "hello.py exists"
+  },
+  {
+    "name": "test_hello.py exists",
+    "ok": true,
+    "detail": "test_hello.py exists"
+  },
+  {
+    "name": "hello tests pass",
+    "ok": true,
+    "detail": "`\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_hello.py -q` exit=0 (expected 0); ---------------------------------------------------------------------- | Ran 2 tests in 0.000s |  | OK"
+  },
+  {
+    "name": "only the two files change",
+    "ok": true,
+    "detail": "all changes inside scope"
+  }
+]

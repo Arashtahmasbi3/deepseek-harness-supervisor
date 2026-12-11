@@ -1,0 +1,40 @@
+{
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Add hello.py and its unittest",
+      "instruction": "Create hello.py in the workspace with a function add(a, b) that returns the sum. Create test_hello.py using unittest with at least two tests: add(2, 3) == 5 and add(-1, 1) == 0. Do not modify any other files.",
+      "acceptance": [
+        "hello.py exists and defines add(a, b)",
+        "test_hello.py exists and uses unittest",
+        "python -m unittest test_hello.py passes"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "name": "hello.py exists",
+          "path": "hello.py"
+        },
+        {
+          "type": "file_exists",
+          "name": "test_hello.py exists",
+          "path": "test_hello.py"
+        },
+        {
+          "type": "command",
+          "name": "hello tests pass",
+          "run": "\"{PY}\" -m unittest test_hello.py -q"
+        },
+        {
+          "type": "git_scope",
+          "name": "only the two files change",
+          "allow": [
+            "hello.py",
+            "test_hello.py"
+          ]
+        }
+      ],
+      "command": ""
+    }
+  ]
+}

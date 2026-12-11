@@ -1,0 +1,324 @@
+{
+  "project": "acceptance-final",
+  "goal": "Create a small Python module `hello.py` with `add(a, b)` and a unittest file `test_hello.py`. The tests must pass with `python -m unittest test_hello.py`.",
+  "phase": "done",
+  "message": "همه مراحل تأیید شدند",
+  "created_at": "2026-12-11T06:55:21+03:30",
+  "updated_at": "2026-12-11T06:55:55+03:30",
+  "started_at": "2026-12-11T06:55:24+03:30",
+  "finished_at": "2026-12-11T06:55:50+03:30",
+  "current": null,
+  "busy": null,
+  "steps": {
+    "s1": {
+      "id": "s1",
+      "title": "Add hello.py and its unittest",
+      "instruction": "Create hello.py in the workspace with a function add(a, b) that returns the sum. Create test_hello.py using unittest with at least two tests: add(2, 3) == 5 and add(-1, 1) == 0. Do not modify any other files.",
+      "acceptance": [
+        "hello.py exists and defines add(a, b)",
+        "test_hello.py exists and uses unittest",
+        "python -m unittest test_hello.py passes"
+      ],
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 0.99,
+      "reason": "تمام شرایط پذیرش از طریق اثبات اجرای تست و وجود فایل‌ها",
+      "gaps": [],
+      "checks": [
+        {
+          "name": "hello.py exists",
+          "ok": true,
+          "detail": "hello.py exists"
+        },
+        {
+          "name": "test_hello.py exists",
+          "ok": true,
+          "detail": "test_hello.py exists"
+        },
+        {
+          "name": "hello tests pass",
+          "ok": true,
+          "detail": "`\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_hello.py -q` exit=0 (expected 0); ---------------------------------------------------------------------- | Ran 2 tests in 0.000s |  | OK"
+        },
+        {
+          "name": "only the two files change",
+          "ok": true,
+          "detail": "all changes inside scope"
+        }
+      ],
+      "started_at": "2026-12-11T06:55:25+03:30",
+      "finished_at": "2026-12-11T06:55:50+03:30",
+      "status_changed_at": "2026-12-11T06:55:50+03:30",
+      "commit": "3d010f3",
+      "duration_s": 22.5,
+      "executor_exit": 0,
+      "last_attempt": {
+        "attempt_id": "a-3e4b728f85",
+        "role": "producer",
+        "ts": "2026-12-11T06:55:48+03:30",
+        "producer_attempts": 1,
+        "producer_ok": true,
+        "exit_code": 0,
+        "duration_s": 22.5,
+        "mode": "dsh",
+        "output": "Step **s1** completed.\n\nCreated in the workspace:\n- `hello.py` — defines `add(a, b)` returning `a + b`, with Persian docstrings.\n- `test_hello.py` — `unittest` suite with two tests:\n  - `add(2, 3) == 5`\n  - `add(-1, 1) == 0`\n\nVerification:\n```\npython -m unittest test_hello.py\nRan 2 tests in 0.000s\nOK\n```\n\nGit scope check shows only:\n```\n?? hello.py\n?? test_hello.py\n```\n\nNo other files were modified.",
+        "error": "",
+        "session_id": "session-2d89444b-ae79-4697-b225-213318171665",
+        "session_continued": false,
+        "session_recovered": false,
+        "checks": [
+          {
+            "name": "hello.py exists",
+            "ok": true,
+            "detail": "hello.py exists"
+          },
+          {
+            "name": "test_hello.py exists",
+            "ok": true,
+            "detail": "test_hello.py exists"
+          },
+          {
+            "name": "hello tests pass",
+            "ok": true,
+            "detail": "`\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_hello.py -q` exit=0 (expected 0); ---------------------------------------------------------------------- | Ran 2 tests in 0.000s |  | OK"
+          },
+          {
+            "name": "only the two files change",
+            "ok": true,
+            "detail": "all changes inside scope"
+          }
+        ],
+        "files": [
+          "hello.py",
+          "test_hello.py"
+        ],
+        "diff": "",
+        "usage": {
+          "input": 3253,
+          "output": 1861,
+          "cache_read": 46848,
+          "cache_write": 0,
+          "total": 51962,
+          "method": "incremental",
+          "events": 6,
+          "unique_events": 6,
+          "uncertain": false
+        },
+        "verdict": "pass",
+        "confidence": 0.99,
+        "reason": "تمام شرایط پذیرش از طریق اثبات اجرای تست و وجود فایل‌ها",
+        "gaps": [],
+        "commit": "3d010f3",
+        "passed": true,
+        "machine_ok": true,
+        "advisor": [],
+        "status": "passed",
+        "reviewed_at": "2026-12-11T06:55:50+03:30"
+      },
+      "attempts_history": [
+        {
+          "attempt_id": "a-3e4b728f85",
+          "role": "producer",
+          "ts": "2026-12-11T06:55:48+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 22.5,
+          "mode": "dsh",
+          "output": "Step **s1** completed.\n\nCreated in the workspace:\n- `hello.py` — defines `add(a, b)` returning `a + b`, with Persian docstrings.\n- `test_hello.py` — `unittest` suite with two tests:\n  - `add(2, 3) == 5`\n  - `add(-1, 1) == 0`\n\nVerification:\n```\npython -m unittest test_hello.py\nRan 2 tests in 0.000s\nOK\n```\n\nGit scope check shows only:\n```\n?? hello.py\n?? test_hello.py\n```\n\nNo other files were modified.",
+          "error": "",
+          "session_id": "session-2d89444b-ae79-4697-b225-213318171665",
+          "session_continued": false,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "hello.py exists",
+              "ok": true,
+              "detail": "hello.py exists"
+            },
+            {
+              "name": "test_hello.py exists",
+              "ok": true,
+              "detail": "test_hello.py exists"
+            },
+            {
+              "name": "hello tests pass",
+              "ok": true,
+              "detail": "`\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_hello.py -q` exit=0 (expected 0); ---------------------------------------------------------------------- | Ran 2 tests in 0.000s |  | OK"
+            },
+            {
+              "name": "only the two files change",
+              "ok": true,
+              "detail": "all changes inside scope"
+            }
+          ],
+          "files": [
+            "hello.py",
+            "test_hello.py"
+          ],
+          "diff": "",
+          "usage": {
+            "input": 3253,
+            "output": 1861,
+            "cache_read": 46848,
+            "cache_write": 0,
+            "total": 51962,
+            "method": "incremental",
+            "events": 6,
+            "unique_events": 6,
+            "uncertain": false
+          }
+        },
+        {
+          "attempt_id": "a-3e4b728f85",
+          "role": "producer",
+          "ts": "2026-12-11T06:55:48+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 22.5,
+          "mode": "dsh",
+          "output": "Step **s1** completed.\n\nCreated in the workspace:\n- `hello.py` — defines `add(a, b)` returning `a + b`, with Persian docstrings.\n- `test_hello.py` — `unittest` suite with two tests:\n  - `add(2, 3) == 5`\n  - `add(-1, 1) == 0`\n\nVerification:\n```\npython -m unittest test_hello.py\nRan 2 tests in 0.000s\nOK\n```\n\nGit scope check shows only:\n```\n?? hello.py\n?? test_hello.py\n```\n\nNo other files were modified.",
+          "error": "",
+          "session_id": "session-2d89444b-ae79-4697-b225-213318171665",
+          "session_continued": false,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "hello.py exists",
+              "ok": true,
+              "detail": "hello.py exists"
+            },
+            {
+              "name": "test_hello.py exists",
+              "ok": true,
+              "detail": "test_hello.py exists"
+            },
+            {
+              "name": "hello tests pass",
+              "ok": true,
+              "detail": "`\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_hello.py -q` exit=0 (expected 0); ---------------------------------------------------------------------- | Ran 2 tests in 0.000s |  | OK"
+            },
+            {
+              "name": "only the two files change",
+              "ok": true,
+              "detail": "all changes inside scope"
+            }
+          ],
+          "files": [
+            "hello.py",
+            "test_hello.py"
+          ],
+          "diff": "",
+          "usage": {
+            "input": 3253,
+            "output": 1861,
+            "cache_read": 46848,
+            "cache_write": 0,
+            "total": 51962,
+            "method": "incremental",
+            "events": 6,
+            "unique_events": 6,
+            "uncertain": false
+          },
+          "verdict": "pass",
+          "confidence": 0.99,
+          "reason": "تمام شرایط پذیرش از طریق اثبات اجرای تست و وجود فایل‌ها",
+          "gaps": [],
+          "commit": "3d010f3",
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-11T06:55:50+03:30"
+        }
+      ],
+      "review_pending": false,
+      "blocked_reason": "",
+      "session_continued": false,
+      "aspects": [],
+      "tokens_in": 3253,
+      "tokens_out": 1861,
+      "tokens_total": 51962,
+      "advisor": []
+    }
+  },
+  "stats": {
+    "executor_calls": 1,
+    "judge_calls": 1,
+    "blocked_events": 0,
+    "input_tokens": 3253,
+    "output_tokens": 1861,
+    "cache_tokens": 46848,
+    "total_tokens": 51962
+  },
+  "ledger": [
+    {
+      "ts": "2026-12-11T06:55:24+03:30",
+      "kind": "lock",
+      "text": "run f290e7113ff446368f2213e2d69aec80 acquired project lock"
+    },
+    {
+      "ts": "2026-12-11T06:55:25+03:30",
+      "kind": "git",
+      "text": "initialized git repository"
+    },
+    {
+      "ts": "2026-12-11T06:55:25+03:30",
+      "kind": "run",
+      "text": "started with 1 step(s)"
+    },
+    {
+      "ts": "2026-12-11T06:55:25+03:30",
+      "kind": "attempt",
+      "text": "s1 producer attempt 1 (a-3e4b728f85)",
+      "step": "s1"
+    },
+    {
+      "ts": "2026-12-11T06:55:47+03:30",
+      "kind": "executed",
+      "text": "s1 exit=0 in 22.5s",
+      "step": "s1"
+    },
+    {
+      "ts": "2026-12-11T06:55:50+03:30",
+      "kind": "judged",
+      "text": "s1: pass (0.99)",
+      "step": "s1"
+    },
+    {
+      "ts": "2026-12-11T06:55:50+03:30",
+      "kind": "passed",
+      "text": "s1 accepted @3d010f3"
+    },
+    {
+      "ts": "2026-12-11T06:55:50+03:30",
+      "kind": "phase",
+      "text": "done: همه مراحل تأیید شدند"
+    }
+  ],
+  "transitions": [
+    {
+      "ts": "2026-12-11T06:55:25+03:30",
+      "step": "s1",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-11T06:55:50+03:30",
+      "step": "s1",
+      "status": "passed",
+      "reason": "تمام شرایط پذیرش از طریق اثبات اجرای تست و وجود فایل‌ها"
+    }
+  ],
+  "archived_steps": {},
+  "session_recoveries": [],
+  "dsh_session": "session-2d89444b-ae79-4697-b225-213318171665",
+  "last_judge": {
+    "ts": "2026-12-11T06:55:50+03:30",
+    "verdict": "pass",
+    "model": "qwen3:4b"
+  }
+}

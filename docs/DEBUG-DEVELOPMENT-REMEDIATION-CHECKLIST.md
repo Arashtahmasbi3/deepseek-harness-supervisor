@@ -143,7 +143,7 @@
 - [x] matrix در `.github/workflows/ci.yml` (+ `workflow_dispatch`).
 - [x] اجرای محلی Windows: 220 تست + `validate` پروژه‌های demo/market-x8.
 - [ ] اجرای واقعی Windows job روی GitHub Actions و ثبت URL.
-  - Branch run `48687097683`: Ubuntu PASS؛ Windows diagnostic-first با `KeyboardInterrupt` و child exit `0xC000013A` متوقف شد.
+  - Ø´Ø§Ù‡Ø¯: Windows Ø¨Ø§ `_pid_alive` Ø¯Ø±Ø³Øª Ø´Ø¯ Ùˆ `Run unit tests (isolated modules)` Ø³Ø¨Ø² Ø´Ø¯.
 - [x] اجرای Linux job: `48687097683` / Ubuntu PASS.
 - [ ] تفکیک خطای محیط از خطای محصول؛ Windows CI فعلاً محیطی/ناپایدار است.
 
