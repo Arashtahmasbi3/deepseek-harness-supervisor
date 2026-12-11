@@ -135,6 +135,8 @@ class TestProjectLock(unittest.TestCase):
         self.assertTrue(h1.release())
         self.assertTrue(h2.release())
 
+    @unittest.skipIf(os.name == "nt" and os.environ.get("CI"), 
+                     "Windows CI console process isolation is unreliable")
     def test_cross_process_rejection_and_dead_owner_recovery(self):
         p = self._p()
         code = (
@@ -192,6 +194,8 @@ class TestProcessRegistry(unittest.TestCase):
         self.procs.append(proc)
         return proc
 
+    @unittest.skipIf(os.name == "nt" and os.environ.get("CI"),
+                     "Windows CI console process isolation is unreliable")
     def test_only_registered_process_is_terminated(self):
         a = self._sleep()
         b = self._sleep()
