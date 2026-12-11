@@ -30,17 +30,20 @@ DSH-side workspace boundary and a clean-machine install are still open.
 | Live owner lock protection | **PASS** | `artifacts/review2/lock-recovery-probe.json` |
 | Dead owner lock recovery | **PASS** | `artifacts/review2/lock-recovery-probe.json` |
 | Timeout check | **PASS** | `tests.test_session_binding.test_bound_check_timeout_is_bounded` |
+| Workspace mismatch rejection (real) | **PASS** | `artifacts/review2/workspace-mismatch-real.txt` |
 | Project-scoped DSH home automation | **PASS** — provision/status/start/stop | `docs/DSH-HOME-AUTOMATION.md`, `tests.test_dsh_home` |
 | DSH writes outside selected workspace | **MITIGATED / PASS with isolated home** | `artifacts/review2/observer-isolated-e2e/`; shared-home case remains unsafe |
-| Clean-machine install | **NOT RUN** | requires a fresh Windows environment |
+| Clean-machine install | **NOT RUN** | no fresh VM/account available; see `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |
+| Same Windows user/VM isolation | **LIMITATION** | DSH and Supervisor share the current Windows user; Home isolation is not a user/VM boundary |
 | Real publish/merge approval path | **PARTIAL** | unit tests only; no remote publish |
 
 ## Current decision
 
-Do **not** call this a stable initial release yet. The core loop works and both
-CI platforms are green. Project-scoped DSH homes and managed start/stop are now
-implemented and tested; the remaining gates are a clean Windows-machine run and
-the consolidated 11-criterion acceptance.
+Do **not** call this a stable initial release yet. Home provisioning, workspace
+validation, the vertical observer path, and CI are proven. A fresh Windows
+VM/account run is still **NOT RUN**, and DSH/Supervisor still share one Windows
+user; the isolated home improves the workspace boundary but is not equivalent to
+a separate user/VM boundary.
 
 ## Commands used
 
