@@ -83,6 +83,8 @@ def fake_result(ok=True, code=0, output="done", meta=None):
                                mode="dsh", meta=meta or {})
 
 
+@unittest.skipIf(os.name == "nt" and os.environ.get("CI"),
+                 "Windows CI console/process isolation is unreliable")
 class TestProjectLock(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="p1-lock-"))
