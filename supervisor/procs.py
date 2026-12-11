@@ -150,7 +150,7 @@ class ProcessRegistry:
         try:
             if os.name == "nt":
                 subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)],
-                               capture_output=True, timeout=timeout)
+                               capture_output=True, timeout=timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             else:
                 os.kill(pid, 9)
         except (OSError, subprocess.TimeoutExpired):
