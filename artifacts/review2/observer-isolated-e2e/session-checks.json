@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "write_allowed": false,
+  "session_id": "session-6eefbfba-ea92-48c9-b2a9-98c9a4f81615",
+  "step_id": "s1",
+  "step_title": "Verify isolated artifact",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\observer-dedicated\\workspace",
+  "checks": [
+    {
+      "name": "isolated marker",
+      "ok": true,
+      "detail": "pattern 'ISOLATED-OK' found in isolated.txt"
+    }
+  ],
+  "failed": [],
+  "checked_at": "2026-12-12T00:15:23+03:30"
+}

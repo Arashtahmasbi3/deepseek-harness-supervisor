@@ -130,6 +130,38 @@ The companion panel was opened in Edge for `observer-dedicated`:
 - Screenshot: `artifacts/review2/panel-observer-ui.png`
 - Result: `artifacts/review2/panel-observer-ui.json`
 
+## Isolated DSH home (recommended for the product)
+
+The shared `~/.dsh` home still allowed DSH to touch files outside the selected
+workspace. A **project-scoped DSH home** with the DSH UI started from the project
+workspace closed that gap in the Windows test:
+
+1. Create a separate DSH home (outside the repo), copy only the required profile
+   and credentials, and set its workspace to the project workspace.
+2. Start:
+
+   ```powershell
+   $env:DSH_HOME = "<isolated-home>"
+   dsh web --host 127.0.0.1 --port 8794 --no-open
+   ```
+
+   with cwd = `projects/<name>/workspace`.
+3. Send a goal in that UI.
+
+Result:
+
+- Workspace UI: only `observer-dedicated`
+- Session: `session-6eefbfba-ea92-48c9-b2a9-98c9a4f81615`
+- `isolated.txt` created only in the project workspace
+- sentinel file outside the workspace: **SHA-256 unchanged**
+  (`CDD17DC9...090AAB`)
+- Supervisor check: `ISOLATED-OK` PASS
+
+Evidence: `artifacts/review2/observer-isolated-e2e/`.
+
+The isolated home used for the test was removed afterwards; credentials were not
+copied into the repository or evidence.
+
 ## Safety properties
 
 - No DSH SDK process is started by `session bind` or `session observe`.

@@ -1,0 +1,10 @@
+{
+  "session_id": "session-6eefbfba-ea92-48c9-b2a9-98c9a4f81615",
+  "dsh_home": "C:\\Users\\Arash\\AppData\\Local\\Temp\\dsh-isolated-home",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\observer-dedicated\\workspace",
+  "workspace_source": "session",
+  "messages": 2,
+  "check_ok": true,
+  "sentinel_sha256": "CDD17DC9B22BA49785D320EE2D589849EB7E6E7020F9B658C0D2B128BF090AAB",
+  "isolated_content": "ISOLATED-OK"
+}

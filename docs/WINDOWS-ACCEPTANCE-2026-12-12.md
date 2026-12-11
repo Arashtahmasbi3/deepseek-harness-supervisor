@@ -30,17 +30,17 @@ DSH-side workspace boundary and a clean-machine install are still open.
 | Live owner lock protection | **PASS** | `artifacts/review2/lock-recovery-probe.json` |
 | Dead owner lock recovery | **PASS** | `artifacts/review2/lock-recovery-probe.json` |
 | Timeout check | **PASS** | `tests.test_session_binding.test_bound_check_timeout_is_bounded` |
-| DSH writes outside selected workspace | **FAIL / OPEN** | `docs/SESSION-OBSERVER.md`, dedicated test log |
+| DSH writes outside selected workspace | **MITIGATED / PASS with isolated home** | `artifacts/review2/observer-isolated-e2e/`; shared-home case remains unsafe |
 | Clean-machine install | **NOT RUN** | requires a fresh Windows environment |
 | Real publish/merge approval path | **PARTIAL** | unit tests only; no remote publish |
 
 ## Current decision
 
 Do **not** call this a stable initial release yet. The core loop works and both
-CI platforms are green, but the DSH-side escape from its selected workspace is a
-product security boundary, not a test failure. Resolve it with a separate DSH
-user/VM/ACL or a supported DSH isolation mechanism, then repeat the clean-machine
-acceptance and the full 11-criterion scenario.
+CI platforms are green. The DSH workspace escape observed with the shared home is
+mitigated by a per-project isolated DSH home started from the project workspace;
+that isolation procedure and a clean-machine acceptance still need to be run as
+the product default, not a one-off test.
 
 ## Commands used
 
