@@ -30,6 +30,7 @@ DSH-side workspace boundary and a clean-machine install are still open.
 | Live owner lock protection | **PASS** | `artifacts/review2/lock-recovery-probe.json` |
 | Dead owner lock recovery | **PASS** | `artifacts/review2/lock-recovery-probe.json` |
 | Timeout check | **PASS** | `tests.test_session_binding.test_bound_check_timeout_is_bounded` |
+| Project-scoped DSH home automation | **PASS** — provision/status/start/stop | `docs/DSH-HOME-AUTOMATION.md`, `tests.test_dsh_home` |
 | DSH writes outside selected workspace | **MITIGATED / PASS with isolated home** | `artifacts/review2/observer-isolated-e2e/`; shared-home case remains unsafe |
 | Clean-machine install | **NOT RUN** | requires a fresh Windows environment |
 | Real publish/merge approval path | **PARTIAL** | unit tests only; no remote publish |
@@ -37,10 +38,9 @@ DSH-side workspace boundary and a clean-machine install are still open.
 ## Current decision
 
 Do **not** call this a stable initial release yet. The core loop works and both
-CI platforms are green. The DSH workspace escape observed with the shared home is
-mitigated by a per-project isolated DSH home started from the project workspace;
-that isolation procedure and a clean-machine acceptance still need to be run as
-the product default, not a one-off test.
+CI platforms are green. Project-scoped DSH homes and managed start/stop are now
+implemented and tested; the remaining gates are a clean Windows-machine run and
+the consolidated 11-criterion acceptance.
 
 ## Commands used
 

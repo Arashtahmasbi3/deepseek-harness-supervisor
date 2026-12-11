@@ -650,6 +650,46 @@ def cmd_session(args) -> int:
     return 0 if current["bound"] else 1
 
 
+def cmd_dsh_home(args) -> int:
+    from . import dsh_home
+
+    project = Project(args.project)
+    try:
+        if args.home_command == "provision":
+            result = dsh_home.provision(
+                project, source_home=args.source_home or "",
+                force=args.force,
+            )
+        elif args.home_command == "status":
+            result = dsh_home.status(project)
+        elif args.home_command == "start":
+            result = dsh_home.start(
+                project, port=args.port, source_home=args.source_home or "",
+            )
+        elif args.home_command == "stop":
+            result = dsh_home.stop(project)
+        else:
+            return 1
+    except dsh_home.DshHomeError as exc:
+        print(f"[dsh-home] {exc}")
+        return 1
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"project:  {project.name}")
+        print(f"home:     {result.get('home')}")
+        print(f"workspace:{result.get('workspace')}")
+        if "credentials_present" in result:
+            print(f"creds:    {'present (not printed)' if result['credentials_present'] else 'absent'}")
+        if result.get("started") is not None:
+            print(f"started:  {result['started']} pid={result.get('pid')}")
+            if result.get("url"):
+                print(f"url:      {result['url']}")
+        if "stopped" in result:
+            print(f"stopped:  {result['stopped']}")
+    return 0
+
+
 def cmd_guard(args) -> int:
     from . import guard
 
@@ -1261,6 +1301,31 @@ def build_parser() -> argparse.ArgumentParser:
     session_check.add_argument("--project", required=True)
     session_check.add_argument("--step", default="")
     session_check.set_defaults(func=cmd_session)
+
+    dsh_home_cmd = sub.add_parser(
+        "dsh-home", help="Home ایزولهٔ هر پروژه برای DSH UI و مدیریت process آن"
+    )
+    dsh_sub = dsh_home_cmd.add_subparsers(dest="home_command", required=True)
+    dsh_provision = dsh_sub.add_parser("provision")
+    dsh_provision.add_argument("--project", required=True)
+    dsh_provision.add_argument("--source-home", default="")
+    dsh_provision.add_argument("--force", action="store_true")
+    dsh_provision.add_argument("--json", action="store_true")
+    dsh_provision.set_defaults(func=cmd_dsh_home)
+    dsh_status = dsh_sub.add_parser("status")
+    dsh_status.add_argument("--project", required=True)
+    dsh_status.add_argument("--json", action="store_true")
+    dsh_status.set_defaults(func=cmd_dsh_home)
+    dsh_start = dsh_sub.add_parser("start")
+    dsh_start.add_argument("--project", required=True)
+    dsh_start.add_argument("--port", type=int, default=8795)
+    dsh_start.add_argument("--source-home", default="")
+    dsh_start.add_argument("--json", action="store_true")
+    dsh_start.set_defaults(func=cmd_dsh_home)
+    dsh_stop = dsh_sub.add_parser("stop")
+    dsh_stop.add_argument("--project", required=True)
+    dsh_stop.add_argument("--json", action="store_true")
+    dsh_stop.set_defaults(func=cmd_dsh_home)
 
     web_cmd = sub.add_parser("web", help="اجرای رابط هارنس در مرورگر با URL توکن‌دار")
     web_cmd.add_argument("--port", type=int, default=3080)

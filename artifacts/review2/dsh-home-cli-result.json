@@ -1,0 +1,9 @@
+{
+  "provider": "LOCALAPPDATA",
+  "home": "C:/Users/Arash/AppData/Local/Supervisor/dsh-homes/observer-dedicated",
+  "workspace": "C:/Users/Arash/Desktop/ollama otumasion/projects/observer-dedicated/workspace",
+  "started": true,
+  "stopped": true,
+  "url_token_redacted": true,
+  "credentials_in_repo": false
+}
