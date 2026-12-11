@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
 
 import supervisor.settings as settings  # noqa: E402
 from supervisor import boot, executor, loop, planner, procs, telemetry, watch  # noqa: E402
-from supervisor.locks import ProjectBusy, ProjectLockManager  # noqa: E402
+from supervisor.locks import ProjectBusy, ProjectLockManager, _pid_alive  # noqa: E402
 from supervisor.plan import PlanInvalid, Step, validate  # noqa: E402
 from supervisor.runner import Supervisor  # noqa: E402
 from supervisor.settings import Project  # noqa: E402
@@ -165,6 +165,16 @@ class TestProjectLock(unittest.TestCase):
         # Owned process is dead: the next acquire may reclaim after proving death.
         h = self.manager.acquire(p, mode="test", lease_s=2)
         self.assertTrue(h.release())
+
+    def test_reaped_pid_is_not_alive(self):
+        proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+        try:
+            proc.kill()
+            proc.wait(timeout=10)
+            self.assertFalse(_pid_alive(proc.pid))
+        finally:
+            if proc.poll() is None:
+                _force_stop(proc)
 
     def test_events_are_recorded(self):
         p = self._p()

@@ -1,0 +1,56 @@
+{
+  "platform": "win32",
+  "python": "3.10.11",
+  "parent_pid": 5168,
+  "stages": [
+    {
+      "stage": "acquired",
+      "line": "LOCKED",
+      "child_pid": 5196,
+      "child_poll": null,
+      "child_alive": true,
+      "child_start": 1796958863.791747,
+      "meta": {
+        "project": "t",
+        "owner_pid": 5196,
+        "process_start": 1796958863.791747,
+        "run_id": "ea6000a896c949359008828215941540",
+        "mode": "holder",
+        "host": "runnervm97w80",
+        "acquired_at": "2026-12-11T03:14:23+0000",
+        "acquired_epoch": 1796958863.84153,
+        "heartbeat_at": 1796958863.84153,
+        "lease_s": 30.0,
+        "lease_until": 1796958893.84153
+      }
+    },
+    {
+      "stage": "second_acquire",
+      "expected_busy": "t: owner process is still alive"
+    },
+    {
+      "stage": "after_cleanup",
+      "child_poll": 1,
+      "child_alive": true,
+      "child_start": 1796958863.791747,
+      "meta": {
+        "project": "t",
+        "owner_pid": 5196,
+        "process_start": 1796958863.791747,
+        "run_id": "ea6000a896c949359008828215941540",
+        "mode": "holder",
+        "host": "runnervm97w80",
+        "acquired_at": "2026-12-11T03:14:23+0000",
+        "acquired_epoch": 1796958863.84153,
+        "heartbeat_at": 1796958863.84153,
+        "lease_s": 30.0,
+        "lease_until": 1796958893.84153
+      }
+    },
+    {
+      "stage": "reacquire",
+      "error": "t: owner process is still alive",
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\deepseek-harness-supervisor\\deepseek-harness-supervisor\\tools\\ci_lock_diagnose.py\", line 86, in main\n    handle = manager.acquire(project, mode=\"after_cleanup\", lease_s=2)\n  File \"D:\\a\\deepseek-harness-supervisor\\deepseek-harness-supervisor\\supervisor\\locks.py\", line 197, in acquire\n    raise ProjectBusy(project_name, holder, \"owner process is still alive\")\nsupervisor.locks.ProjectBusy: t: owner process is still alive\n"
+    }
+  ]
+}

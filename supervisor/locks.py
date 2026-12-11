@@ -56,6 +56,29 @@ def _safe_name(name: str) -> str:
 def _pid_alive(pid: int) -> bool:
     if pid <= 0:
         return False
+    if os.name == "nt":
+        # Windows PIDs can be reused quickly; os.kill(pid, 0) and some psutil
+        # states can still report a reaped PID as existing. Check the kernel
+        # process object and its exit code instead.
+        try:
+            import ctypes
+            from ctypes import wintypes
+            kernel32 = ctypes.windll.kernel32
+            handle = kernel32.OpenProcess(0x00100000, False, int(pid))  # SYNCHRONIZE
+            if not handle:
+                return False
+            try:
+                wait = kernel32.WaitForSingleObject(handle, 0)
+                if wait == 0x00000102:  # WAIT_TIMEOUT
+                    return True
+                code = wintypes.DWORD()
+                if kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
+                    return code.value == 259  # STILL_ACTIVE
+                return False
+            finally:
+                kernel32.CloseHandle(handle)
+        except Exception:  # noqa: BLE001
+            pass
     if _psutil is not None:
         try:
             return bool(_psutil.pid_exists(pid))
