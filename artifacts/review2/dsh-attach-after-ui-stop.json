@@ -1,0 +1,136 @@
+{
+  "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+  "dsh_home": "C:\\Users\\Arash\\.dsh",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion",
+  "started": 1797009636.7762775,
+  "steps": [
+    {
+      "step": "start",
+      "result": {
+        "ok": true,
+        "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+        "server": {
+          "name": "deepseek-harness-sdk-runtime",
+          "version": "0.0.1"
+        }
+      }
+    },
+    {
+      "step": "resume",
+      "result": {
+        "ok": true,
+        "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+        "resumed": true
+      }
+    },
+    {
+      "step": "status_before",
+      "result": {
+        "status": "idle",
+        "alive": true,
+        "initialized": true,
+        "last_error": "",
+        "tool_events": 0
+      }
+    },
+    {
+      "step": "send",
+      "result": {
+        "ok": true,
+        "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+        "receipt": {
+          "kind": "prompt",
+          "messageId": "615467bf-ddea-40c4-9de3-033630fedf66"
+        },
+        "final": "ATTACH-OK-3",
+        "usage": {
+          "input": 204,
+          "output": 40,
+          "cache_read": 11648,
+          "cache_write": 0,
+          "total": 11892
+        },
+        "events": [
+          {
+            "type": "agent/inbox/spliced",
+            "seq": 54,
+            "turn": null,
+            "step": null
+          },
+          {
+            "type": "turn/start",
+            "seq": 55,
+            "turn": 3,
+            "step": null
+          },
+          {
+            "type": "agent/inbox/spliced",
+            "seq": 56,
+            "turn": null,
+            "step": null
+          },
+          {
+            "type": "step/start",
+            "seq": 57,
+            "turn": 3,
+            "step": 1
+          },
+          {
+            "type": "user/message",
+            "seq": 58,
+            "turn": null,
+            "step": null
+          },
+          {
+            "type": "request/header",
+            "seq": 59,
+            "turn": null,
+            "step": null
+          },
+          {
+            "type": "session-log-deepseek/delivery-accepted",
+            "seq": 60,
+            "turn": null,
+            "step": null
+          },
+          {
+            "type": "assistant/message",
+            "seq": 61,
+            "turn": 3,
+            "step": 1
+          },
+          {
+            "type": "step/end",
+            "seq": 62,
+            "turn": 3,
+            "step": 1
+          },
+          {
+            "type": "turn/end",
+            "seq": 63,
+            "turn": 3,
+            "step": null
+          },
+          {
+            "type": "session.status",
+            "status": "idle"
+          }
+        ],
+        "tool_events": 0,
+        "status": "idle",
+        "error": ""
+      }
+    },
+    {
+      "step": "status_after",
+      "result": {
+        "status": "idle",
+        "alive": true,
+        "initialized": true,
+        "last_error": "",
+        "tool_events": 0
+      }
+    }
+  ],
+  "finished": 1797009644.7999408
+}

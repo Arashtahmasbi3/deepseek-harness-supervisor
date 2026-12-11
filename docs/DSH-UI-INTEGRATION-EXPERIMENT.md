@@ -72,6 +72,14 @@ Session from the one the user sees in the DSH UI.
 - `artifacts/review2/dsh-web-start.log`
 - `projects/acceptance-final/chat.json` (imported UI chat metadata)
 
+## Follow-up: SDK attach spike
+
+See [DSH-ATTACH-SPIKE.md](DSH-ATTACH-SPIKE.md). SDK can resume the UI Session
+when the UI is not holding it, and SDK messages become visible in the UI. While
+the UI is open, `session/resume` is rejected as "already owned by an active write
+handle"; while SDK owns it, the UI can read but its send did not complete. DSH
+therefore has a **single active write owner** for this Session.
+
 ## Next product scope
 
 Implement one shared vertical path:

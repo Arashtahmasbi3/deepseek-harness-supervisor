@@ -1,0 +1,57 @@
+{
+  "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+  "dsh_home": "C:\\Users\\Arash\\.dsh",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion",
+  "started": 1797009610.9220746,
+  "steps": [
+    {
+      "step": "start",
+      "result": {
+        "ok": true,
+        "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+        "server": {
+          "name": "deepseek-harness-sdk-runtime",
+          "version": "0.0.1"
+        }
+      }
+    },
+    {
+      "step": "resume",
+      "result": {
+        "ok": false,
+        "error": "AdapterError: session/resume: session \"session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f\" is already owned by an active write handle"
+      }
+    },
+    {
+      "step": "status_before",
+      "result": {
+        "status": "idle",
+        "alive": false,
+        "initialized": true,
+        "last_error": "",
+        "tool_events": 0
+      }
+    },
+    {
+      "step": "send",
+      "result": {
+        "ok": false,
+        "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+        "error": "AdapterError: session/query: session \"session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f\" already exists",
+        "status": "error",
+        "events": []
+      }
+    },
+    {
+      "step": "status_after",
+      "result": {
+        "status": "idle",
+        "alive": true,
+        "initialized": true,
+        "last_error": "",
+        "tool_events": 0
+      }
+    }
+  ],
+  "finished": 1797009621.143622
+}

@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-11T20:50:00+03:30",
+  "platform": "Windows",
+  "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+  "dsh_home": "C:\\Users\\Arash\\.dsh",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion",
+  "profile": "sdk",
+  "results": {
+    "sdk_resume_with_ui_closed": {
+      "ok": true,
+      "final": "ATTACH-OK-3",
+      "message_visible_in_dsh_ui_after_restart": true
+    },
+    "sdk_resume_with_ui_open": {
+      "ok": false,
+      "error": "AdapterError: session/resume: session \"session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f\" is already owned by an active write handle"
+    },
+    "sdk_send_with_ui_open": {
+      "ok": false,
+      "error": "AdapterError: session/query: session \"session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f\" already exists"
+    },
+    "sdk_send_with_ui_closed": {
+      "ok": true,
+      "final": "ATTACH-OK-3",
+      "usage_total": 11892
+    },
+    "ui_sees_sdk_messages": true,
+    "sdk_and_ui_concurrent_writers": false,
+    "ui_reads_while_sdk_owns": true,
+    "ui_send_while_sdk_owns": {
+      "completed_turn": false,
+      "observed": "message remained in the composer after 8s; no assistant turn appeared",
+      "note": "UI could open/read the same Session, but did not obtain a write turn while SDK held it."
+    },
+    "sdk_owns_ui_read_only": true
+  },
+  "decision": "DSH enforces one active write owner. UI can read the Session while SDK owns it, but UI send did not complete. Product options: Supervisor owns writes and UI is a read-only/reconnectable view, or UI owns writes and Supervisor is observer/suggester.",
+  "evidence": [
+    "artifacts/review2/dsh-attach-probe.json",
+    "artifacts/review2/dsh-attach-resume.json",
+    "artifacts/review2/dsh-attach-after-ui-stop.json",
+    "artifacts/review2/dsh-web-attach.png",
+    "artifacts/review2/dsh-web-final.png",
+    "tools/dsh_attach_probe.py"
+  ]
+}

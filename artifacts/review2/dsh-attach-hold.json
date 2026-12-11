@@ -1,0 +1,31 @@
+{
+  "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+  "dsh_home": "C:\\Users\\Arash\\.dsh",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion",
+  "started": 1797009726.9123108,
+  "steps": [
+    {
+      "step": "start",
+      "result": {
+        "ok": true,
+        "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+        "server": {
+          "name": "deepseek-harness-sdk-runtime",
+          "version": "0.0.1"
+        }
+      }
+    },
+    {
+      "step": "resume",
+      "result": {
+        "ok": true,
+        "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+        "resumed": true
+      }
+    },
+    {
+      "step": "holding",
+      "seconds": 120.0
+    }
+  ]
+}
