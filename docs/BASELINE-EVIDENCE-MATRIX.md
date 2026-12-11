@@ -53,6 +53,13 @@ Current state:
   - controlled `diag-module` (`tests.test_scheduler`): **PASS**
   - `diagnose` all modules: **FAIL** with child exit `0xC000013A`
   - This narrows the problem to diagnostic harness/module console behavior, not proof of runner cancellation.
+- Windows diagnostic discriminator (`48696142306` / `48696624470`):
+  - unrelated `diag-sleep` 90s: **PASS**
+  - `test_scheduler` alone: **PASS**
+  - `test_projects_api` alone: **PASS**
+  - `test_phase1` alone: **FAIL — normal `ProjectBusy: owner process is still alive`**
+  - Therefore the runner does **not** cancel every command; the remaining Windows failure is a test cleanup/lock-owner issue, not proof of runner cancellation.
+  - Raw logs: `artifacts/review2/ci-module-matrix2/`.
 - Windows CI: **remote run 48687097683 on `fix/review-2` failed** (Ubuntu
   passed; Windows diagnostic-first received `KeyboardInterrupt`, symptom process
   exit `0xC000013A`). Raw evidence: `artifacts/review2/ci-diagnose-first/`.

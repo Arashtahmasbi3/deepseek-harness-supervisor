@@ -1,0 +1,16 @@
+{
+  "module": "tests.test_scheduler",
+  "started": "2026-12-11T05:40:30+0330",
+  "parent_pid": 7928,
+  "platform": "win32",
+  "python": "3.10.6",
+  "cwd": "C:\\Users\\Arash\\Desktop\\ollama otumasion",
+  "child_pid": 17480,
+  "child_process_group": true,
+  "parent_interrupted": false,
+  "child_returncode": 0,
+  "seconds": 1.38,
+  "threads_before": 1,
+  "threads_after": 1,
+  "error": ""
+}
