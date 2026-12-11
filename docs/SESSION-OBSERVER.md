@@ -89,7 +89,7 @@ The panel API now exposes `correction_suggestion`; the panel renders
 
 ```text
 python -m unittest tests.test_session_binding -v
-Ran 4 tests ... OK
+Ran 5 tests ... OK
 ```
 
 Coverage:
