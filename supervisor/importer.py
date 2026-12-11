@@ -16,6 +16,8 @@ rest of the supervisor.
 
 from __future__ import annotations
 
+from . import security
+
 import json
 import os
 import re
@@ -68,8 +70,10 @@ def decompress(session_dir: Path, out_path: Path) -> dict:
     if log is None:
         raise SystemExit(f"no .zstd log in {session_dir}")
     exe = _node_executable()
-    env = dict(os.environ)
+    # The decoder needs Node/PATH only; never inherit model or CI secrets.
+    env = security.scrub_env()
     env["ELECTRON_RUN_AS_NODE"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
     done = subprocess.run(
         [exe, str(NODE_SCRIPT), str(log), str(out_path)],
         capture_output=True,

@@ -7,6 +7,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -52,6 +54,24 @@ class TestSecurity(unittest.TestCase):
         self.assertTrue(result.ok, result)
         self.assertIn("ok", result.output)
         self.assertIn("python", log.read_text(encoding="utf-8"))
+
+    def test_importer_decode_scrubs_secret_env(self):
+        from supervisor import importer
+
+        session = Path(tempfile.mkdtemp(prefix="decode-")) / "session"
+        session.mkdir()
+        (session / "session.v4.jsonl.zstd").write_bytes(b"x")
+        done = SimpleNamespace(returncode=0, stdout='{"frames": 1}\n', stderr="")
+        with mock.patch.object(importer, "_node_executable", return_value=sys.executable), \
+             mock.patch.object(importer.subprocess, "run", return_value=done) as run, \
+             mock.patch.dict("os.environ", {"DEEPSEEK_API_KEY": "secret",
+                                            "GITHUB_TOKEN": "secret2",
+                                            "PATH": "x"}, clear=False):
+            importer.decompress(session, session / "out.jsonl")
+        env = run.call_args.kwargs["env"]
+        self.assertNotIn("DEEPSEEK_API_KEY", env)
+        self.assertNotIn("GITHUB_TOKEN", env)
+        self.assertEqual(env["ELECTRON_RUN_AS_NODE"], "1")
 
 
 class TestRelease(unittest.TestCase):
