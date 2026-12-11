@@ -1,0 +1,41 @@
+[
+  {
+    "phase": "start",
+    "pid": 3312,
+    "platform": "win32",
+    "python": "3.10.6 (tags/v3.10.6:9c7b4bd, Aug  1 2022, 21:53:49) [MSC v.1932 64 bit (AMD64)]",
+    "cwd": "C:\\Users\\Arash\\Desktop\\ollama otumasion",
+    "ci": "",
+    "runner_os": ""
+  },
+  {
+    "module": "tests.test_scheduler",
+    "started_at": "2026-12-11T04:31:53+0330",
+    "pid": 1440,
+    "returncode": 0,
+    "seconds": 0.99,
+    "parent_interrupted": false,
+    "error": "",
+    "log": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\artifacts\\ci-diagnose\\00-tests-test_scheduler.log"
+  },
+  {
+    "module": "tests.test_phase1",
+    "started_at": "2026-12-11T04:31:54+0330",
+    "pid": 13668,
+    "returncode": 0,
+    "seconds": 3.09,
+    "parent_interrupted": false,
+    "error": "",
+    "log": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\artifacts\\ci-diagnose\\01-tests-test_phase1.log"
+  },
+  {
+    "module": "tests.test_projects_api",
+    "started_at": "2026-12-11T04:31:57+0330",
+    "pid": 5384,
+    "returncode": 0,
+    "seconds": 2.65,
+    "parent_interrupted": false,
+    "error": "",
+    "log": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\artifacts\\ci-diagnose\\02-tests-test_projects_api.log"
+  }
+]
