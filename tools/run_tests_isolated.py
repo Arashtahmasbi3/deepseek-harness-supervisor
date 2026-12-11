@@ -29,8 +29,15 @@ def main() -> int:
             [sys.executable, "-m", "unittest", module, "-v"],
             cwd=str(ROOT),
             stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
             creationflags=flags,
         )
+        if result.stdout:
+            print(result.stdout, end="", flush=True)
         if result.returncode != 0:
             failed.append((module, result.returncode))
             print(f"[isolated-tests] FAIL {module} ({result.returncode})", flush=True)
