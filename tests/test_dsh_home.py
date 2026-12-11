@@ -50,7 +50,7 @@ class TestDshHome(unittest.TestCase):
     def test_provision_keeps_credentials_outside_project(self):
         result = dsh_home.provision(self.project, source_home=str(self.source))
         home = Path(result["home"])
-        self.assertTrue(str(home).startswith(str(self.local)))
+        home.resolve().relative_to(self.local.resolve())
         self.assertTrue((home / ".credentials.yaml").is_file())
         self.assertTrue(result["credentials_present"])
         manifest = json.loads((home / "storages" / "workspace.json").read_text(encoding="utf-8"))
