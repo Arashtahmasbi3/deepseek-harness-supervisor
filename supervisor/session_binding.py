@@ -139,9 +139,16 @@ def bind(project, session_id: str, *, dsh_home: str | None = None,
         )
     if workspace and actual_workspace:
         requested = Path(workspace).expanduser().resolve()
-        if requested != Path(actual_workspace):
+        actual = Path(actual_workspace).expanduser().resolve()
+        same = requested == actual
+        if not same:
+            try:
+                same = os.path.samefile(requested, actual)
+            except OSError:
+                same = False
+        if not same:
             raise SessionBindingError(
-                f"workspace does not match Session cwd: {requested} != {actual_workspace}"
+                f"workspace does not match Session cwd: {requested} != {actual}"
             )
     target_workspace = Path(workspace or actual_workspace or
                             getattr(project, "workspace", "")).expanduser()
