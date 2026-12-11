@@ -1,0 +1,56 @@
+{
+  "platform": "win32",
+  "python": "3.10.6",
+  "parent_pid": 9156,
+  "stages": [
+    {
+      "stage": "acquired",
+      "line": "LOCKED",
+      "child_pid": 18004,
+      "child_poll": null,
+      "child_alive": true,
+      "child_start": 1796958797.0794697,
+      "meta": {
+        "project": "t",
+        "owner_pid": 18004,
+        "process_start": 1796958797.0794697,
+        "run_id": "a01b6d0e1b4c451e8870645c6726f8ad",
+        "mode": "holder",
+        "host": "DESKTOP-3844IOP",
+        "acquired_at": "2026-12-11T06:43:17+0330",
+        "acquired_epoch": 1796958797.274038,
+        "heartbeat_at": 1796958797.274038,
+        "lease_s": 30.0,
+        "lease_until": 1796958827.274038
+      }
+    },
+    {
+      "stage": "second_acquire",
+      "expected_busy": "t: owner process is still alive"
+    },
+    {
+      "stage": "after_cleanup",
+      "child_poll": 1,
+      "child_alive": false,
+      "child_start": 0.0,
+      "meta": {
+        "project": "t",
+        "owner_pid": 18004,
+        "process_start": 1796958797.0794697,
+        "run_id": "a01b6d0e1b4c451e8870645c6726f8ad",
+        "mode": "holder",
+        "host": "DESKTOP-3844IOP",
+        "acquired_at": "2026-12-11T06:43:17+0330",
+        "acquired_epoch": 1796958797.274038,
+        "heartbeat_at": 1796958797.274038,
+        "lease_s": 30.0,
+        "lease_until": 1796958827.274038
+      }
+    },
+    {
+      "stage": "reacquire",
+      "ok": true,
+      "run_id": "56524f0124f64833897a518fbaf27fcf"
+    }
+  ]
+}
