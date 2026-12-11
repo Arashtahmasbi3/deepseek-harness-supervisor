@@ -2,7 +2,7 @@
 
 **Generated:** 2026-12-11  
 **Remote source of truth:** `origin/main` @ `f4b8a0c116c9524dcf505158efe412ca75b6a713`  
-**Local review branch:** `fix/review-2` @ `c642587` — **pushed to `origin/fix/review-2`; not merged**  
+**Local review branch:** `fix/review-2` @ `6c95c70` — **pushed to `origin/fix/review-2`; not merged**  
 **Rule:** until `fix/review-2` is reviewed and merged, claims tied to its code are branch evidence, not released `main`.
 
 ---
@@ -33,7 +33,7 @@ No document should present `fix/review-2` as released until it is pushed/merged.
 | Integration audit | see `docs/INTEGRATION-AUDIT-2026-12-09.md` | raw NDJSON under `artifacts/integration-audit/` | DSH `0.2.2-rc.5` |
 | Web UI final QA | `artifacts/final-qa/audit.js` etc. | `docs/FINAL-QA-AUDIT-REPORT.md` | **Conditional Pass**, not full |
 | Release/publish guard | `tests/test_security_release.py` + `tests/test_review2.py` | tests OK | local branch only |
-| Windows CI | GitHub Actions config matrix | `.github/workflows/ci.yml`; run `48681839715` | **Ubuntu PASS; Windows FAIL (`KeyboardInterrupt`)** |
+| Windows CI | GitHub Actions config matrix | `.github/workflows/ci.yml`; run `48687097683` | **Ubuntu PASS; Windows FAIL (child exit 0xC000013A)** |
 
 ---
 
@@ -48,9 +48,9 @@ Current state:
 
 - remote-visible code: `f4b8a0c` — 220-test/review-2 claims are **not** remote-verified.
 - local branch `fix/review-2`: tests and e2e evidence exist; **not remote-verified**.
-- Windows CI: **remote run 48685147830 on `fix/review-2` failed** (Ubuntu passed; Windows
-  terminated with `KeyboardInterrupt` during process/thread tests). Earlier main run
-  `48601625221` also failed on the dsh-dependent test. Local Windows suite is green.
+- Windows CI: **remote run 48687097683 on `fix/review-2` failed** (Ubuntu
+  passed; Windows diagnostic-first received `KeyboardInterrupt`, symptom process
+  exit `0xC000013A`). Raw evidence: `artifacts/review2/ci-diagnose-first/`.
 - Firefox/WebKit/axe/Lighthouse/approved visual baselines: **UNVERIFIED** (see final QA).
 
 ---
