@@ -201,7 +201,7 @@ def observe_once(project) -> dict:
         )
         observed["messages"] = int(imported.get("messages") or 0)
         observed["decode"] = stats
-    except (OSError, SystemExit, ValueError) as exc:
+    except Exception as exc:  # noqa: BLE001 - observer reports, never crashes the panel
         observed["last_error"] = f"{type(exc).__name__}: {str(exc)[:500]}"
     finally:
         try:
@@ -243,3 +243,85 @@ def status_for_dir(project_dir: Path) -> dict:
         "state_dir": Path(project_dir) / "state",
     })()
     return status(project)
+
+
+def suggest_correction(project) -> dict:
+    """Build a correction proposal for the next DSH turn; never send it."""
+    binding = load(project)
+    state = _read_json(Path(project.dir) / "state" / "state.json")
+    steps = state.get("steps") if isinstance(state.get("steps"), dict) else {}
+    chosen = None
+    for sid, step in steps.items():
+        if isinstance(step, dict) and step.get("status") in {"failed", "blocked", "unreviewed"}:
+            chosen = (sid, step)
+            break
+    if chosen is None:
+        result = {
+            "version": 1,
+            "mode": "observer",
+            "read_only": True,
+            "write_allowed": False,
+            "available": False,
+            "session_id": binding["session_id"],
+            "reason": "no failed, blocked, or unreviewed step",
+            "created_at": _now(),
+        }
+        _state_dir(project, create=True)
+        _write_json(_state_dir(project) / "correction-suggestion.json", result)
+        return result
+
+    sid, step = chosen
+    attempt = step.get("last_attempt") if isinstance(step.get("last_attempt"), dict) else {}
+    checks = []
+    for check in (attempt.get("checks") or step.get("checks") or []):
+        if isinstance(check, dict) and not check.get("ok", True):
+            checks.append({"name": check.get("name") or "check",
+                           "detail": str(check.get("detail") or "")[:1000]})
+    gaps = [str(gap) for gap in (attempt.get("gaps") or step.get("gaps") or []) if str(gap).strip()]
+    reason = str(attempt.get("reason") or step.get("reason") or step.get("blocked_reason") or "")
+    lines = [
+        f"Please fix step {sid} ({step.get('title') or sid}) in the workspace.",
+        "Do not edit the acceptance files or the test harness.",
+        "The independent checks failed with these gaps:",
+    ]
+    if gaps:
+        lines.extend(f"- {gap}" for gap in gaps)
+    else:
+        lines.append("- The last attempt did not satisfy the step acceptance criteria.")
+    if checks:
+        lines.append("Failed checks:")
+        lines.extend(f"- {item['name']}: {item['detail']}" for item in checks)
+    if reason:
+        lines.append(f"Reviewer reason: {reason}")
+    lines.append("After fixing, report the changed files and the exact test command/result.")
+    message = "\n".join(lines)
+    result = {
+        "version": 1,
+        "mode": "observer",
+        "read_only": True,
+        "write_allowed": False,
+        "available": True,
+        "session_id": binding["session_id"],
+        "step_id": sid,
+        "step_title": step.get("title") or "",
+        "status": step.get("status") or "",
+        "gaps": gaps,
+        "failed_checks": checks,
+        "reason": reason,
+        "message": message,
+        "created_at": _now(),
+    }
+    _state_dir(project, create=True)
+    _write_json(_state_dir(project) / "correction-suggestion.json", result)
+    md = _state_dir(project) / "correction-suggestion.md"
+    md.write_text(
+        f"# Correction proposal for {sid}\n\n"
+        f"> Observer mode: Supervisor has not sent this message. Copy/send it in the DSH UI.\n\n"
+        f"```text\n{message}\n```\n",
+        encoding="utf-8",
+    )
+    return result
+
+
+def correction_suggestion_for_dir(project_dir: Path) -> dict:
+    return _read_json(Path(project_dir) / "state" / "correction-suggestion.json")

@@ -615,6 +615,15 @@ def cmd_session(args) -> int:
                 return 0
             session_binding.watch(project, interval=max(2, args.interval))
             return 0
+        if args.session_command == "suggest":
+            suggestion = session_binding.suggest_correction(project)
+            if args.json:
+                print(json.dumps(suggestion, ensure_ascii=False, indent=2))
+            elif suggestion.get("available"):
+                print(suggestion["message"])
+            else:
+                print(f"[suggest] {suggestion['reason']}")
+            return 0
         current = session_binding.status(project)
     except session_binding.SessionBindingError as exc:
         print(f"[session] {exc}")
@@ -1232,6 +1241,12 @@ def build_parser() -> argparse.ArgumentParser:
     session_status.add_argument("--project", required=True)
     session_status.add_argument("--json", action="store_true")
     session_status.set_defaults(func=cmd_session)
+    session_suggest = session_sub.add_parser(
+        "suggest", help="Ø³Ø§Ø®Øª Ù¾ÛŒØ´Ù†Ù‡Ø§Ø¯ correction Ø¨Ø±Ø§ÛŒ Ø§Ø±Ø³Ø§Ù„ Ø¯Ø³ØªÛŒ Ø¯Ø± DSH"
+    )
+    session_suggest.add_argument("--project", required=True)
+    session_suggest.add_argument("--json", action="store_true")
+    session_suggest.set_defaults(func=cmd_session)
 
     web_cmd = sub.add_parser("web", help="اجرای رابط هارنس در مرورگر با URL توکن‌دار")
     web_cmd.add_argument("--port", type=int, default=3080)

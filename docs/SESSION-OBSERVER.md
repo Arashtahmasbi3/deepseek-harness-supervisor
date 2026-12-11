@@ -47,6 +47,34 @@ python -m supervisor session status --project observer-final --json
 Observed content includes `UI-GOAL`, `ATTACH-OK`, and `ATTACH-OK-3`, matching
 the DSH UI transcript.
 
+## Correction proposal (observer mode)
+
+```powershell
+python -m supervisor session suggest --project observer-correction
+```
+
+This reads the failed/blocked step and writes:
+
+- `projects/<name>/state/correction-suggestion.json`
+- `projects/<name>/state/correction-suggestion.md`
+
+The payload has `mode=observer`, `read_only=true`, and `write_allowed=false`.
+Supervisor does **not** send the message; the user copies it into the DSH UI.
+
+Real failing check used for this slice:
+
+| Item | Value |
+|---|---|
+| Project | `observer-correction` |
+| Step | `s1` |
+| Check | `calc tests pass` |
+| Actual | `AssertionError: -1 != 5`, exit 1 |
+| Suggestion | contains gap + exact failing command |
+| DSH write | none |
+
+The panel API now exposes `correction_suggestion`; the panel renders
+`Observer` and `Correction` rows from it.
+
 ## Safety properties
 
 - No DSH SDK process is started by `session bind` or `session observe`.

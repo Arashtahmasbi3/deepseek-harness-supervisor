@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "exit_code": 0,
+  "mode": "script",
+  "duration_s": 0.10899999999674037,
+  "error": "",
+  "output": "wrote deliberately wrong calc.py\n\n",
+  "session_id": null,
+  "usage": {}
+}

@@ -87,6 +87,42 @@ class TestSessionBinding(unittest.TestCase):
         self.assertTrue(view["session_binding"]["read_only"])
         self.assertEqual(view["session"]["binding"]["session_id"], "session-abc123")
 
+    def test_correction_suggestion_is_read_only_and_actionable(self):
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home))
+        state = {
+            "project": "p",
+            "steps": {
+                "s1": {
+                    "id": "s1",
+                    "title": "Fix add",
+                    "status": "failed",
+                    "gaps": ["add(2, 3) returned -1"],
+                    "last_attempt": {
+                        "reason": "acceptance failed",
+                        "checks": [{"name": "tests pass", "ok": False,
+                                    "detail": "exit=1"}],
+                    },
+                }
+            },
+        }
+        (self.project.state_dir / "state.json").write_text(
+            json.dumps(state), encoding="utf-8",
+        )
+        with mock.patch("supervisor.agent_adapters.DSHAdapter.start") as adapter_start:
+            suggestion = session_binding.suggest_correction(self.project)
+        self.assertTrue(suggestion["available"])
+        self.assertIn("add(2, 3) returned -1", suggestion["message"])
+        self.assertIn("tests pass", suggestion["message"])
+        self.assertFalse(suggestion["write_allowed"])
+        self.assertTrue(suggestion["read_only"])
+        self.assertTrue((self.project.state_dir / "correction-suggestion.json").is_file())
+        self.assertTrue((self.project.state_dir / "correction-suggestion.md").is_file())
+        adapter_start.assert_not_called()
+        self.assertEqual(
+            projects_api.project_view("p", root=self.tmp)["correction_suggestion"]["step_id"],
+            "s1",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

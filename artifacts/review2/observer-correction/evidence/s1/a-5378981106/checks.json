@@ -1,0 +1,12 @@
+[
+  {
+    "name": "calc.py exists",
+    "ok": true,
+    "detail": "calc.py exists"
+  },
+  {
+    "name": "calc tests pass",
+    "ok": false,
+    "detail": "`\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | ---------------------------------------------------------------------- | Ran 1 test in 0.000s |  | FAILED (failures=1)"
+  }
+]

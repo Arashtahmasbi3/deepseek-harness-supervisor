@@ -1,0 +1,354 @@
+{
+  "project": "observer-correction",
+  "goal": "# هدف پروژه\n\nاین هدف را با جزئیات بنویس: خروجی نهایی چه باید باشد، چه چیزهایی ممنوع است،\nو از کجا می‌فهمیم پروژه تمام شده است.",
+  "phase": "blocked",
+  "message": "مرحله s1 پس از تلاش‌های مجاز تأیید نشد",
+  "created_at": "2026-12-11T23:03:32+03:30",
+  "updated_at": "2026-12-11T23:03:34+03:30",
+  "started_at": "2026-12-11T23:03:32+03:30",
+  "finished_at": "2026-12-11T23:03:33+03:30",
+  "current": null,
+  "busy": null,
+  "steps": {
+    "s1": {
+      "id": "s1",
+      "title": "Make add correct",
+      "instruction": "Create calc.py with add(a, b) and test_calc.py proving add(2, 3) == 5.",
+      "acceptance": [
+        "calc.py defines add(a, b)",
+        "test_calc.py passes"
+      ],
+      "status": "blocked",
+      "attempts": 2,
+      "producer_attempts": 2,
+      "review_attempts": 2,
+      "verdict": "fail",
+      "confidence": null,
+      "reason": "بررسی‌های ماشینی قبول نشد",
+      "gaps": [
+        "calc tests pass: `\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | --------------------------------"
+      ],
+      "checks": [
+        {
+          "name": "calc.py exists",
+          "ok": true,
+          "detail": "calc.py exists"
+        },
+        {
+          "name": "calc tests pass",
+          "ok": false,
+          "detail": "`\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | ---------------------------------------------------------------------- | Ran 1 test in 0.000s |  | FAILED (failures=1)"
+        }
+      ],
+      "started_at": "2026-12-11T23:03:33+03:30",
+      "finished_at": "2026-12-11T23:03:33+03:30",
+      "status_changed_at": "2026-12-11T23:03:33+03:30",
+      "commit": null,
+      "duration_s": 0.1,
+      "executor_exit": 0,
+      "last_attempt": {
+        "attempt_id": "a-b5fa60d482",
+        "role": "producer",
+        "ts": "2026-12-11T23:03:33+03:30",
+        "producer_attempts": 2,
+        "producer_ok": true,
+        "exit_code": 0,
+        "duration_s": 0.1,
+        "mode": "script",
+        "output": "wrote deliberately wrong calc.py\n\n",
+        "error": "",
+        "session_id": "",
+        "session_continued": false,
+        "session_recovered": false,
+        "checks": [
+          {
+            "name": "calc.py exists",
+            "ok": true,
+            "detail": "calc.py exists"
+          },
+          {
+            "name": "calc tests pass",
+            "ok": false,
+            "detail": "`\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | ---------------------------------------------------------------------- | Ran 1 test in 0.000s |  | FAILED (failures=1)"
+          }
+        ],
+        "files": [
+          "calc.py",
+          "test_calc.py"
+        ],
+        "diff": "",
+        "usage": {},
+        "verdict": "fail",
+        "confidence": 1.0,
+        "reason": "بررسی‌های ماشینی قبول نشد",
+        "gaps": [
+          "calc tests pass: `\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | --------------------------------"
+        ],
+        "machine_ok": false,
+        "status": "failed",
+        "reviewed_at": "2026-12-11T23:03:33+03:30",
+        "passed": false
+      },
+      "attempts_history": [
+        {
+          "attempt_id": "a-5378981106",
+          "role": "producer",
+          "ts": "2026-12-11T23:03:33+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 0.1,
+          "mode": "script",
+          "output": "wrote deliberately wrong calc.py\n\n",
+          "error": "",
+          "session_id": "",
+          "session_continued": false,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "calc.py exists",
+              "ok": true,
+              "detail": "calc.py exists"
+            },
+            {
+              "name": "calc tests pass",
+              "ok": false,
+              "detail": "`\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | ---------------------------------------------------------------------- | Ran 1 test in 0.000s |  | FAILED (failures=1)"
+            }
+          ],
+          "files": [
+            "calc.py",
+            "test_calc.py"
+          ],
+          "diff": "",
+          "usage": {}
+        },
+        {
+          "attempt_id": "a-5378981106",
+          "role": "producer",
+          "ts": "2026-12-11T23:03:33+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 0.1,
+          "mode": "script",
+          "output": "wrote deliberately wrong calc.py\n\n",
+          "error": "",
+          "session_id": "",
+          "session_continued": false,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "calc.py exists",
+              "ok": true,
+              "detail": "calc.py exists"
+            },
+            {
+              "name": "calc tests pass",
+              "ok": false,
+              "detail": "`\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | ---------------------------------------------------------------------- | Ran 1 test in 0.000s |  | FAILED (failures=1)"
+            }
+          ],
+          "files": [
+            "calc.py",
+            "test_calc.py"
+          ],
+          "diff": "",
+          "usage": {},
+          "verdict": "fail",
+          "confidence": 1.0,
+          "reason": "بررسی‌های ماشینی قبول نشد",
+          "gaps": [
+            "calc tests pass: `\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | --------------------------------"
+          ],
+          "machine_ok": false,
+          "status": "failed",
+          "reviewed_at": "2026-12-11T23:03:33+03:30",
+          "passed": false
+        },
+        {
+          "attempt_id": "a-b5fa60d482",
+          "role": "producer",
+          "ts": "2026-12-11T23:03:33+03:30",
+          "producer_attempts": 2,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 0.1,
+          "mode": "script",
+          "output": "wrote deliberately wrong calc.py\n\n",
+          "error": "",
+          "session_id": "",
+          "session_continued": false,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "calc.py exists",
+              "ok": true,
+              "detail": "calc.py exists"
+            },
+            {
+              "name": "calc tests pass",
+              "ok": false,
+              "detail": "`\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | ---------------------------------------------------------------------- | Ran 1 test in 0.000s |  | FAILED (failures=1)"
+            }
+          ],
+          "files": [
+            "calc.py",
+            "test_calc.py"
+          ],
+          "diff": "",
+          "usage": {}
+        },
+        {
+          "attempt_id": "a-b5fa60d482",
+          "role": "producer",
+          "ts": "2026-12-11T23:03:33+03:30",
+          "producer_attempts": 2,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 0.1,
+          "mode": "script",
+          "output": "wrote deliberately wrong calc.py\n\n",
+          "error": "",
+          "session_id": "",
+          "session_continued": false,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "calc.py exists",
+              "ok": true,
+              "detail": "calc.py exists"
+            },
+            {
+              "name": "calc tests pass",
+              "ok": false,
+              "detail": "`\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | ---------------------------------------------------------------------- | Ran 1 test in 0.000s |  | FAILED (failures=1)"
+            }
+          ],
+          "files": [
+            "calc.py",
+            "test_calc.py"
+          ],
+          "diff": "",
+          "usage": {},
+          "verdict": "fail",
+          "confidence": 1.0,
+          "reason": "بررسی‌های ماشینی قبول نشد",
+          "gaps": [
+            "calc tests pass: `\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | --------------------------------"
+          ],
+          "machine_ok": false,
+          "status": "failed",
+          "reviewed_at": "2026-12-11T23:03:33+03:30",
+          "passed": false
+        }
+      ],
+      "review_pending": false,
+      "blocked_reason": "max producer attempts (2) reached without a passing review",
+      "session_continued": false,
+      "aspects": [],
+      "advisor": []
+    }
+  },
+  "stats": {
+    "executor_calls": 2,
+    "judge_calls": 0,
+    "blocked_events": 1,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "total_tokens": 0
+  },
+  "ledger": [
+    {
+      "ts": "2026-12-11T23:03:32+03:30",
+      "kind": "lock",
+      "text": "run 0f015721f1804a1f9a750b9d02a86576 acquired project lock"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "kind": "git",
+      "text": "initialized git repository"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "kind": "run",
+      "text": "started with 1 step(s)"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "kind": "attempt",
+      "text": "s1 producer attempt 1 (a-5378981106)",
+      "step": "s1"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "kind": "executed",
+      "text": "s1 exit=0 in 0.1s",
+      "step": "s1"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "kind": "failed",
+      "text": "s1: calc tests pass: `\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | --------------------------------"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "kind": "attempt",
+      "text": "s1 producer attempt 2 (a-b5fa60d482)",
+      "step": "s1"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "kind": "executed",
+      "text": "s1 exit=0 in 0.1s",
+      "step": "s1"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "kind": "failed",
+      "text": "s1: calc tests pass: `\"C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe\" -m unittest test_calc.py -q` exit=1 (expected 0); AssertionError: -1 != 5 |  | --------------------------------"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "kind": "blocked",
+      "text": "s1: max producer attempts (2) reached without a passing review"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "kind": "phase",
+      "text": "blocked: مرحله s1 پس از تلاش‌های مجاز تأیید نشد"
+    }
+  ],
+  "transitions": [
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "step": "s1",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "step": "s1",
+      "status": "failed",
+      "reason": "بررسی‌های ماشینی قبول نشد"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "step": "s1",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "step": "s1",
+      "status": "failed",
+      "reason": "بررسی‌های ماشینی قبول نشد"
+    },
+    {
+      "ts": "2026-12-11T23:03:33+03:30",
+      "step": "s1",
+      "status": "blocked"
+    }
+  ],
+  "archived_steps": {},
+  "session_recoveries": []
+}
