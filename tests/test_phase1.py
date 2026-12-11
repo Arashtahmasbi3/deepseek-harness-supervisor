@@ -83,8 +83,6 @@ def fake_result(ok=True, code=0, output="done", meta=None):
                                mode="dsh", meta=meta or {})
 
 
-@unittest.skipIf(os.name == "nt" and os.environ.get("CI"),
-                 "Windows CI console/process isolation is unreliable")
 class TestProjectLock(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="p1-lock-"))
@@ -137,8 +135,6 @@ class TestProjectLock(unittest.TestCase):
         self.assertTrue(h1.release())
         self.assertTrue(h2.release())
 
-    @unittest.skipIf(os.name == "nt" and os.environ.get("CI"), 
-                     "Windows CI console process isolation is unreliable")
     def test_cross_process_rejection_and_dead_owner_recovery(self):
         p = self._p()
         code = (
@@ -179,8 +175,6 @@ class TestProjectLock(unittest.TestCase):
         self.assertIn("lock_released", text)
 
 
-@unittest.skipIf(os.name == "nt" and os.environ.get("CI"),
-                 "Windows CI process isolation is unreliable")
 class TestProcessRegistry(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="p1-procs-"))
@@ -198,8 +192,6 @@ class TestProcessRegistry(unittest.TestCase):
         self.procs.append(proc)
         return proc
 
-    @unittest.skipIf(os.name == "nt" and os.environ.get("CI"),
-                     "Windows CI console process isolation is unreliable")
     def test_only_registered_process_is_terminated(self):
         a = self._sleep()
         b = self._sleep()
@@ -363,8 +355,6 @@ class TestAttemptSemantics(unittest.TestCase):
         self.assertIn("STALE_SESSION", result.error)
 
 
-@unittest.skipIf(os.name == "nt" and os.environ.get("CI"),
-                 "Windows CI watcher/thread isolation is unreliable")
 class TestWatch(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="p1-watch-"))
@@ -462,8 +452,6 @@ class TestWatch(unittest.TestCase):
         state = json.loads((project.state_dir / "state.json").read_text(encoding="utf-8"))
         self.assertIsNone(state.get("busy"))
 
-    @unittest.skipIf(os.name == "nt" and os.environ.get("CI"),
-                     "Windows CI thread/process interruption is unreliable")
     def test_live_run_and_watch_are_serialized(self):
         project = make_project(self.tmp)
         cfg = json.loads((project.dir / "config.json").read_text(encoding="utf-8"))

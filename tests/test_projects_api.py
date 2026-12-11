@@ -100,8 +100,6 @@ def make_project(base: Path, name: str, home: Path, session: str, total: int, st
     (proj / "state" / "state.json").write_text(json.dumps(state), encoding="utf-8")
 
 
-@unittest.skipIf(sys.platform == "win32" and os.environ.get("CI"),
-                 "Windows CI node/zstd subprocess console isolation is unreliable")
 class TestProjectViews(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="projects-api-"))
