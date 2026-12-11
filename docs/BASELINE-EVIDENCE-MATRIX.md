@@ -48,6 +48,11 @@ Current state:
 
 - remote-visible code: `f4b8a0c` — 220-test/review-2 claims are **not** remote-verified.
 - local branch `fix/review-2`: tests and e2e evidence exist; **not remote-verified**.
+- Windows diagnostic discriminator (`48689326650`):
+  - unrelated `diag-sleep` 90s: **PASS**
+  - controlled `diag-module` (`tests.test_scheduler`): **PASS**
+  - `diagnose` all modules: **FAIL** with child exit `0xC000013A`
+  - This narrows the problem to diagnostic harness/module console behavior, not proof of runner cancellation.
 - Windows CI: **remote run 48687097683 on `fix/review-2` failed** (Ubuntu
   passed; Windows diagnostic-first received `KeyboardInterrupt`, symptom process
   exit `0xC000013A`). Raw evidence: `artifacts/review2/ci-diagnose-first/`.
