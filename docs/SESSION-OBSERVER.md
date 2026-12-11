@@ -142,6 +142,15 @@ Coverage:
 - observe path calls transcript/import functions and never the DSH adapter;
 - panel view uses the binding when runner state has no session.
 
+## Known workspace boundary
+
+`dsh web` was started with cwd set to
+`projects/observer-dedicated/workspace`, but its Web UI still selected the
+existing `ollama otumasion` workspace and wrote `dedicated.txt` at the repository
+root. Setting process cwd is therefore **not** sufficient to isolate the DSH UI
+workspace. The workspace must be selected explicitly in the DSH UI (or a separate
+DSH profile/home must be provisioned) before the final acceptance run.
+
 ## Remaining gaps for this slice
 
 - Live browser push: the panel currently sees the observer metadata through the
