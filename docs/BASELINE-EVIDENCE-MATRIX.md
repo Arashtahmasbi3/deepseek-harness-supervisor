@@ -2,8 +2,8 @@
 
 **Generated:** 2026-12-11  
 **Remote source of truth:** `origin/main` @ `f4b8a0c116c9524dcf505158efe412ca75b6a713`  
-**Local review branch:** `fix/review-2` @ `4bf071d` — **not present on origin**  
-**Rule:** until `fix/review-2` is pushed and reviewed, claims tied to its code are local evidence only.
+**Local review branch:** `fix/review-2` @ `c642587` — **pushed to `origin/fix/review-2`; not merged**  
+**Rule:** until `fix/review-2` is reviewed and merged, claims tied to its code are branch evidence, not released `main`.
 
 ---
 
@@ -33,7 +33,7 @@ No document should present `fix/review-2` as released until it is pushed/merged.
 | Integration audit | see `docs/INTEGRATION-AUDIT-2026-12-09.md` | raw NDJSON under `artifacts/integration-audit/` | DSH `0.2.2-rc.5` |
 | Web UI final QA | `artifacts/final-qa/audit.js` etc. | `docs/FINAL-QA-AUDIT-REPORT.md` | **Conditional Pass**, not full |
 | Release/publish guard | `tests/test_security_release.py` + `tests/test_review2.py` | tests OK | local branch only |
-| Windows CI | GitHub Actions config matrix | `.github/workflows/ci.yml` | **remote run 48601625221 failed on Ubuntu + Windows; local fix not yet pushed** |
+| Windows CI | GitHub Actions config matrix | `.github/workflows/ci.yml`; run `48681839715` | **Ubuntu PASS; Windows FAIL (`KeyboardInterrupt`)** |
 
 ---
 
@@ -48,9 +48,9 @@ Current state:
 
 - remote-visible code: `f4b8a0c` — 220-test/review-2 claims are **not** remote-verified.
 - local branch `fix/review-2`: tests and e2e evidence exist; **not remote-verified**.
-- Windows CI: **remote run 48601625221 failed** on both `ubuntu-latest` and
-  `windows-latest` in `test_unknown_session_event_is_typed`; local branch has the
-  `resolve_dsh` patch and passes. Not re-run remotely because branch is local.
+- Windows CI: **remote run 48681839715 on `fix/review-2` failed** (Ubuntu passed; Windows
+  terminated with `KeyboardInterrupt` during process/thread tests). Earlier main run
+  `48601625221` also failed on the dsh-dependent test. Local Windows suite is green.
 - Firefox/WebKit/axe/Lighthouse/approved visual baselines: **UNVERIFIED** (see final QA).
 
 ---
