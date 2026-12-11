@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,9 +24,12 @@ def main() -> int:
     failed: list[tuple[str, int]] = []
     for module in modules:
         print(f"\n=== {module} ===", flush=True)
+        flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.name == "nt" else 0
         result = subprocess.run(
             [sys.executable, "-m", "unittest", module, "-v"],
             cwd=str(ROOT),
+            stdin=subprocess.DEVNULL,
+            creationflags=flags,
         )
         if result.returncode != 0:
             failed.append((module, result.returncode))
