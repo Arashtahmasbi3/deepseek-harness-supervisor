@@ -2,7 +2,7 @@
 
 **Generated:** 2026-12-11  
 **Remote source of truth:** `origin/main` @ `f4b8a0c116c9524dcf505158efe412ca75b6a713`  
-**Local review branch:** `fix/review-2` @ `2e4ab63` - **pushed to `origin/fix/review-2`; not merged**  
+**Local review branch:** `fix/review-2` @ current slice commit - **pushed to `origin/fix/review-2`; not merged**  
 **Rule:** until `fix/review-2` is reviewed and merged, claims tied to its code are branch evidence, not released `main`.
 
 ---
@@ -24,7 +24,7 @@ No document should present `fix/review-2` as released until it is pushed/merged.
 
 | Claim | Exact command | Evidence | Status |
 |---|---|---|---|
-| Unit/integration suite | `python -m unittest discover -s tests -v` | `artifacts/review2/final-suite-221.txt` - `Ran 221 tests ... OK` | local branch |
+| Unit/integration suite | `python -m unittest discover -s tests -v` | `artifacts/review2/final-suite-225.txt` - `Ran 225 tests ... OK` | local branch |
 | Focused review-2 regression | `python -m unittest tests.test_review2 -v` | 10 tests OK | local branch only |
 | Health chain | `python -m supervisor health --model qwen3:4b` | `artifacts/review2/health-after-ci.txt` - 8 OK + 1 SKIP (panel off) | local environment |
 | Real CLI run | `python -m supervisor run --project review2-e2e2` | `artifacts/review2/e2e2-run.txt`; commit `fe10d8d` | local temp project, not committed |

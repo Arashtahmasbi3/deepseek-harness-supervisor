@@ -1,0 +1,245 @@
+"""Explicit, read-only binding of a Supervisor project to a DSH UI Session.
+
+DSH owns the Session; Supervisor is an observer. This module never starts an SDK
+runtime and never sends ``session/query``. It only resolves the Session directory,
+reads its transcript, and records observation metadata under the project state.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+from datetime import datetime
+from pathlib import Path
+
+from . import importer
+
+BINDING_NAME = "session-binding.json"
+OBSERVER_NAME = "session-observer.json"
+SESSION_ID_RE = re.compile(r"^session-[A-Za-z0-9._-]+$")
+
+
+class SessionBindingError(RuntimeError):
+    """A Session binding is missing, stale, or unsafe."""
+
+
+def _now() -> str:
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def _empty_status() -> dict:
+    return {
+        "bound": False,
+        "mode": "observer",
+        "read_only": True,
+        "session_id": "",
+        "dsh_home": "",
+        "session_dir": "",
+        "workspace": "",
+        "profile": "",
+        "bound_at": "",
+        "observed_at": "",
+        "last_error": "",
+        "fingerprint": {},
+        "messages": 0,
+    }
+
+
+def _state_dir(project, create: bool = False) -> Path:
+    directory = Path(getattr(project, "state_dir", None) or
+                     (Path(project.dir) / "state"))
+    if create:
+        directory.mkdir(parents=True, exist_ok=True)
+    return directory
+
+
+def _binding_path(project) -> Path:
+    return _state_dir(project) / BINDING_NAME
+
+
+def _observer_path(project) -> Path:
+    return _state_dir(project) / OBSERVER_NAME
+
+
+def _read_json(path: Path) -> dict:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def _write_json(path: Path, payload: dict) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _validate_session_id(session_id: str) -> str:
+    value = str(session_id or "").strip()
+    if not value or not SESSION_ID_RE.match(value):
+        raise SessionBindingError("invalid DSH session id")
+    return value
+
+
+def _resolve_home(dsh_home: str | None) -> Path:
+    home = Path(dsh_home or os.environ.get("DSH_HOME") or (Path.home() / ".dsh"))
+    return home.expanduser().resolve()
+
+
+def bind(project, session_id: str, *, dsh_home: str | None = None,
+         workspace: str | None = None, profile: str = "web") -> dict:
+    """Bind explicitly; this is metadata only and does not touch the Session."""
+    sid = _validate_session_id(session_id)
+    home = _resolve_home(dsh_home)
+    sessions = home / "sessions"
+    if not sessions.is_dir():
+        raise SessionBindingError(f"DSH sessions dir not found: {sessions}")
+    try:
+        session_dir = importer.find_session(sid, home)
+    except SystemExit as exc:
+        raise SessionBindingError(str(exc)) from exc
+    logs = sorted(session_dir.glob("*.zstd"))
+    if not logs:
+        raise SessionBindingError(f"session has no readable transcript: {session_dir}")
+    target_workspace = Path(workspace or getattr(project, "workspace", "")).expanduser()
+    if not target_workspace.is_dir():
+        raise SessionBindingError(f"workspace not found: {target_workspace}")
+    payload = {
+        "version": 1,
+        "mode": "observer",
+        "read_only": True,
+        "session_id": sid,
+        "dsh_home": str(home),
+        "session_dir": str(Path(session_dir).resolve()),
+        "workspace": str(target_workspace.resolve()),
+        "profile": str(profile or "web"),
+        "bound_at": _now(),
+    }
+    _state_dir(project, create=True)
+    _write_json(_binding_path(project), payload)
+    # Keep the display metadata explicit; this is not an import substitute.
+    meta_path = Path(project.dir) / "chat.json"
+    meta = _read_json(meta_path)
+    meta["bound_session"] = sid
+    meta["bound_mode"] = "observer"
+    meta["bound_at"] = payload["bound_at"]
+    _write_json(meta_path, meta)
+    return payload
+
+
+def load(project) -> dict:
+    path = _binding_path(project)
+    value = _read_json(path)
+    if not value:
+        raise SessionBindingError("project has no DSH Session binding")
+    if value.get("mode") != "observer" or value.get("read_only") is not True:
+        raise SessionBindingError("binding is not a read-only observer binding")
+    sid = _validate_session_id(str(value.get("session_id") or ""))
+    if sid != value.get("session_id"):
+        raise SessionBindingError("invalid bound session id")
+    session_dir = Path(str(value.get("session_dir") or ""))
+    if not session_dir.is_dir():
+        raise SessionBindingError(f"bound session directory is missing: {session_dir}")
+    return value
+
+
+def status(project) -> dict:
+    result = _empty_status()
+    try:
+        binding = load(project)
+    except SessionBindingError as exc:
+        result["last_error"] = str(exc)
+        return result
+    observed = _read_json(_observer_path(project))
+    result.update({
+        "bound": True,
+        "session_id": binding["session_id"],
+        "dsh_home": binding.get("dsh_home", ""),
+        "session_dir": binding.get("session_dir", ""),
+        "workspace": binding.get("workspace", ""),
+        "profile": binding.get("profile", ""),
+        "bound_at": binding.get("bound_at", ""),
+        "observed_at": observed.get("observed_at", ""),
+        "last_error": observed.get("last_error", ""),
+        "fingerprint": observed.get("fingerprint") or {},
+        "messages": int(observed.get("messages") or 0),
+    })
+    return result
+
+
+def _fingerprint(session_dir: Path) -> dict:
+    log = next(iter(sorted(session_dir.glob("*.zstd"))), None)
+    if log is None:
+        return {"file": "", "size": 0, "mtime": 0}
+    stat = log.stat()
+    return {"file": log.name, "size": stat.st_size, "mtime": int(stat.st_mtime)}
+
+
+def observe_once(project) -> dict:
+    """Read the bound transcript and update project display files only."""
+    binding = load(project)
+    session_dir = Path(binding["session_dir"])
+    export_path = Path(project.dir) / "session-export.jsonl"
+    observed = {
+        "version": 1,
+        "mode": "observer",
+        "read_only": True,
+        "session_id": binding["session_id"],
+        "observed_at": _now(),
+        "fingerprint": _fingerprint(session_dir),
+        "messages": 0,
+        "last_error": "",
+    }
+    try:
+        stats = importer.decompress(session_dir, export_path)
+        records = importer.extract(export_path)
+        imported = importer.import_into(
+            project, records, binding["session_id"], replace=True,
+        )
+        observed["messages"] = int(imported.get("messages") or 0)
+        observed["decode"] = stats
+    except (OSError, SystemExit, ValueError) as exc:
+        observed["last_error"] = f"{type(exc).__name__}: {str(exc)[:500]}"
+    finally:
+        try:
+            export_path.unlink()
+        except OSError:
+            pass
+    _state_dir(project, create=True)
+    _write_json(_observer_path(project), observed)
+    return observed
+
+
+def watch(project, interval: int = 20) -> None:
+    """Observe the bound Session without ever writing to DSH."""
+    binding = load(project)
+    session_dir = Path(binding["session_dir"])
+    print(f"[observe] session={binding['session_id']} mode=observer")
+    print(f"[observe] watching {session_dir}")
+    last: dict | None = None
+    while True:
+        try:
+            current = _fingerprint(session_dir)
+            if current != last:
+                result = observe_once(project)
+                print(f"[observe] messages={result['messages']} "
+                      f"error={result['last_error'] or '-'}")
+                last = current
+        except KeyboardInterrupt:
+            print("\n[observe] stopped")
+            return
+        except Exception as exc:  # noqa: BLE001 - observer must keep running
+            print(f"[observe] error: {type(exc).__name__}: {exc}")
+        time.sleep(max(2, int(interval)))
+
+
+def status_for_dir(project_dir: Path) -> dict:
+    """Read-only status for the dashboard, without constructing a Project."""
+    project = type("BindingProject", (), {
+        "dir": Path(project_dir),
+        "state_dir": Path(project_dir) / "state",
+    })()
+    return status(project)

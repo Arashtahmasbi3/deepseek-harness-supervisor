@@ -1,0 +1,26 @@
+{
+  "project": "observer-final",
+  "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+  "binding": {
+    "bound": true,
+    "mode": "observer",
+    "read_only": true,
+    "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+    "dsh_home": "C:\\Users\\Arash\\.dsh",
+    "session_dir": "C:\\Users\\Arash\\.dsh\\sessions\\--C-Users-Arash-Desktop-ollama~0020otumasion--\\session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+    "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\observer-final\\workspace",
+    "profile": "web",
+    "bound_at": "2026-12-11T22:56:32+03:30",
+    "observed_at": "2026-12-11T22:56:33+03:30",
+    "last_error": "",
+    "fingerprint": {
+      "file": "session.v4.jsonl.zstd",
+      "size": 48609,
+      "mtime": 1797009678
+    },
+    "messages": 8
+  },
+  "errors": [],
+  "observed_history": "projects/observer-final/history.md",
+  "read_only": true
+}

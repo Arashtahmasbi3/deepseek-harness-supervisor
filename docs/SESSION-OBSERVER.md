@@ -1,0 +1,83 @@
+# Read-only DSH Session observer
+
+**Status:** first Windows slice implemented and exercised on a real DSH Web UI
+Session.
+**Mode:** DSH owns the Session; Supervisor is an explicit observer. No SDK
+runtime and no `session/query`/`session/resume` are used by this path.
+
+## What it does
+
+- `session bind` stores an explicit `Session ↔ Project` binding in
+  `projects/<name>/state/session-binding.json`.
+- The binding records `session_id`, `DSH_HOME`, resolved session directory,
+  workspace, profile, timestamp, `mode=observer`, and `read_only=true`.
+- `session observe --once` decodes the Session transcript, imports the visible
+  user/assistant messages into the project display files, and writes
+  `state/session-observer.json`.
+- `session observe` polls the transcript; it does not write to the DSH Session.
+- `session status --json` exposes binding/observation state to the companion
+  panel.
+- `projects_api.project_view()` exposes `session_binding` and uses the bound
+  Session ID when `state.json` has no `dsh_session`.
+
+## Commands
+
+```powershell
+python -m supervisor init --project observer-final --mode dsh
+python -m supervisor session bind --project observer-final `
+  --session-id session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f `
+  --dsh-home "$env:USERPROFILE\.dsh" --profile web
+python -m supervisor session observe --project observer-final --once
+python -m supervisor session status --project observer-final --json
+```
+
+## Real run
+
+| Item | Value |
+|---|---|
+| DSH UI session | `session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f` |
+| DSH home | `C:\Users\Arash\.dsh` |
+| Project | `observer-final` |
+| Transcript messages observed | `8` |
+| Decode frames | `29/29`, 0 failed |
+| History | `projects/observer-final/history.md` |
+| Binding | `projects/observer-final/state/session-binding.json` |
+| Observation | `projects/observer-final/state/session-observer.json` |
+
+Observed content includes `UI-GOAL`, `ATTACH-OK`, and `ATTACH-OK-3`, matching
+the DSH UI transcript.
+
+## Safety properties
+
+- No DSH SDK process is started by `session bind` or `session observe`.
+- The observer never sends a message to the Session.
+- The binding is rejected if the session ID is invalid, the session directory
+  is missing, or the workspace is missing.
+- The Session transcript format is private to DSH; a DSH update may break
+  decoding. Errors are written to `session-observer.json` instead of silently
+  showing an empty history.
+
+## Tests
+
+```text
+python -m unittest tests.test_session_binding -v
+Ran 4 tests ... OK
+```
+
+Coverage:
+
+- explicit read-only binding;
+- rejection of missing/invalid session;
+- observe path calls transcript/import functions and never the DSH adapter;
+- panel view uses the binding when runner state has no session.
+
+## Remaining gaps for this slice
+
+- Live browser push: the panel currently sees the observer metadata through the
+  project API; SSE/websocket live refresh still needs an explicit test.
+- Session discovery is by explicit ID; no guessing from the newest session.
+- The private DSH zstd format requires a fixture/integration test on each DSH
+  upgrade.
+- Correction suggestions are not yet rendered from observer gaps; the next slice
+  should add a deterministic "suggested message" artifact without writing it to
+  DSH.

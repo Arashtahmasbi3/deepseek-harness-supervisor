@@ -589,6 +589,50 @@ def cmd_sync(args) -> int:
     return 0
 
 
+def cmd_session(args) -> int:
+    from . import session_binding
+
+    project = Project(args.project)
+    try:
+        if args.session_command == "bind":
+            binding = session_binding.bind(
+                project,
+                args.session_id,
+                dsh_home=args.dsh_home or "",
+                workspace=args.workspace or "",
+                profile=args.profile,
+            )
+            print(f"[session] bound {binding['session_id']} -> {project.name} "
+                  f"(observer, read-only)")
+            print(f"[session] home={binding['dsh_home']}")
+            print(f"[session] dir={binding['session_dir']}")
+            return 0
+        if args.session_command == "observe":
+            if args.once:
+                result = session_binding.observe_once(project)
+                print(f"[observe] messages={result['messages']} "
+                      f"error={result['last_error'] or '-'}")
+                return 0
+            session_binding.watch(project, interval=max(2, args.interval))
+            return 0
+        current = session_binding.status(project)
+    except session_binding.SessionBindingError as exc:
+        print(f"[session] {exc}")
+        return 1
+    if args.json:
+        print(json.dumps(current, ensure_ascii=False, indent=2))
+    else:
+        print(f"project: {project.name}")
+        print(f"bound:   {current['bound']}")
+        print(f"mode:    {current['mode']} (read_only={current['read_only']})")
+        print(f"session: {current['session_id'] or '-'}")
+        print(f"home:    {current['dsh_home'] or '-'}")
+        print(f"dir:     {current['session_dir'] or '-'}")
+        print(f"observed:{current['observed_at'] or '-'}")
+        print(f"error:   {current['last_error'] or '-'}")
+    return 0 if current["bound"] else 1
+
+
 def cmd_guard(args) -> int:
     from . import guard
 
@@ -1165,6 +1209,29 @@ def build_parser() -> argparse.ArgumentParser:
     sync_cmd.add_argument("--interval", type=int, default=20)
     sync_cmd.add_argument("--once", action="store_true")
     sync_cmd.set_defaults(func=cmd_sync)
+
+    session_cmd = sub.add_parser(
+        "session", help="Ø§ØªØµØ§Ù„ read-only Ù¾Ø±ÙˆÚ˜Ù‡ Ø¨Ù‡ Session Ø±Ø§Ø¨Ø· DSH (observer)"
+    )
+    session_sub = session_cmd.add_subparsers(dest="session_command", required=True)
+    session_bind = session_sub.add_parser("bind", help="bind ØµØ±ÛŒØ Ø¨Ù‡ Session Ù…ÙˆØ¬ÙˆØ¯")
+    session_bind.add_argument("--project", required=True)
+    session_bind.add_argument("--session-id", required=True)
+    session_bind.add_argument("--dsh-home", default="")
+    session_bind.add_argument("--workspace", default="")
+    session_bind.add_argument("--profile", default="web")
+    session_bind.set_defaults(func=cmd_session)
+    session_observe = session_sub.add_parser(
+        "observe", help="Ø®ÙˆØ§Ù†Ø¯Ù† Ø²Ù†Ø¯Ù‡Ù” transcript Ø¨Ø¯ÙˆÙ† Ù†ÙˆØ´ØªÙ† Ø¯Ø± Session"
+    )
+    session_observe.add_argument("--project", required=True)
+    session_observe.add_argument("--once", action="store_true")
+    session_observe.add_argument("--interval", type=int, default=20)
+    session_observe.set_defaults(func=cmd_session)
+    session_status = session_sub.add_parser("status", help="ÙˆØ¶Ø¹ÛŒØª binding/observer")
+    session_status.add_argument("--project", required=True)
+    session_status.add_argument("--json", action="store_true")
+    session_status.set_defaults(func=cmd_session)
 
     web_cmd = sub.add_parser("web", help="اجرای رابط هارنس در مرورگر با URL توکن‌دار")
     web_cmd.add_argument("--port", type=int, default=3080)

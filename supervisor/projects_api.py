@@ -12,7 +12,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from . import dsh_usage
+from . import dsh_usage, session_binding
 from .locks import ProjectLockManager
 from .settings import ROOT
 
@@ -44,8 +44,9 @@ def _tokens_known(tokens: dict | None) -> bool:
 
 
 def _session_view(project_dir: Path, cfg: dict, state: dict) -> dict:
-    session_id = str(state.get("dsh_session") or "")
-    home = str((cfg.get("executor") or {}).get("dsh_home") or "") or None
+    binding = session_binding.status_for_dir(project_dir)
+    session_id = str(state.get("dsh_session") or binding.get("session_id") or "")
+    home = str((cfg.get("executor") or {}).get("dsh_home") or "") or binding.get("dsh_home") or None
     usage = dsh_usage.read_usage_ex(session_id, home=home) if session_id else {
         "available": False,
         "error": "project has no dsh_session",
@@ -60,6 +61,7 @@ def _session_view(project_dir: Path, cfg: dict, state: dict) -> dict:
         cost = estimate_cost(tokens)
     return {
         "id": session_id or None,
+        "binding": binding,
         "available": bool(usage.get("available")),
         "path": usage.get("path"),
         "tokens": tokens,
@@ -81,6 +83,10 @@ def project_view(name: str, root: Path | None = None) -> dict:
     project_dir = base / "projects" / name
     cfg, cfg_error = _read_json(project_dir / "config.json")
     state, state_error = _read_json(project_dir / "state" / "state.json")
+    binding = session_binding.status_for_dir(project_dir)
+    if state_error and binding.get("bound"):
+        # observer-only projects may not have a runner state yet
+        state_error = ""
     errors: list[str] = []
     if cfg_error:
         errors.append(cfg_error)
@@ -247,6 +253,7 @@ def project_view(name: str, root: Path | None = None) -> dict:
             "age_s": judge_age,
         },
         "session": session,
+        "session_binding": session.get("binding") or {},
         "state_tokens": state_tokens,
         "state_token_source": state_token_source,
         "token_delta": (

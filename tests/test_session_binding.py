@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from supervisor import projects_api, session_binding  # noqa: E402
+
+
+def _project(tmp: Path) -> SimpleNamespace:
+    project_dir = tmp / "projects" / "p"
+    workspace = project_dir / "workspace"
+    state = project_dir / "state"
+    workspace.mkdir(parents=True)
+    state.mkdir(parents=True)
+    (project_dir / "config.json").write_text("{}", encoding="utf-8")
+    (state / "state.json").write_text('{"project":"p","steps":{}}', encoding="utf-8")
+    return SimpleNamespace(name="p", dir=project_dir, workspace=workspace, state_dir=state)
+
+
+def _home(tmp: Path, session_id: str = "session-abc123") -> tuple[Path, Path]:
+    home = tmp / "dsh-home"
+    session = home / "sessions" / "--workspace--" / session_id
+    session.mkdir(parents=True)
+    (session / "session.v4.jsonl.zstd").write_bytes(b"fake-zstd")
+    return home, session
+
+
+class TestSessionBinding(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="session-bind-"))
+        self.project = _project(self.tmp)
+        self.home, self.session = _home(self.tmp)
+
+    def test_bind_is_explicit_read_only_observer(self):
+        binding = session_binding.bind(
+            self.project, "session-abc123", dsh_home=str(self.home),
+        )
+        self.assertEqual(binding["session_id"], "session-abc123")
+        self.assertEqual(binding["mode"], "observer")
+        self.assertTrue(binding["read_only"])
+        self.assertEqual(Path(binding["session_dir"]), self.session.resolve())
+        stored = json.loads((self.project.state_dir / "session-binding.json").read_text())
+        self.assertTrue(stored["read_only"])
+        self.assertEqual(stored["profile"], "web")
+        status = session_binding.status(self.project)
+        self.assertTrue(status["bound"])
+        self.assertEqual(status["session_id"], "session-abc123")
+
+    def test_bind_rejects_missing_session_and_invalid_id(self):
+        with self.assertRaises(session_binding.SessionBindingError):
+            session_binding.bind(self.project, "session-missing", dsh_home=str(self.home))
+        with self.assertRaises(session_binding.SessionBindingError):
+            session_binding.bind(self.project, "../escape", dsh_home=str(self.home))
+
+    def test_observe_reads_transcript_without_dsh_adapter(self):
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home))
+        with mock.patch.object(session_binding.importer, "decompress", return_value={"frames": 1}) as dec, \
+             mock.patch.object(session_binding.importer, "extract", return_value=[{"role": "user", "text": "hi"}]) as ext, \
+             mock.patch.object(session_binding.importer, "import_into", return_value={"messages": 1}) as imp, \
+             mock.patch("supervisor.agent_adapters.DSHAdapter.start") as adapter_start:
+            result = session_binding.observe_once(self.project)
+        self.assertEqual(result["messages"], 1)
+        self.assertEqual(result["last_error"], "")
+        self.assertEqual(result["fingerprint"]["file"], "session.v4.jsonl.zstd")
+        self.assertTrue(result["read_only"])
+        dec.assert_called_once()
+        ext.assert_called_once()
+        imp.assert_called_once()
+        adapter_start.assert_not_called()
+
+    def test_project_view_uses_bound_session_when_state_has_none(self):
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home))
+        with mock.patch.object(projects_api.dsh_usage, "read_usage_ex",
+                               return_value={"available": False, "error": "no usage"}):
+            view = projects_api.project_view("p", root=self.tmp)
+        self.assertEqual(view["session"]["id"], "session-abc123")
+        self.assertEqual(view["session_binding"]["mode"], "observer")
+        self.assertTrue(view["session_binding"]["read_only"])
+        self.assertEqual(view["session"]["binding"]["session_id"], "session-abc123")
+
+
+if __name__ == "__main__":
+    unittest.main()
