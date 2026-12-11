@@ -1,0 +1,17 @@
+module=tests.test_projects_api
+parent_pid=9796
+started=2026-12-11T05:40:35+0330
+test_live_with_project_passes_the_selected_project (tests.test_projects_api.TestLiveBinding) ... ok
+test_live_without_project_has_no_linked_session (tests.test_projects_api.TestLiveBinding) ... ok
+test_projects_endpoint (tests.test_projects_api.TestLiveBinding) ... ok
+test_busy_and_owner_are_exposed (tests.test_projects_api.TestProjectViews) ... ok
+test_each_project_uses_its_own_session (tests.test_projects_api.TestProjectViews) ... ok
+test_legacy_state_token_mismatch_is_reported (tests.test_projects_api.TestProjectViews) ... ok
+test_no_session_is_unknown_not_zero (tests.test_projects_api.TestProjectViews) ... ok
+test_payload_lists_all_projects (tests.test_projects_api.TestProjectViews) ... ok
+test_producer_and_judge_are_separate (tests.test_projects_api.TestProjectViews) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.880s
+
+OK
