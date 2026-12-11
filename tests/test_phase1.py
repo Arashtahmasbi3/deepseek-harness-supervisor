@@ -25,6 +25,23 @@ from supervisor.settings import Project  # noqa: E402
 from supervisor.state import STEPS_PASSED, STEPS_UNREVIEWED, Store  # noqa: E402
 
 
+def _force_stop(proc) -> None:
+    try:
+        proc.kill()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=5)
+    except (subprocess.TimeoutExpired, OSError):
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                           capture_output=True, timeout=10)
+        try:
+            proc.wait(timeout=5)
+        except (subprocess.TimeoutExpired, OSError):
+            pass
+
+
 def make_project(tmp: Path, *, git_enabled: bool = False) -> Project:
     settings.ROOT = tmp
     proj = tmp / "projects" / "t"
@@ -148,8 +165,7 @@ class TestProjectLock(unittest.TestCase):
             with self.assertRaises(ProjectBusy):
                 self.manager.acquire(p, mode="test")
         finally:
-            child.kill()
-            child.wait(timeout=10)
+            _force_stop(child)
             if child.stdout:
                 child.stdout.close()
         # Owned process is dead: the next acquire may reclaim after proving death.
@@ -173,8 +189,7 @@ class TestProcessRegistry(unittest.TestCase):
     def tearDown(self):
         for proc in self.procs:
             if proc.poll() is None:
-                proc.kill()
-                proc.wait(timeout=10)
+                _force_stop(proc)
 
     def _sleep(self):
         proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
