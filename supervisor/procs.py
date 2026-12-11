@@ -27,6 +27,17 @@ from .locks import _pid_alive, _process_start_time
 DEFAULT_PATH = Path(__file__).resolve().parents[1] / "logs" / "processes.json"
 
 
+def _terminate_windows_pid(pid: int) -> None:
+    import ctypes
+    process_terminate = 0x0001
+    handle = ctypes.windll.kernel32.OpenProcess(process_terminate, False, int(pid))
+    if handle:
+        try:
+            ctypes.windll.kernel32.TerminateProcess(handle, 1)
+        finally:
+            ctypes.windll.kernel32.CloseHandle(handle)
+
+
 class ProcessRegistry:
     def __init__(self, path: Path | None = None, run_id: str = ""):
         self.path = Path(path) if path else DEFAULT_PATH
@@ -149,11 +160,10 @@ class ProcessRegistry:
                 pass
         try:
             if os.name == "nt":
-                subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)],
-                               capture_output=True, timeout=timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                _terminate_windows_pid(pid)
             else:
                 os.kill(pid, 9)
-        except (OSError, subprocess.TimeoutExpired):
+        except OSError:
             pass
         self.unregister(name, pid)
         return True

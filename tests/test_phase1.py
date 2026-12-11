@@ -28,26 +28,14 @@ from supervisor.state import STEPS_PASSED, STEPS_UNREVIEWED, Store  # noqa: E402
 def _force_stop(proc) -> None:
     if proc.poll() is not None:
         return
-    if os.name == "nt":
-        try:
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
-                           capture_output=True, timeout=10, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        except (OSError, subprocess.TimeoutExpired):
-            pass
-    else:
-        try:
-            proc.kill()
-        except OSError:
-            pass
-    # Avoid a blocking WaitForSingleObject in CI teardown; poll is bounded.
-    for _ in range(20):
-        if proc.poll() is not None:
-            return
-        time.sleep(0.05)
     try:
         proc.kill()
     except OSError:
         pass
+    for _ in range(20):
+        if proc.poll() is not None:
+            return
+        time.sleep(0.05)
 
 
 def make_project(tmp: Path, *, git_enabled: bool = False) -> Project:
