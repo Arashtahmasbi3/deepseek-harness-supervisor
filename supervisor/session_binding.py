@@ -15,7 +15,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import importer
+from . import evidence, importer
+from .plan import load_plan
 
 BINDING_NAME = "session-binding.json"
 OBSERVER_NAME = "session-observer.json"
@@ -287,10 +288,28 @@ def status_for_dir(project_dir: Path) -> dict:
 def suggest_correction(project) -> dict:
     """Build a correction proposal for the next DSH turn; never send it."""
     binding = load(project)
+    session_checks = _read_json(_state_dir(project) / "session-checks.json")
     state = _read_json(Path(project.dir) / "state" / "state.json")
     steps = state.get("steps") if isinstance(state.get("steps"), dict) else {}
     chosen = None
+    if session_checks.get("failed"):
+        chosen = (
+            str(session_checks.get("step_id") or "s1"),
+            {
+                "id": session_checks.get("step_id") or "s1",
+                "title": session_checks.get("step_title") or "",
+                "status": "failed",
+                "gaps": [f"{item.get('name')}: {item.get('detail')}"
+                         for item in session_checks["failed"]],
+                "last_attempt": {
+                    "checks": session_checks["failed"],
+                    "reason": "independent session checks failed",
+                },
+            },
+        )
     for sid, step in steps.items():
+        if chosen is not None:
+            break
         if isinstance(step, dict) and step.get("status") in {"failed", "blocked", "unreviewed"}:
             chosen = (sid, step)
             break
@@ -364,3 +383,31 @@ def suggest_correction(project) -> dict:
 
 def correction_suggestion_for_dir(project_dir: Path) -> dict:
     return _read_json(Path(project_dir) / "state" / "correction-suggestion.json")
+
+
+def check_bound_session(project, step_id: str = "") -> dict:
+    """Run the plan's independent checks against the bound DSH workspace."""
+    binding = load(project)
+    _, steps = load_plan(project)
+    step = next((item for item in steps if item.id == step_id), None) if step_id else (steps[0] if steps else None)
+    if step is None:
+        raise SessionBindingError("no plan step to check")
+    workspace = Path(binding["workspace"])
+    checks = evidence.run_checks(workspace, step)
+    result = {
+        "version": 1,
+        "mode": "observer",
+        "read_only": True,
+        "write_allowed": False,
+        "session_id": binding["session_id"],
+        "step_id": step.id,
+        "step_title": step.title,
+        "workspace": str(workspace),
+        "checks": checks,
+        "failed": [item for item in checks if not item.get("ok")],
+        "checked_at": _now(),
+    }
+    _state_dir(project, create=True)
+    _write_json(_state_dir(project) / "session-checks.json", result)
+    return result
+

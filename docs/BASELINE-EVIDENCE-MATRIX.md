@@ -24,7 +24,7 @@ No document should present `fix/review-2` as released until it is pushed/merged.
 
 | Claim | Exact command | Evidence | Status |
 |---|---|---|---|
-| Unit/integration suite | `python -m unittest discover -s tests -v` | `artifacts/review2/final-suite-227.txt` - `Ran 227 tests ... OK` | local branch |
+| Unit/integration suite | `python -m unittest discover -s tests -v` | `artifacts/review2/final-suite-228.txt` - `Ran 228 tests ... OK` | local branch |
 | Focused review-2 regression | `python -m unittest tests.test_review2 -v` | 10 tests OK | local branch only |
 | Health chain | `python -m supervisor health --model qwen3:4b` | `artifacts/review2/health-after-ci.txt` - 8 OK + 1 SKIP (panel off) | local environment |
 | Real CLI run | `python -m supervisor run --project review2-e2e2` | `artifacts/review2/e2e2-run.txt`; commit `fe10d8d` | local temp project, not committed |

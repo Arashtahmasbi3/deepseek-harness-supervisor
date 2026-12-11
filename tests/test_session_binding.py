@@ -23,7 +23,8 @@ def _project(tmp: Path) -> SimpleNamespace:
     state.mkdir(parents=True)
     (project_dir / "config.json").write_text("{}", encoding="utf-8")
     (state / "state.json").write_text('{"project":"p","steps":{}}', encoding="utf-8")
-    return SimpleNamespace(name="p", dir=project_dir, workspace=workspace, state_dir=state)
+    return SimpleNamespace(name="p", dir=project_dir, workspace=workspace,
+                           state_dir=state, plan_path=project_dir / "plan.json")
 
 
 def _home(tmp: Path, session_id: str = "session-abc123") -> tuple[Path, Path]:
@@ -136,6 +137,28 @@ class TestSessionBinding(unittest.TestCase):
             projects_api.project_view("p", root=self.tmp)["correction_suggestion"]["step_id"],
             "s1",
         )
+
+    def test_bound_check_runs_against_session_workspace_and_feeds_suggestion(self):
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
+                             workspace=str(self.project.workspace))
+        plan = {
+            "steps": [{
+                "id": "s1", "title": "Check file", "instruction": "Create needed.txt",
+                "acceptance": ["needed.txt exists"],
+                "checks": [{"type": "file_exists", "name": "needed file",
+                            "path": "needed.txt"}],
+            }]
+        }
+        (self.project.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+        checked = session_binding.check_bound_session(self.project)
+        self.assertEqual(checked["workspace"], str(self.project.workspace.resolve()))
+        self.assertTrue(checked["failed"])
+        self.assertEqual(checked["failed"][0]["name"], "needed file")
+        suggestion = session_binding.suggest_correction(self.project)
+        self.assertTrue(suggestion["available"])
+        self.assertIn("needed file", suggestion["message"])
+        self.assertFalse(suggestion["write_allowed"])
+
 
 
 if __name__ == "__main__":

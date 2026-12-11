@@ -255,6 +255,7 @@ def project_view(name: str, root: Path | None = None) -> dict:
         "session": session,
         "session_binding": session.get("binding") or {},
         "correction_suggestion": session_binding.correction_suggestion_for_dir(project_dir),
+        "session_checks": _read_json(project_dir / "state" / "session-checks.json")[0],
         "state_tokens": state_tokens,
         "state_token_source": state_token_source,
         "token_delta": (

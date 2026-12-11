@@ -624,6 +624,14 @@ def cmd_session(args) -> int:
             else:
                 print(f"[suggest] {suggestion['reason']}")
             return 0
+        if args.session_command == "check":
+            result = session_binding.check_bound_session(project, step_id=args.step)
+            print(f"[check] session={result['session_id']} step={result['step_id']} "
+                  f"workspace={result['workspace']}")
+            for check in result["checks"]:
+                print(f"  [{'ok' if check.get('ok') else '!!'}] {check.get('name')}: "
+                      f"{check.get('detail')}")
+            return 0 if not result["failed"] else 2
         current = session_binding.status(project)
     except session_binding.SessionBindingError as exc:
         print(f"[session] {exc}")
@@ -1247,6 +1255,12 @@ def build_parser() -> argparse.ArgumentParser:
     session_suggest.add_argument("--project", required=True)
     session_suggest.add_argument("--json", action="store_true")
     session_suggest.set_defaults(func=cmd_session)
+    session_check = session_sub.add_parser(
+        "check", help="Ø§Ø¬Ø±Ø§ÛŒ checkÙ‡Ø§ÛŒ Ù…Ø³ØªÙ‚Ù„ Ø±ÙˆÛŒ workspace Ù…ØªØµÙ„ Ø¨Ù‡ Session (read-only)"
+    )
+    session_check.add_argument("--project", required=True)
+    session_check.add_argument("--step", default="")
+    session_check.set_defaults(func=cmd_session)
 
     web_cmd = sub.add_parser("web", help="اجرای رابط هارنس در مرورگر با URL توکن‌دار")
     web_cmd.add_argument("--port", type=int, default=3080)

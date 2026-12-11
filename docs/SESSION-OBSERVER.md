@@ -75,6 +75,35 @@ Real failing check used for this slice:
 The panel API now exposes `correction_suggestion`; the panel renders
 `Observer` and `Correction` rows from it.
 
+## Independent check + real correction loop
+
+```powershell
+python -m supervisor session check --project observer-final
+python -m supervisor session suggest --project observer-final
+```
+
+`session check` runs the plan checks against the **bound DSH workspace** and
+writes `state/session-checks.json`. It does not change the workspace or Session.
+
+Real loop on Windows:
+
+1. `session check` failed: `UI-GOAL present: ui-goal.txt missing`.
+2. `session suggest` produced a proposal with the failed check and command.
+3. The user sent the correction in the **same DSH UI Session**:
+   `Create ui-goal.txt containing exactly UI-GOAL. Do not modify any other files.`
+4. `session observe --once` saw the new turn: **12 messages**, 48/48 frames,
+   0 failed.
+5. `session check` re-ran independently: `pattern 'UI-GOAL' found` → **PASS**.
+
+Evidence:
+
+- `artifacts/review2/observer-e2e/check-before-fail.json`
+- `artifacts/review2/observer-e2e/suggestion-before.txt`
+- `artifacts/review2/observer-e2e/observer-after.json`
+- `artifacts/review2/observer-e2e/history-after.md`
+- `artifacts/review2/observer-e2e/check-after-fix.json`
+- `artifacts/review2/observer-e2e/dsh-web-correction.png`
+
 ## Safety properties
 
 - No DSH SDK process is started by `session bind` or `session observe`.
@@ -89,7 +118,7 @@ The panel API now exposes `correction_suggestion`; the panel renders
 
 ```text
 python -m unittest tests.test_session_binding -v
-Ran 6 tests ... OK
+Ran 7 tests ... OK
 ```
 
 Coverage:
