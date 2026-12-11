@@ -104,6 +104,20 @@ Evidence:
 - `artifacts/review2/observer-e2e/check-after-fix.json`
 - `artifacts/review2/observer-e2e/dsh-web-correction.png`
 
+## Restart and DSH-off behavior
+
+- Stopped DSH Web UI; `session status` and `session observe --once` still work
+  from the persisted transcript (no hang, no error).
+- Started the companion panel on `8772`, queried `/api/projects`, stopped it,
+  started it again on `8773`: both returned HTTP 200 with the same
+  `session-ac18...` binding and 12 messages.
+- `session status` exposes `observer_age_s` and `stale` (threshold 600s).
+
+Evidence:
+
+- `artifacts/review2/observer-restart-disconnect.json`
+- `artifacts/review2/observer-disconnect-status.json`
+
 ## Safety properties
 
 - No DSH SDK process is started by `session bind` or `session observe`.
@@ -118,7 +132,7 @@ Evidence:
 
 ```text
 python -m unittest tests.test_session_binding -v
-Ran 7 tests ... OK
+Ran 8 tests ... OK
 ```
 
 Coverage:

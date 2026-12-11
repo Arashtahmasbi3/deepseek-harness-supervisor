@@ -138,6 +138,19 @@ class TestSessionBinding(unittest.TestCase):
             "s1",
         )
 
+    def test_status_marks_old_observation_stale(self):
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
+                             workspace=str(self.project.workspace))
+        (self.project.state_dir / "session-observer.json").write_text(
+            json.dumps({"observed_at": "2000-01-01T00:00:00+00:00",
+                        "messages": 2, "last_error": ""}),
+            encoding="utf-8",
+        )
+        status = session_binding.status(self.project)
+        self.assertTrue(status["bound"])
+        self.assertTrue(status["stale"])
+        self.assertGreater(status["observer_age_s"], 600)
+
     def test_bound_check_runs_against_session_workspace_and_feeds_suggestion(self):
         session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
                              workspace=str(self.project.workspace))

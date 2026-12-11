@@ -44,6 +44,8 @@ def _empty_status() -> dict:
         "profile": "",
         "bound_at": "",
         "observed_at": "",
+        "observer_age_s": None,
+        "stale": False,
         "last_error": "",
         "fingerprint": {},
         "messages": 0,
@@ -185,6 +187,16 @@ def load(project) -> dict:
     return value
 
 
+def _age_seconds(timestamp: str) -> float | None:
+    if not timestamp:
+        return None
+    try:
+        value = datetime.fromisoformat(str(timestamp))
+        return max(0.0, (datetime.now().astimezone() - value.astimezone()).total_seconds())
+    except (TypeError, ValueError):
+        return None
+
+
 def status(project) -> dict:
     result = _empty_status()
     try:
@@ -193,6 +205,8 @@ def status(project) -> dict:
         result["last_error"] = str(exc)
         return result
     observed = _read_json(_observer_path(project))
+    observed_at = observed.get("observed_at", "")
+    age = _age_seconds(observed_at)
     result.update({
         "bound": True,
         "session_id": binding["session_id"],
@@ -202,7 +216,9 @@ def status(project) -> dict:
         "workspace_source": binding.get("workspace_source", ""),
         "profile": binding.get("profile", ""),
         "bound_at": binding.get("bound_at", ""),
-        "observed_at": observed.get("observed_at", ""),
+        "observed_at": observed_at,
+        "observer_age_s": round(age, 1) if age is not None else None,
+        "stale": bool(age is not None and age > 600),
         "last_error": observed.get("last_error", ""),
         "fingerprint": observed.get("fingerprint") or {},
         "messages": int(observed.get("messages") or 0),

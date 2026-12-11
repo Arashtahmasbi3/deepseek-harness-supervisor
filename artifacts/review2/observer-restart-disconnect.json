@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-11T23:28:00+03:30",
+  "platform": "Windows",
+  "dsh_ui_running": false,
+  "project": "observer-final",
+  "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+  "first_panel": {
+    "port": 8772,
+    "http_status": 200,
+    "bound": true,
+    "messages": 12
+  },
+  "after_restart": {
+    "port": 8773,
+    "http_status": 200,
+    "bound": true,
+    "messages": 12
+  },
+  "observe_with_dsh_off": {
+    "ok": true,
+    "messages": 12,
+    "error": ""
+  },
+  "stale_threshold_seconds": 600,
+  "result": "Panel restarted without losing binding/observation metadata; observer remains read-only while DSH UI is stopped."
+}

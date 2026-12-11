@@ -42,7 +42,7 @@ Project: `acceptance-final` (new, mode `dsh`, judge `qwen3:4b`)
 
 | Gate | Result |
 |---|---|
-| Local suite | **228 tests OK** (`artifacts/review2/final-suite-228.txt`) |
+| Local suite | **229 tests OK** (`artifacts/review2/final-suite-229.txt`) |
 | Health | **8 OK + 1 SKIP** (`panel not running`; chain healthy) |
 | Ubuntu CI | **PASS** |
 | Windows CI | **PASS** — run `48705974896` @ `2e4ab63` |
