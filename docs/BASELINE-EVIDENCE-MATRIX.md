@@ -2,7 +2,7 @@
 
 **Generated:** 2026-12-11  
 **Remote source of truth:** `origin/main` @ `f4b8a0c116c9524dcf505158efe412ca75b6a713`  
-**Local review branch:** `fix/review-2` @ `c7014e9` - **pushed to `origin/fix/review-2`; not merged**  
+**Local review branch:** `fix/review-2` @ `2e4ab63` - **pushed to `origin/fix/review-2`; not merged**  
 **Rule:** until `fix/review-2` is reviewed and merged, claims tied to its code are branch evidence, not released `main`.
 
 ---
@@ -33,7 +33,7 @@ No document should present `fix/review-2` as released until it is pushed/merged.
 | Integration audit | see `docs/INTEGRATION-AUDIT-2026-12-09.md` | raw NDJSON under `artifacts/integration-audit/` | DSH `0.2.2-rc.5` |
 | Web UI final QA | `artifacts/final-qa/audit.js` etc. | `docs/FINAL-QA-AUDIT-REPORT.md` | **Conditional Pass**, not full |
 | Release/publish guard | `tests/test_security_release.py` + `tests/test_review2.py` | tests OK | local branch only |
-| Windows CI | GitHub Actions matrix | `.github/workflows/ci.yml`; run `48705267245` | **Ubuntu PASS; Windows PASS** |
+| Windows CI | GitHub Actions matrix | `.github/workflows/ci.yml`; run `48705974896` | **Ubuntu PASS; Windows PASS** |
 
 ---
 

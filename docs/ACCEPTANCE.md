@@ -45,7 +45,7 @@ Project: `acceptance-final` (new, mode `dsh`, judge `qwen3:4b`)
 | Local suite | **221 tests OK** (`artifacts/review2/final-suite-221.txt`) |
 | Health | **8 OK + 1 SKIP** (`panel not running`; chain healthy) |
 | Ubuntu CI | **PASS** |
-| Windows CI | **PASS** — run `48705267245` @ `c7014e9` |
+| Windows CI | **PASS** — run `48705974896` @ `2e4ab63` |
 | Remote branch | `fix/review-2` (not merged; `main` @ `f4b8a0c`) |
 
 ## Overall acceptance
