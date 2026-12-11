@@ -8,9 +8,10 @@
     "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
     "dsh_home": "C:\\Users\\Arash\\.dsh",
     "session_dir": "C:\\Users\\Arash\\.dsh\\sessions\\--C-Users-Arash-Desktop-ollama~0020otumasion--\\session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
-    "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\observer-final\\workspace",
+    "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion",
+    "workspace_source": "session",
     "profile": "web",
-    "bound_at": "2026-12-11T22:56:32+03:30",
+    "bound_at": "2026-12-11T23:11:27+03:30",
     "observed_at": "2026-12-11T22:56:33+03:30",
     "last_error": "",
     "fingerprint": {

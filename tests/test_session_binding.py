@@ -43,6 +43,7 @@ class TestSessionBinding(unittest.TestCase):
     def test_bind_is_explicit_read_only_observer(self):
         binding = session_binding.bind(
             self.project, "session-abc123", dsh_home=str(self.home),
+            workspace=str(self.project.workspace),
         )
         self.assertEqual(binding["session_id"], "session-abc123")
         self.assertEqual(binding["mode"], "observer")
@@ -61,8 +62,19 @@ class TestSessionBinding(unittest.TestCase):
         with self.assertRaises(session_binding.SessionBindingError):
             session_binding.bind(self.project, "../escape", dsh_home=str(self.home))
 
+    def test_bind_rejects_workspace_that_does_not_match_session_cwd(self):
+        other = self.tmp / "other-workspace"
+        other.mkdir()
+        with mock.patch.object(session_binding, "_session_cwd", return_value=str(other)):
+            with self.assertRaises(session_binding.SessionBindingError):
+                session_binding.bind(
+                    self.project, "session-abc123", dsh_home=str(self.home),
+                    workspace=str(self.project.workspace),
+                )
+
     def test_observe_reads_transcript_without_dsh_adapter(self):
-        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home))
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
+                             workspace=str(self.project.workspace))
         with mock.patch.object(session_binding.importer, "decompress", return_value={"frames": 1}) as dec, \
              mock.patch.object(session_binding.importer, "extract", return_value=[{"role": "user", "text": "hi"}]) as ext, \
              mock.patch.object(session_binding.importer, "import_into", return_value={"messages": 1}) as imp, \
@@ -78,7 +90,8 @@ class TestSessionBinding(unittest.TestCase):
         adapter_start.assert_not_called()
 
     def test_project_view_uses_bound_session_when_state_has_none(self):
-        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home))
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
+                             workspace=str(self.project.workspace))
         with mock.patch.object(projects_api.dsh_usage, "read_usage_ex",
                                return_value={"available": False, "error": "no usage"}):
             view = projects_api.project_view("p", root=self.tmp)
@@ -88,7 +101,8 @@ class TestSessionBinding(unittest.TestCase):
         self.assertEqual(view["session"]["binding"]["session_id"], "session-abc123")
 
     def test_correction_suggestion_is_read_only_and_actionable(self):
-        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home))
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
+                             workspace=str(self.project.workspace))
         state = {
             "project": "p",
             "steps": {

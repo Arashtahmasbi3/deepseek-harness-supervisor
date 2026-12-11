@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
@@ -38,6 +39,7 @@ def _empty_status() -> dict:
         "dsh_home": "",
         "session_dir": "",
         "workspace": "",
+        "workspace_source": "",
         "profile": "",
         "bound_at": "",
         "observed_at": "",
@@ -89,6 +91,29 @@ def _resolve_home(dsh_home: str | None) -> Path:
     return home.expanduser().resolve()
 
 
+def _session_cwd(session_dir: Path) -> str:
+    """Read the Session's actual cwd from its first persisted record."""
+    tmp = Path(tempfile.mkdtemp(prefix="dsh-session-cwd-")) / "export.jsonl"
+    try:
+        importer.decompress(session_dir, tmp)
+        with tmp.open("r", encoding="utf-8", errors="replace") as handle:
+            first = handle.readline().strip()
+        if first.startswith("{"):
+            value = json.loads(first)
+            cwd = value.get("cwd")
+            if isinstance(cwd, str) and cwd:
+                return str(Path(cwd).expanduser().resolve())
+    except (Exception, SystemExit):  # noqa: BLE001 - private format; caller may pass --workspace
+        pass
+    finally:
+        try:
+            tmp.unlink()
+            tmp.parent.rmdir()
+        except OSError:
+            pass
+    return ""
+
+
 def bind(project, session_id: str, *, dsh_home: str | None = None,
          workspace: str | None = None, profile: str = "web") -> dict:
     """Bind explicitly; this is metadata only and does not touch the Session."""
@@ -104,7 +129,19 @@ def bind(project, session_id: str, *, dsh_home: str | None = None,
     logs = sorted(session_dir.glob("*.zstd"))
     if not logs:
         raise SessionBindingError(f"session has no readable transcript: {session_dir}")
-    target_workspace = Path(workspace or getattr(project, "workspace", "")).expanduser()
+    actual_workspace = _session_cwd(Path(session_dir))
+    if not workspace and not actual_workspace:
+        raise SessionBindingError(
+            "cannot determine Session workspace; pass --workspace explicitly"
+        )
+    if workspace and actual_workspace:
+        requested = Path(workspace).expanduser().resolve()
+        if requested != Path(actual_workspace):
+            raise SessionBindingError(
+                f"workspace does not match Session cwd: {requested} != {actual_workspace}"
+            )
+    target_workspace = Path(workspace or actual_workspace or
+                            getattr(project, "workspace", "")).expanduser()
     if not target_workspace.is_dir():
         raise SessionBindingError(f"workspace not found: {target_workspace}")
     payload = {
@@ -115,6 +152,7 @@ def bind(project, session_id: str, *, dsh_home: str | None = None,
         "dsh_home": str(home),
         "session_dir": str(Path(session_dir).resolve()),
         "workspace": str(target_workspace.resolve()),
+        "workspace_source": "session" if actual_workspace else "project-fallback",
         "profile": str(profile or "web"),
         "bound_at": _now(),
     }
@@ -160,6 +198,7 @@ def status(project) -> dict:
         "dsh_home": binding.get("dsh_home", ""),
         "session_dir": binding.get("session_dir", ""),
         "workspace": binding.get("workspace", ""),
+        "workspace_source": binding.get("workspace_source", ""),
         "profile": binding.get("profile", ""),
         "bound_at": binding.get("bound_at", ""),
         "observed_at": observed.get("observed_at", ""),
