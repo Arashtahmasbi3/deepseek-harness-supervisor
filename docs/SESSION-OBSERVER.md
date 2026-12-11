@@ -132,7 +132,7 @@ Evidence:
 
 ```text
 python -m unittest tests.test_session_binding -v
-Ran 8 tests ... OK
+Ran 9 tests ... OK
 ```
 
 Coverage:
@@ -166,6 +166,21 @@ The Supervisor observed only the bound dedicated workspace and did not write to
 DSH, but the DSH-side sandbox/workspace-root behavior needs a product-boundary
 decision. Do not treat the dedicated folder alone as a guarantee that DSH cannot
 touch sibling Supervisor files.
+
+## Workspace confinement
+
+`session bind` and `load()` now require the bound workspace to be **inside the
+Supervisor project directory**. This prevents accidentally binding the repository
+root or another unrelated workspace. A legacy binding pointing outside the
+project is reported as an error instead of being used.
+
+```text
+Session workspace must be:
+projects/<project>/...
+```
+
+The DSH UI must select that project workspace explicitly. Process cwd or a
+one-off `dsh web` launch is not sufficient.
 
 ## Known workspace boundary
 

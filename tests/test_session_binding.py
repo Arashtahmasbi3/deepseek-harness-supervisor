@@ -73,6 +73,16 @@ class TestSessionBinding(unittest.TestCase):
                     workspace=str(self.project.workspace),
                 )
 
+    def test_bind_rejects_workspace_outside_project_even_if_it_matches_cwd(self):
+        outside = self.tmp / "outside-workspace"
+        outside.mkdir()
+        with mock.patch.object(session_binding, "_session_cwd", return_value=str(outside)):
+            with self.assertRaisesRegex(session_binding.SessionBindingError, "inside the project"):
+                session_binding.bind(
+                    self.project, "session-abc123", dsh_home=str(self.home),
+                    workspace=str(outside),
+                )
+
     def test_observe_reads_transcript_without_dsh_adapter(self):
         session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
                              workspace=str(self.project.workspace))

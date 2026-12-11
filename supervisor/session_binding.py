@@ -147,6 +147,13 @@ def bind(project, session_id: str, *, dsh_home: str | None = None,
                             getattr(project, "workspace", "")).expanduser()
     if not target_workspace.is_dir():
         raise SessionBindingError(f"workspace not found: {target_workspace}")
+    project_root = Path(project.dir).resolve()
+    try:
+        target_workspace.resolve().relative_to(project_root)
+    except ValueError as exc:
+        raise SessionBindingError(
+            f"workspace must stay inside the project directory: {target_workspace}"
+        ) from exc
     payload = {
         "version": 1,
         "mode": "observer",
@@ -184,6 +191,13 @@ def load(project) -> dict:
     session_dir = Path(str(value.get("session_dir") or ""))
     if not session_dir.is_dir():
         raise SessionBindingError(f"bound session directory is missing: {session_dir}")
+    workspace = Path(str(value.get("workspace") or ""))
+    try:
+        workspace.resolve().relative_to(Path(project.dir).resolve())
+    except ValueError as exc:
+        raise SessionBindingError(
+            f"bound workspace escapes the project directory: {workspace}"
+        ) from exc
     return value
 
 
