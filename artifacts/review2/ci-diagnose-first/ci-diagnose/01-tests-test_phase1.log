@@ -1,0 +1,109 @@
+module=tests.test_phase1
+parent_pid=2060
+started=2026-12-11T01:05:32+0000
+test_commit_failure_is_not_a_pass_in_loop (tests.test_phase1.TestAttemptSemantics) ... ok
+test_judge_outage_does_not_consume_producer_and_review_reuses_evidence (tests.test_phase1.TestAttemptSemantics) ... ok
+test_stale_session_is_detected_and_recovered (tests.test_phase1.TestAttemptSemantics) ... ok
+test_unknown_session_event_is_typed (tests.test_phase1.TestAttemptSemantics) ... ok
+test_build_refuses_uncovered_plan (tests.test_phase1.TestPlanAndState) ... ok
+test_duplicate_ids_and_dependency_cycle_are_invalid (tests.test_phase1.TestPlanAndState) ... ok
+test_invalid_plan_does_not_overwrite_existing_file (tests.test_phase1.TestPlanAndState) ... ok
+test_removed_step_is_archived_not_counted_as_blocked (tests.test_phase1.TestPlanAndState) ... ok
+test_boot_does_not_touch_external_host (tests.test_phase1.TestProcessRegistry) ... ok
+C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\subprocess.py:1072: ResourceWarning: subprocess 3160 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_boot_opt_in_starts_scheduler (tests.test_phase1.TestProcessRegistry) ... ok
+test_leftovers_from_previous_run_are_detected (tests.test_phase1.TestProcessRegistry) ... ok
+C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\subprocess.py:1072: ResourceWarning: subprocess 1276 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_only_registered_process_is_terminated (tests.test_phase1.TestProcessRegistry) ... ok
+C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\subprocess.py:1072: ResourceWarning: subprocess 10092 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_stale_pidfile_does_not_kill_unowned_process (tests.test_phase1.TestProcessRegistry) ... ok
+C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\subprocess.py:1072: ResourceWarning: subprocess 7736 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_cross_process_rejection_and_dead_owner_recovery (tests.test_phase1.TestProjectLock) ... ERROR
+test_events_are_recorded (tests.test_phase1.TestProjectLock) ... ok
+test_independent_projects_can_hold_locks_at_once (tests.test_phase1.TestProjectLock) ... ok
+test_release_by_non_owner_is_refused (tests.test_phase1.TestProjectLock) ... ok
+test_second_owner_is_rejected_and_release_allows_reacquire (tests.test_phase1.TestProjectLock) ... Traceback (most recent call last):
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\__main__.py", line 18, in <module>
+    main(module=None)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\main.py", line 101, in __init__
+    self.runTests()
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\main.py", line 271, in runTests
+    self.result = testRunner.run(self.test)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\runner.py", line 184, in run
+    test(result)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\suite.py", line 122, in run
+    test(result)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\suite.py", line 122, in run
+    test(result)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\suite.py", line 122, in run
+    test(result)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\case.py", line 650, in __call__
+    return self.run(*args, **kwds)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\case.py", line 591, in run
+    self._callTestMethod(testMethod)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\unittest\case.py", line 549, in _callTestMethod
+    method()
+  File "D:\a\deepseek-harness-supervisor\deepseek-harness-supervisor\tests\test_phase1.py", line 110, in test_second_owner_is_rejected_and_release_allows_reacquire
+    h2 = self.manager.acquire(p, mode="test")
+  File "D:\a\deepseek-harness-supervisor\deepseek-harness-supervisor\supervisor\locks.py", line 261, in acquire
+    handle._thread.start()
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\threading.py", line 940, in start
+    self._started.wait()
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\threading.py", line 607, in wait
+    signaled = self._cond.wait(timeout)
+  File "C:\hostedtoolcache\windows\Python\3.10.11\x64\lib\threading.py", line 320, in wait
+    waiter.acquire()
+KeyboardInterrupt
+  drafting plan with DeepSeek ...
+==========================================================
+  boot: Ollama + guard + observer + sync + panel + browser UI
+==========================================================
+[1/8] external DeepSeek Harness hosts are left untouched.
+  note: kill-all was removed; only supervisor-owned processes are managed.
+  no leftover supervisor-owned process
+[2/8] checking the local judge (model qwen3:4b) ...
+  ollama: ready
+[3/8] starting the guard (auto-restart; pause with logs/guard.pause) ...
+  skipped (--no-guard)
+[4/8] starting sync watcher ...
+[5/8] starting the project observer (watch) ...
+  skipped (--no-watch)
+  scheduler: off (opt-in via --scheduler)
+[6/8] starting the token proxy (http://127.0.0.1:11435) ...
+[7/8] starting the Ollama activity panel (http://127.0.0.1:8771/) ...
+[8/8] starting the web host and opening both panels in the browser ...
+==========================================================
+  boot: Ollama + guard + observer + sync + panel + browser UI
+==========================================================
+[1/8] external DeepSeek Harness hosts are left untouched.
+  note: kill-all was removed; only supervisor-owned processes are managed.
+  no leftover supervisor-owned process
+[2/8] checking the local judge (model qwen3:4b) ...
+  ollama: ready
+[3/8] starting the guard (auto-restart; pause with logs/guard.pause) ...
+  skipped (--no-guard)
+[4/8] starting sync watcher ...
+[5/8] starting the project observer (watch) ...
+  skipped (--no-watch)
+  starting the opt-in scheduler (executes queued projects) ...
+[6/8] starting the token proxy (http://127.0.0.1:11435) ...
+[7/8] starting the Ollama activity panel (http://127.0.0.1:8771/) ...
+[8/8] starting the web host and opening both panels in the browser ...

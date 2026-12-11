@@ -1,0 +1,41 @@
+[
+  {
+    "phase": "start",
+    "pid": 2060,
+    "platform": "win32",
+    "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+    "cwd": "D:\\a\\deepseek-harness-supervisor\\deepseek-harness-supervisor",
+    "ci": "true",
+    "runner_os": "Windows"
+  },
+  {
+    "module": "tests.test_scheduler",
+    "started_at": "2026-12-11T01:05:32+0000",
+    "pid": 2752,
+    "returncode": 3221225786,
+    "seconds": 0.66,
+    "parent_interrupted": true,
+    "error": "Traceback (most recent call last):\n  File \"D:\\a\\deepseek-harness-supervisor\\deepseek-harness-supervisor\\tools\\ci_diagnose.py\", line 80, in main\n    record[\"returncode\"] = proc.wait(timeout=600)\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.10.11\\x64\\lib\\subprocess.py\", line 1209, in wait\n    return self._wait(timeout=timeout)\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.10.11\\x64\\lib\\subprocess.py\", line 1506, in _wait\n    result = _winapi.WaitForSingleObject(self._handle,\nKeyboardInterrupt\n",
+    "log": "D:\\a\\deepseek-harness-supervisor\\deepseek-harness-supervisor\\artifacts\\ci-diagnose\\00-tests-test_scheduler.log"
+  },
+  {
+    "module": "tests.test_phase1",
+    "started_at": "2026-12-11T01:05:32+0000",
+    "pid": 9824,
+    "returncode": 3221225786,
+    "seconds": 1.23,
+    "parent_interrupted": true,
+    "error": "Traceback (most recent call last):\n  File \"D:\\a\\deepseek-harness-supervisor\\deepseek-harness-supervisor\\tools\\ci_diagnose.py\", line 80, in main\n    record[\"returncode\"] = proc.wait(timeout=600)\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.10.11\\x64\\lib\\subprocess.py\", line 1209, in wait\n    return self._wait(timeout=timeout)\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.10.11\\x64\\lib\\subprocess.py\", line 1506, in _wait\n    result = _winapi.WaitForSingleObject(self._handle,\nKeyboardInterrupt\n",
+    "log": "D:\\a\\deepseek-harness-supervisor\\deepseek-harness-supervisor\\artifacts\\ci-diagnose\\01-tests-test_phase1.log"
+  },
+  {
+    "module": "tests.test_projects_api",
+    "started_at": "2026-12-11T01:05:33+0000",
+    "pid": 4516,
+    "returncode": 3221225786,
+    "seconds": 3.54,
+    "parent_interrupted": true,
+    "error": "Traceback (most recent call last):\n  File \"D:\\a\\deepseek-harness-supervisor\\deepseek-harness-supervisor\\tools\\ci_diagnose.py\", line 80, in main\n    record[\"returncode\"] = proc.wait(timeout=600)\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.10.11\\x64\\lib\\subprocess.py\", line 1209, in wait\n    return self._wait(timeout=timeout)\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.10.11\\x64\\lib\\subprocess.py\", line 1506, in _wait\n    result = _winapi.WaitForSingleObject(self._handle,\nKeyboardInterrupt\n",
+    "log": "D:\\a\\deepseek-harness-supervisor\\deepseek-harness-supervisor\\artifacts\\ci-diagnose\\02-tests-test_projects_api.log"
+  }
+]
