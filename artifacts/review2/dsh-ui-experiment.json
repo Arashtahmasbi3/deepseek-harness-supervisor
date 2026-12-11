@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-11T20:22:00+03:30",
+  "platform": "Windows",
+  "dsh_ui": {
+    "command": "dsh web --host 127.0.0.1 --port 8788 --no-open",
+    "url": "http://127.0.0.1:8788/?token=<redacted>",
+    "workspace": "ollama otumasion",
+    "goal": "Create ui-goal.txt containing exactly UI-GOAL. Do not modify any other file.",
+    "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+    "result": "UI-GOAL",
+    "result_file": "ui-goal.txt",
+    "title": "Create ui-goal.txt file — DeepSeek Harness"
+  },
+  "supervisor": {
+    "panel": "http://127.0.0.1:8771/",
+    "project": "acceptance-final",
+    "state": "done",
+    "session_id": "session-2d89444b-ae79-4697-b225-213318171665",
+    "last_commit": "3d010f3",
+    "imported_ui_chat": {
+      "session_id": "session-ac18b951-f90e-4cd5-9e14-dd960bf8e31f",
+      "messages": 4,
+      "mode": "one-way import; not a live producer session"
+    }
+  },
+  "same_ui": false,
+  "same_session": false,
+  "user_experience": {
+    "goal_entered_in_dsh_ui": true,
+    "supervisor_sees_goal": false,
+    "supervisor_live_view_same_ui": false,
+    "same_session_correction": false,
+    "resume_from_same_ui": false,
+    "interfaces_switched": [
+      "DSH Web UI (8788)",
+      "Supervisor panel/live UI (8771)",
+      "Supervisor CLI/project state"
+    ]
+  },
+  "conclusion": "The user is forced to switch interfaces and sessions. The current bridge is one-way import-chat, not a shared DSH session. This is the next product gap to fix before claiming the vertical DSH experience.",
+  "evidence": [
+    "artifacts/review2/dsh-web-initial.png",
+    "artifacts/review2/dsh-web-goal.png",
+    "artifacts/review2/dsh_ui_goal.js",
+    "artifacts/review2/dsh-web-start.log",
+    "projects/acceptance-final/chat.json"
+  ]
+}
