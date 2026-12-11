@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "session_id": "session-d5dfcab2-cb60-4353-90ed-14935f26cd13",
+  "observed_at": "2026-12-11T23:41:42+03:30",
+  "fingerprint": {
+    "file": "session.v4.jsonl.zstd",
+    "size": 39211,
+    "mtime": 1797019895
+  },
+  "messages": 5,
+  "last_error": "",
+  "decode": {
+    "bytesIn": 39211,
+    "frames": 49,
+    "decoded": 49,
+    "failed": 0,
+    "bytesOut": 106597
+  }
+}

@@ -142,6 +142,31 @@ Coverage:
 - observe path calls transcript/import functions and never the DSH adapter;
 - panel view uses the binding when runner state has no session.
 
+## Dedicated-workspace check
+
+A dedicated DSH workspace was selected explicitly (its entry was added to DSH
+workspace storage for the test; the storage was restored afterwards):
+
+| Item | Value |
+|---|---|
+| Workspace | `projects/observer-dedicated/workspace` |
+| Session | `session-d5dfcab2-cb60-4353-90ed-14935f26cd13` |
+| Binding workspace source | `session` |
+| First check | `dedicated marker` — PASS |
+| Correction loop | file removed → FAIL → suggestion → UI correction → 5 messages → PASS |
+
+Evidence:
+
+- `artifacts/review2/observer-dedicated-e2e/`
+- `artifacts/review2/observer-dedicated-e2e/dsh-dedicated-correction.png`
+
+**Safety observation:** the DSH UI agent still reported editing a binary outside
+the selected dedicated workspace (`../../../artifacts/review2/dsh-dedicated.png`).
+The Supervisor observed only the bound dedicated workspace and did not write to
+DSH, but the DSH-side sandbox/workspace-root behavior needs a product-boundary
+decision. Do not treat the dedicated folder alone as a guarantee that DSH cannot
+touch sibling Supervisor files.
+
 ## Known workspace boundary
 
 `dsh web` was started with cwd set to

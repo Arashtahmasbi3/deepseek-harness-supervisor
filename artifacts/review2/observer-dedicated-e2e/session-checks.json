@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "write_allowed": false,
+  "session_id": "session-d5dfcab2-cb60-4353-90ed-14935f26cd13",
+  "step_id": "s1",
+  "step_title": "Verify dedicated artifact",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\observer-dedicated\\workspace",
+  "checks": [
+    {
+      "name": "dedicated marker",
+      "ok": true,
+      "detail": "pattern 'DEDICATED-OK' found in dedicated.txt"
+    }
+  ],
+  "failed": [],
+  "checked_at": "2026-12-11T23:41:43+03:30"
+}

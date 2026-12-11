@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "session_id": "session-d5dfcab2-cb60-4353-90ed-14935f26cd13",
+  "dsh_home": "C:\\Users\\Arash\\.dsh",
+  "session_dir": "C:\\Users\\Arash\\.dsh\\sessions\\--C-Users-Arash-Desktop-ollama~0020otumasion-projects-observer-dedicated-workspace--\\session-d5dfcab2-cb60-4353-90ed-14935f26cd13",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\observer-dedicated\\workspace",
+  "workspace_source": "session",
+  "profile": "web",
+  "bound_at": "2026-12-11T23:40:32+03:30"
+}
