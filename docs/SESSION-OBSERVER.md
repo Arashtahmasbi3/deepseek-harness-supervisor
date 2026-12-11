@@ -176,7 +176,7 @@ copied into the repository or evidence.
 
 ```text
 python -m unittest tests.test_session_binding -v
-Ran 10 tests ... OK
+Ran 11 tests ... OK
 ```
 
 Coverage:

@@ -41,6 +41,14 @@ class TestSessionBinding(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="session-bind-"))
         self.project = _project(self.tmp)
         self.home, self.session = _home(self.tmp)
+        self.cwd_patch = mock.patch.object(
+            session_binding, "_session_cwd",
+            return_value=str(self.project.workspace),
+        )
+        self.cwd_patch.start()
+
+    def tearDown(self):
+        self.cwd_patch.stop()
 
     def test_bind_is_explicit_read_only_observer(self):
         binding = session_binding.bind(
@@ -78,7 +86,7 @@ class TestSessionBinding(unittest.TestCase):
         outside = self.tmp / "outside-workspace"
         outside.mkdir()
         with mock.patch.object(session_binding, "_session_cwd", return_value=str(outside)):
-            with self.assertRaisesRegex(session_binding.SessionBindingError, "inside the project"):
+            with self.assertRaises(session_binding.SessionBindingError):
                 session_binding.bind(
                     self.project, "session-abc123", dsh_home=str(self.home),
                     workspace=str(outside),
@@ -122,6 +130,18 @@ class TestSessionBinding(unittest.TestCase):
         self.assertLess(elapsed, 5.0)
         self.assertTrue(result["failed"])
         self.assertIn("timeout", result["failed"][0]["detail"].lower())
+
+    def test_observe_rejects_session_workspace_change(self):
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
+                             workspace=str(self.project.workspace))
+        other = self.tmp / "other-workspace"
+        other.mkdir()
+        with mock.patch.object(session_binding, "_session_cwd", return_value=str(other)):
+            result = session_binding.observe_once(self.project)
+            with self.assertRaisesRegex(session_binding.SessionBindingError, "workspace changed"):
+                session_binding.check_bound_session(self.project)
+        self.assertIn("workspace changed", result["last_error"])
+        self.assertEqual(result["messages"], 0)
 
     def test_project_view_uses_bound_session_when_state_has_none(self):
         session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),

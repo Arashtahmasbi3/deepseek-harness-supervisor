@@ -118,9 +118,20 @@ def _session_cwd(session_dir: Path) -> str:
     return ""
 
 
+def _same_dir(left: Path | str, right: Path | str) -> bool:
+    a = Path(left).expanduser().resolve()
+    b = Path(right).expanduser().resolve()
+    if a == b:
+        return True
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
 def bind(project, session_id: str, *, dsh_home: str | None = None,
          workspace: str | None = None, profile: str = "web") -> dict:
-    """Bind explicitly; this is metadata only and does not touch the Session."""
+    """Bind only when the Session cwd is the project workspace."""
     sid = _validate_session_id(session_id)
     home = _resolve_home(dsh_home)
     sessions = home / "sessions"
@@ -134,33 +145,29 @@ def bind(project, session_id: str, *, dsh_home: str | None = None,
     if not logs:
         raise SessionBindingError(f"session has no readable transcript: {session_dir}")
     actual_workspace = _session_cwd(Path(session_dir))
-    if not workspace and not actual_workspace:
+    if not actual_workspace:
         raise SessionBindingError(
-            "cannot determine Session workspace; pass --workspace explicitly"
+            "cannot determine Session workspace from its transcript; "
+            "open the Session in the project workspace"
         )
-    if workspace and actual_workspace:
-        requested = Path(workspace).expanduser().resolve()
-        actual = Path(actual_workspace).expanduser().resolve()
-        same = requested == actual
-        if not same:
-            try:
-                same = os.path.samefile(requested, actual)
-            except OSError:
-                same = False
-        if not same:
-            raise SessionBindingError(
-                f"workspace does not match Session cwd: {requested} != {actual}"
-            )
-    target_workspace = Path(workspace or actual_workspace or
-                            getattr(project, "workspace", "")).expanduser()
-    if not target_workspace.is_dir():
-        raise SessionBindingError(f"workspace not found: {target_workspace}")
+    project_workspace = Path(project.workspace).expanduser().resolve()
+    if not _same_dir(actual_workspace, project_workspace):
+        raise SessionBindingError(
+            "Session workspace does not match project workspace: "
+            f"{actual_workspace} != {project_workspace}"
+        )
+    if workspace and not _same_dir(workspace, project_workspace):
+        raise SessionBindingError(
+            f"--workspace does not match project workspace: {workspace} != {project_workspace}"
+        )
+    if not project_workspace.is_dir():
+        raise SessionBindingError(f"workspace not found: {project_workspace}")
     project_root = Path(project.dir).resolve()
     try:
-        target_workspace.resolve().relative_to(project_root)
+        project_workspace.relative_to(project_root)
     except ValueError as exc:
         raise SessionBindingError(
-            f"workspace must stay inside the project directory: {target_workspace}"
+            f"workspace must stay inside the project directory: {project_workspace}"
         ) from exc
     payload = {
         "version": 1,
@@ -169,8 +176,8 @@ def bind(project, session_id: str, *, dsh_home: str | None = None,
         "session_id": sid,
         "dsh_home": str(home),
         "session_dir": str(Path(session_dir).resolve()),
-        "workspace": str(target_workspace.resolve()),
-        "workspace_source": "session" if actual_workspace else "project-fallback",
+        "workspace": str(project_workspace),
+        "workspace_source": "session",
         "profile": str(profile or "web"),
         "bound_at": _now(),
     }
@@ -271,6 +278,15 @@ def observe_once(project) -> dict:
         "messages": 0,
         "last_error": "",
     }
+    current_workspace = _session_cwd(session_dir)
+    if not current_workspace or not _same_dir(current_workspace, binding["workspace"]):
+        observed["last_error"] = (
+            "Session workspace changed or cannot be verified: "
+            f"{current_workspace or '<unknown>'} != {binding['workspace']}"
+        )
+        _state_dir(project, create=True)
+        _write_json(_observer_path(project), observed)
+        return observed
     try:
         stats = importer.decompress(session_dir, export_path)
         records = importer.extract(export_path)
@@ -426,6 +442,11 @@ def correction_suggestion_for_dir(project_dir: Path) -> dict:
 def check_bound_session(project, step_id: str = "") -> dict:
     """Run the plan's independent checks against the bound DSH workspace."""
     binding = load(project)
+    current_workspace = _session_cwd(Path(binding["session_dir"]))
+    if not current_workspace or not _same_dir(current_workspace, binding["workspace"]):
+        raise SessionBindingError(
+            "Session workspace changed or cannot be verified; refusing to run checks"
+        )
     _, steps = load_plan(project)
     step = next((item for item in steps if item.id == step_id), None) if step_id else (steps[0] if steps else None)
     if step is None:
