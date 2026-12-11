@@ -32,10 +32,6 @@ def _force_stop(proc) -> None:
         proc.kill()
     except OSError:
         pass
-    for _ in range(20):
-        if proc.poll() is not None:
-            return
-        time.sleep(0.05)
 
 
 def make_project(tmp: Path, *, git_enabled: bool = False) -> Project:
@@ -154,6 +150,7 @@ class TestProjectLock(unittest.TestCase):
             stderr=subprocess.DEVNULL,
             text=True,
             encoding="utf-8",
+            creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.name == "nt" else 0,
         )
         try:
             line = child.stdout.readline().strip() if child.stdout else ""
@@ -162,6 +159,7 @@ class TestProjectLock(unittest.TestCase):
                 self.manager.acquire(p, mode="test")
         finally:
             _force_stop(child)
+            child.wait(timeout=10)
             if child.stdout:
                 child.stdout.close()
         # Owned process is dead: the next acquire may reclaim after proving death.
