@@ -1,0 +1,451 @@
+﻿
+=== tests.test_acceptance ===
+test_code_step_needs_command_check (tests.test_acceptance.TestAcceptance) ... ok
+test_external_checks_are_hash_guarded (tests.test_acceptance.TestAcceptance) ... ok
+test_quality_gate_does_not_require_command_for_legacy_config (tests.test_acceptance.TestAcceptance) ... ok
+test_high_confidence_fail_needs_human (tests.test_acceptance.TestHumanVeto) ... ok
+test_low_confidence_or_disabled_does_not_veto (tests.test_acceptance.TestHumanVeto) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 5 tests in 0.091s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_agent ===
+test_cancel_and_recover (tests.test_agent.TestCommunicationLayer) ... ok
+test_dispatch_links_result_to_task_and_ack (tests.test_agent.TestCommunicationLayer) ... ok
+test_followup_uses_same_session_and_next_revision (tests.test_agent.TestCommunicationLayer) ... ok
+test_producer_selection_and_capabilities (tests.test_agent.TestCommunicationLayer) ... ok
+test_protocol_errors_do_not_create_messages (tests.test_agent.TestCommunicationLayer) ... ok
+test_ack_links_to_original (tests.test_agent.TestMessageProtocol) ... ok
+test_invalid_fields_are_rejected (tests.test_agent.TestMessageProtocol) ... ok
+test_valid_round_trip (tests.test_agent.TestMessageProtocol) ... ok
+test_persist_and_idempotent_enqueue (tests.test_agent.TestMessageQueue) ... ok
+test_retry_and_dead_letter (tests.test_agent.TestMessageQueue) ... ok
+test_survives_reopen (tests.test_agent.TestMessageQueue) ... ok
+test_capability_discovery (tests.test_agent.TestProducerRegistry) ... ok
+test_explicit_preference_wins (tests.test_agent.TestProducerRegistry) ... ok
+test_revision_sequence_persist (tests.test_agent.TestSessionManager) ... ok
+test_agent_executor_returns_correlated_result (tests.test_agent.TestSupervisorExecutorBridge) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 15 tests in 0.221s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_correction ===
+test_no_progress_escalates_to_human (tests.test_correction.TestClosedLoop) ... ok
+test_real_bug_is_fixed_and_accepted (tests.test_correction.TestClosedLoop) ... ok
+test_regression_orchestrator_is_attached_to_revision (tests.test_correction.TestClosedLoop) ... ok
+test_reviewer_rejection_creates_another_revision (tests.test_correction.TestClosedLoop) ... ok
+test_scope_violation_is_caught (tests.test_correction.TestClosedLoop) ... ok
+test_real_failure_is_detected_and_deduplicated (tests.test_correction.TestIssueDetection) ... ok
+test_scope_issue (tests.test_correction.TestIssueDetection) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 7 tests in 7.058s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_dsh_capabilities ===
+test_fixture_contains_initialize_status_and_assistant (tests.test_dsh_capabilities.TestDshFixtures) ... ok
+test_fixtures_have_no_obvious_secret (tests.test_dsh_capabilities.TestDshFixtures) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 2 tests in 0.004s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_health ===
+test_full_chain_with_mocks (tests.test_health.TestHealthRun) ... ok
+test_reads_fresh_event_from_panel (tests.test_health.TestPanelCheck) ... ok
+test_unreachable_panel_is_skipped (tests.test_health.TestPanelCheck) ... ok
+test_ok_ignores_skipped_but_not_failed (tests.test_health.TestReport) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 4 tests in 2.572s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_history ===
+test_empty_is_zero (tests.test_history.TestCost) ... ok
+test_estimate_cost (tests.test_history.TestCost) ... ok
+test_prune_removes_old_rows (tests.test_history.TestHistory) ... ok
+test_record_and_series (tests.test_history.TestHistory) ... ok
+test_subsecond_duplicate_is_ignored (tests.test_history.TestHistory) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 5 tests in 0.079s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_intake ===
+test_answer_creates_new_goal_version_and_resets_approval (tests.test_intake.TestGoalIntake) ... ok
+test_contradiction_marks_needs_clarification (tests.test_intake.TestGoalIntake) ... ok
+test_custom_analyzer_is_used (tests.test_intake.TestGoalIntake) ... ok
+test_natural_text_creates_mission_and_goal_version (tests.test_intake.TestGoalIntake) ... ok
+test_scheduler_refuses_unapproved_mission (tests.test_intake.TestGoalIntake) ... ok
+test_cycle_and_duplicate_are_rejected (tests.test_intake.TestPlanQualityGate) ... ok
+test_missing_acceptance_and_checks_are_rejected (tests.test_intake.TestPlanQualityGate) ... ok
+test_mission_requirement_must_be_covered (tests.test_intake.TestPlanQualityGate) ... ok
+test_normalise_keeps_planning_fields (tests.test_intake.TestPlanQualityGate) ... ok
+test_oversized_and_escaping_scope_are_rejected (tests.test_intake.TestPlanQualityGate) ... ok
+test_plan_gate_blocks_until_both_approvals (tests.test_intake.TestPlanQualityGate) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 11 tests in 0.975s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_live_e2e ===
+test_down_snapshot (tests.test_live_e2e.TestLiveHTTP) ... ok
+test_healthy_snapshot (tests.test_live_e2e.TestLiveHTTP) ... ok
+test_live_page_served (tests.test_live_e2e.TestLiveHTTP) ... ok
+test_missing_model_snapshot (tests.test_live_e2e.TestLiveHTTP) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 4 tests in 0.525s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_mbt ===
+test_all_states_reachable (tests.test_mbt.TestGuiModel) ... ok
+test_random_walk_is_valid (tests.test_mbt.TestGuiModel) ... ok
+test_transition_coverage_covers_everything (tests.test_mbt.TestGuiModel) ... ok
+test_transitions_reference_defined_states (tests.test_mbt.TestGuiModel) ... ok
+test_all_states_reachable (tests.test_mbt.TestSupervisorModel) ... ok
+test_transition_coverage_covers_everything (tests.test_mbt.TestSupervisorModel) ... ok
+test_transitions_reference_defined_states (tests.test_mbt.TestSupervisorModel) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_multiagent ===
+test_budget_blocks_hard_limit (tests.test_multiagent.TestParallelAndBudget) ... ok
+test_parallel_executor_priority (tests.test_multiagent.TestParallelAndBudget) ... ok
+test_agent_selector_uses_performance (tests.test_multiagent.TestPerformance) ... ok
+test_performance_metrics_and_ranking (tests.test_multiagent.TestPerformance) ... ok
+test_versions_eval_and_explicit_activation (tests.test_multiagent.TestPromptRegistry) ... ok
+test_architecture_scope (tests.test_multiagent.TestReviewers) ... ok
+test_board_parallel_and_disagreement (tests.test_multiagent.TestReviewers) ... ok
+test_security_reviewer_catches_secret (tests.test_multiagent.TestReviewers) ... ok
+test_security_veto_cannot_be_outvoted (tests.test_multiagent.TestReviewers) ... ok
+test_test_engineer_requires_test_evidence (tests.test_multiagent.TestReviewers) ... ok
+test_ui_requires_evidence (tests.test_multiagent.TestReviewers) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 11 tests in 0.261s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_orchestrator ===
+test_browser_screenshot_and_visual_baseline (tests.test_orchestrator.TestBrowserOptional) ... ok
+test_failure_is_reported_with_evidence (tests.test_orchestrator.TestOrchestratorSuite) ... ok
+test_passing_suite_and_report (tests.test_orchestrator.TestOrchestratorSuite) ... ok
+test_skipped_required_suite_is_not_ok (tests.test_orchestrator.TestOrchestratorSuite) ... ok
+test_affected_suites_for_api_auth_css_payment (tests.test_orchestrator.TestProfiles) ... ok
+test_python_detection (tests.test_orchestrator.TestProfiles) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 6 tests in 3.968s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_phase1 ===
+test_commit_failure_is_not_a_pass_in_loop (tests.test_phase1.TestAttemptSemantics) ... ok
+test_judge_outage_does_not_consume_producer_and_review_reuses_evidence (tests.test_phase1.TestAttemptSemantics) ... ok
+test_stale_session_is_detected_and_recovered (tests.test_phase1.TestAttemptSemantics) ... ok
+test_unknown_session_event_is_typed (tests.test_phase1.TestAttemptSemantics) ... ok
+test_build_refuses_uncovered_plan (tests.test_phase1.TestPlanAndState) ... ok
+test_duplicate_ids_and_dependency_cycle_are_invalid (tests.test_phase1.TestPlanAndState) ... ok
+test_invalid_plan_does_not_overwrite_existing_file (tests.test_phase1.TestPlanAndState) ... ok
+test_removed_step_is_archived_not_counted_as_blocked (tests.test_phase1.TestPlanAndState) ... ok
+test_boot_does_not_touch_external_host (tests.test_phase1.TestProcessRegistry) ... ok
+C:\Users\Arash\AppData\Local\Programs\Python\Python310\lib\subprocess.py:1070: ResourceWarning: subprocess 5404 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_boot_opt_in_starts_scheduler (tests.test_phase1.TestProcessRegistry) ... ok
+test_leftovers_from_previous_run_are_detected (tests.test_phase1.TestProcessRegistry) ... ok
+C:\Users\Arash\AppData\Local\Programs\Python\Python310\lib\subprocess.py:1070: ResourceWarning: subprocess 10228 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_only_registered_process_is_terminated (tests.test_phase1.TestProcessRegistry) ... ok
+C:\Users\Arash\AppData\Local\Programs\Python\Python310\lib\subprocess.py:1070: ResourceWarning: subprocess 10840 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_stale_pidfile_does_not_kill_unowned_process (tests.test_phase1.TestProcessRegistry) ... ok
+C:\Users\Arash\AppData\Local\Programs\Python\Python310\lib\subprocess.py:1070: ResourceWarning: subprocess 20404 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_cross_process_rejection_and_dead_owner_recovery (tests.test_phase1.TestProjectLock) ... ok
+test_events_are_recorded (tests.test_phase1.TestProjectLock) ... ok
+test_independent_projects_can_hold_locks_at_once (tests.test_phase1.TestProjectLock) ... ok
+test_release_by_non_owner_is_refused (tests.test_phase1.TestProjectLock) ... ok
+test_second_owner_is_rejected_and_release_allows_reacquire (tests.test_phase1.TestProjectLock) ... ok
+test_history_path_is_explicit (tests.test_phase1.TestTelemetryIsolation) ... ok
+test_module_singleton_does_not_open_db_on_import (tests.test_phase1.TestTelemetryIsolation) ... ok
+test_persist_false_does_not_open_real_db (tests.test_phase1.TestTelemetryIsolation) ... ok
+test_fingerprint_detects_same_size_content_and_revert (tests.test_phase1.TestWatch) ... ok
+test_judge_recovery_reenables_tick (tests.test_phase1.TestWatch) ... ok
+test_live_run_and_watch_are_serialized (tests.test_phase1.TestWatch) ... ok
+test_locked_project_is_skipped (tests.test_phase1.TestWatch) ... ok
+test_run_and_watch_cannot_tick_the_same_project (tests.test_phase1.TestWatch) ... ok
+test_running_step_is_not_open_for_watch (tests.test_phase1.TestWatch) ... ok
+test_unreviewed_is_retried_on_same_fingerprint (tests.test_phase1.TestWatch) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 28 tests in 2.379s
+System.Management.Automation.RemoteException
+OK
+  drafting plan with DeepSeek ...
+==========================================================
+  boot: Ollama + guard + observer + sync + panel + browser UI
+==========================================================
+[1/8] external DeepSeek Harness hosts are left untouched.
+  note: kill-all was removed; only supervisor-owned processes are managed.
+  no leftover supervisor-owned process
+[2/8] checking the local judge (model qwen3:4b) ...
+  ollama: ready
+[3/8] starting the guard (auto-restart; pause with logs/guard.pause) ...
+  skipped (--no-guard)
+[4/8] starting sync watcher ...
+[5/8] starting the project observer (watch) ...
+  skipped (--no-watch)
+  scheduler: off (opt-in via --scheduler)
+[6/8] starting the token proxy (http://127.0.0.1:11435) ...
+[7/8] starting the Ollama activity panel (http://127.0.0.1:8771/) ...
+[8/8] starting the web host and opening both panels in the browser ...
+==========================================================
+  boot: Ollama + guard + observer + sync + panel + browser UI
+==========================================================
+[1/8] external DeepSeek Harness hosts are left untouched.
+  note: kill-all was removed; only supervisor-owned processes are managed.
+  no leftover supervisor-owned process
+[2/8] checking the local judge (model qwen3:4b) ...
+  ollama: ready
+[3/8] starting the guard (auto-restart; pause with logs/guard.pause) ...
+  skipped (--no-guard)
+[4/8] starting sync watcher ...
+[5/8] starting the project observer (watch) ...
+  skipped (--no-watch)
+  starting the opt-in scheduler (executes queued projects) ...
+[6/8] starting the token proxy (http://127.0.0.1:11435) ...
+[7/8] starting the Ollama activity panel (http://127.0.0.1:8771/) ...
+[8/8] starting the web host and opening both panels in the browser ...
+[watch] t: judge unavailable — down
+[watch] t: ticking s1 (pending) fp=2b6d7c2e50ec31c89d119f9f
+[watch] t: ticking s1 (pending) fp=2b6d7c2e50ec31c89d119f9f
+[watch] t: ticking s1 (pending) fp=2b6d7c2e50ec31c89d119f9f
+
+=== tests.test_phases_3_9 ===
+test_attempt_evidence_package (tests.test_phases_3_9.TestControlAndRelease) ... ok
+test_project_control_fields (tests.test_phases_3_9.TestControlAndRelease) ... ok
+test_publish_requires_exact_commit (tests.test_phases_3_9.TestControlAndRelease) ... ok
+test_agent_events_are_mirrored_to_state_ledger (tests.test_phases_3_9.TestExecutorAndEvents) ... ok
+test_persistent_adapter_is_selected (tests.test_phases_3_9.TestExecutorAndEvents) ... ok
+test_authorization_rejects_missing_token_or_bad_origin (tests.test_phases_3_9.TestPanelApprovalAuth) ... ok
+test_missing_docker_refuses_fallback (tests.test_phases_3_9.TestSandboxFailClosed) ... ok
+test_resume_mismatch_is_rejected (tests.test_phases_3_9.TestSessionRegistry) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 8 tests in 0.174s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_phases_6 ===
+test_plan_change_invalidates_approval (tests.test_phases_6.TestPlanHashGate) ... ok
+test_start_registers_draft_plan (tests.test_phases_6.TestStartCommand) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 2 tests in 0.027s
+System.Management.Automation.RemoteException
+OK
+{}
+[start] plan draft ready; approve it with:
+  python -m supervisor approve --project p --plan
+
+=== tests.test_projects_api ===
+test_live_with_project_passes_the_selected_project (tests.test_projects_api.TestLiveBinding) ... ok
+test_live_without_project_has_no_linked_session (tests.test_projects_api.TestLiveBinding) ... ok
+test_projects_endpoint (tests.test_projects_api.TestLiveBinding) ... ok
+test_busy_and_owner_are_exposed (tests.test_projects_api.TestProjectViews) ... ok
+test_each_project_uses_its_own_session (tests.test_projects_api.TestProjectViews) ... ok
+test_legacy_state_token_mismatch_is_reported (tests.test_projects_api.TestProjectViews) ... ok
+test_no_session_is_unknown_not_zero (tests.test_projects_api.TestProjectViews) ... ok
+test_payload_lists_all_projects (tests.test_projects_api.TestProjectViews) ... ok
+test_producer_and_judge_are_separate (tests.test_projects_api.TestProjectViews) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 9 tests in 2.445s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_proxy ===
+test_record_and_recent (tests.test_proxy.TestProxyLog) ... ok
+test_ollama_ndjson_final_counts (tests.test_proxy.TestProxyParsing) ... ok
+test_ollama_usage (tests.test_proxy.TestProxyParsing) ... ok
+test_openai_sse_usage (tests.test_proxy.TestProxyParsing) ... ok
+test_openai_usage (tests.test_proxy.TestProxyParsing) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 5 tests in 0.009s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_rebuild ===
+test_old_schema_is_backed_up_and_legacy_values_are_flagged (tests.test_rebuild.TestHistoryMigration) ... ok
+test_unknown_tokens_are_null_not_zero (tests.test_rebuild.TestHistoryMigration) ... ok
+test_dry_run_does_not_change_state_stats (tests.test_rebuild.TestRebuild) ... ok
+test_rebuild_uses_session_and_keeps_old_stats (tests.test_rebuild.TestRebuild) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 4 tests in 0.809s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_review2 ===
+test_check_env_has_no_api_key (tests.test_review2.TestReview2) ... ok
+test_corrector_uses_same_store_and_does_not_finish_early (tests.test_review2.TestReview2) ... ok
+test_external_acceptance_ignores_workspace_test (tests.test_review2.TestReview2) ... ok
+test_finish_attempt_keeps_check_gaps_without_verdict (tests.test_review2.TestReview2) ... ok
+test_git_option_and_shell_are_rejected (tests.test_review2.TestReview2) ... ok
+test_interrupted_step_with_evidence_is_re_reviewed (tests.test_review2.TestReview2) ... ok
+test_invalid_state_transition_is_rejected (tests.test_review2.TestReview2) ... ok
+test_mark_ready_command_creates_signal (tests.test_review2.TestReview2) ... ok
+test_persistent_adapter_reuses_saved_session (tests.test_review2.TestReview2) ... ok
+test_quality_defaults_are_safe (tests.test_review2.TestReview2) ... ok
+test_queue_pending_is_real (tests.test_review2.TestReview2) ... ok
+test_quoted_python_check_preserves_single_quotes (tests.test_review2.TestReview2) ... ok
+test_read_api_token_is_enforced (tests.test_review2.TestReview2) ... ok
+test_ready_signal_is_consumed_after_tick (tests.test_review2.TestReview2) ... ok
+test_release_requires_step_and_tests (tests.test_review2.TestReview2) ... ok
+test_token_cap_blocks_next_attempt (tests.test_review2.TestReview2) ... ok
+test_visual_failure_becomes_a_correction_issue (tests.test_review2.TestReview2) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 17 tests in 0.494s
+System.Management.Automation.RemoteException
+OK
+[ready] p: READY-FOR-REVIEW created
+[watch] p: ticking s1 (pending) fp=2b6d7c2e50ec31c89d119f9f
+[release] --commit requires --step and passing tests
+
+=== tests.test_scheduler ===
+test_scheduler_runs_a_real_script_project (tests.test_scheduler.TestDefaultRunnerIntegration) ... ok
+test_cancel_pending (tests.test_scheduler.TestScheduler) ... ok
+test_cancel_running (tests.test_scheduler.TestScheduler) ... ok
+test_completed_task_is_not_enqueued_again (tests.test_scheduler.TestScheduler) ... ok
+test_concurrency_cap (tests.test_scheduler.TestScheduler) ... ok
+test_dependencies_wait_for_prerequisite (tests.test_scheduler.TestScheduler) ... ok
+test_dependency_failure_blocks_child (tests.test_scheduler.TestScheduler) ... ok
+test_events_are_written (tests.test_scheduler.TestScheduler) ... ok
+test_interrupted_task_recovers_after_restart (tests.test_scheduler.TestScheduler) ... ok
+test_pause_and_resume (tests.test_scheduler.TestScheduler) ... ok
+test_priority_order (tests.test_scheduler.TestScheduler) ... ok
+test_project_lock_defers_task (tests.test_scheduler.TestScheduler) ... ok
+test_queue_survives_restart (tests.test_scheduler.TestScheduler) ... ok
+test_retry_with_backoff (tests.test_scheduler.TestScheduler) ... ok
+test_stuck_recovery_with_dead_owner (tests.test_scheduler.TestScheduler) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 15 tests in 0.446s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_security_release ===
+test_branch_commit_and_no_auto_release (tests.test_security_release.TestRelease) ... ok
+test_commit_refused_without_quality_gate (tests.test_security_release.TestRelease) ... ok
+test_publish_requires_exact_hash_and_is_audited (tests.test_security_release.TestRelease) ... ok
+test_rollback_requires_approval (tests.test_security_release.TestRelease) ... ok
+test_allowlist_rejects_unknown_executable (tests.test_security_release.TestSecurity) ... ok
+test_run_command_logs (tests.test_security_release.TestSecurity) ... ok
+test_secret_scrub_and_path_guard (tests.test_security_release.TestSecurity) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 7 tests in 1.751s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_supervisor ===
+test_commit_failure_fails_the_step (tests.test_supervisor.TestAdvisorRole) ... ok
+test_judge_goes_down_mid_tick_marks_unreviewed (tests.test_supervisor.TestAdvisorRole) ... ok
+test_missing_model_blocks_and_marks_unreviewed (tests.test_supervisor.TestAdvisorRole) ... ok
+test_negative_judge_does_not_block (tests.test_supervisor.TestAdvisorRole) ... ok
+test_workspace_gets_its_own_repo_even_inside_another (tests.test_supervisor.TestEnsureRepo) ... ok
+test_advisor_blocks_down_judge_by_default (tests.test_supervisor.TestGate) ... ok
+test_advisor_can_opt_out_of_model_requirement (tests.test_supervisor.TestGate) ... ok
+test_advisor_softens_negative_judge (tests.test_supervisor.TestGate) ... ok
+test_deterministic_false_always_fails (tests.test_supervisor.TestGate) ... ok
+test_gate_mode_still_gates (tests.test_supervisor.TestGate) ... ok
+test_start_app_does_not_spawn_a_second_process (tests.test_supervisor.TestGuard) ... ok
+test_tags_and_model_readiness (tests.test_supervisor.TestGuard) ... ok
+test_unreachable_api (tests.test_supervisor.TestGuard) ... ok
+test_up_but_model_missing_does_not_restart (tests.test_supervisor.TestGuard) ... ok
+test_disabled_judge_is_ready (tests.test_supervisor.TestPreflight) ... ok
+test_missing_model_is_not_ready_and_recorded (tests.test_supervisor.TestPreflight) ... ok
+test_require_model_false_is_ready (tests.test_supervisor.TestPreflight) ... ok
+test_run_blocks_before_executor_when_judge_missing (tests.test_supervisor.TestRunnerPreflight) ... ok
+test_dangerous_command_is_blocked (tests.test_supervisor.TestSandbox) ... ok
+test_network_blocked_via_dead_proxy (tests.test_supervisor.TestSandbox) ... ok
+test_simple_command_runs (tests.test_supervisor.TestSandbox) ... ok
+test_spawn_child_is_blocked_on_windows (tests.test_supervisor.TestSandbox) ... ok
+test_extract_final_message (tests.test_supervisor.TestValidation) ... ok
+test_step_without_checks_is_invalid (tests.test_supervisor.TestValidation) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 24 tests in 3.214s
+System.Management.Automation.RemoteException
+OK
+[guard] an Ollama process is already running; not spawning another
+[guard] ollama is up but not ready: model missing
+
+=== tests.test_telemetry ===
+test_end_records_token_metrics (tests.test_telemetry.TestActivityMetrics) ... ok
+test_note_is_an_info_event (tests.test_telemetry.TestActivityMetrics) ... ok
+test_error_rate_uses_chat_denominator (tests.test_telemetry.TestOllamaProbeAndErrorRate) ... ok
+test_no_chat_means_error_rate_is_none (tests.test_telemetry.TestOllamaProbeAndErrorRate) ... ok
+test_probe_get_is_nonblocking_without_data (tests.test_telemetry.TestOllamaProbeAndErrorRate) ... ok
+test_parses_requests_models_and_cloud_errors (tests.test_telemetry.TestServerLog) ... ok
+test_tags_health_error_is_not_a_model_error (tests.test_telemetry.TestServerLog) ... ok
+test_snapshot_shape_and_token_sum (tests.test_telemetry.TestTelemetrySnapshot) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 8 tests in 0.095s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_usage ===
+test_cumulative_events_are_not_summed (tests.test_usage.TestUsageMath) ... ok
+test_duplicate_event_key_is_counted_once (tests.test_usage.TestUsageMath) ... ok
+test_incremental_events_are_summed_per_unique_step (tests.test_usage.TestUsageMath) ... ok
+test_status_lines_are_summed_not_maxed (tests.test_usage.TestUsageMath) ... ok
+test_cumulative_two_message_fixture (tests.test_usage.TestZstdUsage) ... ok
+test_duplicate_step_is_not_double_counted (tests.test_usage.TestZstdUsage) ... ok
+test_incremental_two_message_fixture (tests.test_usage.TestZstdUsage) ... ok
+test_multiple_sessions_are_aggregated_separately (tests.test_usage.TestZstdUsage) ... ok
+test_partial_final_frame_is_uncertain_not_zero (tests.test_usage.TestZstdUsage) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 9 tests in 1.055s
+System.Management.Automation.RemoteException
+OK
+
+=== tests.test_watch ===
+test_changes_with_artifacts_but_not_git (tests.test_watch.TestFingerprint) ... ok
+test_disabled_watch_does_not_tick (tests.test_watch.TestObserveProject) ... ok
+test_judge_down_does_not_tick (tests.test_watch.TestObserveProject) ... ok
+test_waits_for_ready_signal (tests.test_watch.TestObserveProject) ... ok
+test_waits_for_settle_and_ticks_once (tests.test_watch.TestObserveProject) ... ok
+test_blocked_step_stops_the_observer (tests.test_watch.TestOpenStep) ... ok
+test_reads_state_without_writing (tests.test_watch.TestOpenStep) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 7 tests in 0.045s
+System.Management.Automation.RemoteException
+OK
+[watch] t: judge unavailable — model missing
+[watch] t: ticking s1 (pending) fp=2b6d7c2e50ec31c89d119f9f
+
+[isolated-tests] 24 modules passed
