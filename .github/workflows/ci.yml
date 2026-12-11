@@ -6,6 +6,50 @@ on:
   workflow_dispatch:
 
 jobs:
+  diag-sleep:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Unrelated Python sleep probe
+        run: python -c "import time,sys,os; print('SLEEP_START',os.getpid(),flush=True); time.sleep(90); print('SLEEP_END',flush=True)"
+      - name: Write summary
+        if: always()
+        run: |
+          "job=diag-sleep" | Out-File -FilePath ci-summary.txt -Encoding utf8
+          "exit=$LASTEXITCODE" | Out-File -FilePath ci-summary.txt -Append -Encoding utf8
+      - name: Upload sleep summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-diag-sleep
+          path: ci-summary.txt
+          if-no-files-found: ignore
+
+  diag-module:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: One module in controlled process group
+        run: python tools/ci_module_probe.py
+      - name: Upload module probe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-diag-module
+          path: |
+            artifacts/ci-module-probe.json
+            artifacts/ci-module-probe.log
+          if-no-files-found: ignore
+
   diagnose:
     if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
