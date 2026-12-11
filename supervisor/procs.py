@@ -148,8 +148,12 @@ class ProcessRegistry:
             except Exception:  # noqa: BLE001
                 pass
         try:
-            os.kill(pid, 9)
-        except OSError:
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)],
+                               capture_output=True, timeout=timeout)
+            else:
+                os.kill(pid, 9)
+        except (OSError, subprocess.TimeoutExpired):
             pass
         self.unregister(name, pid)
         return True

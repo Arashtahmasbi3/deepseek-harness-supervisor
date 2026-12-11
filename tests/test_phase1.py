@@ -200,7 +200,9 @@ class TestProcessRegistry(unittest.TestCase):
                 _force_stop(proc)
 
     def _sleep(self):
-        proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+        flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.name == "nt" else 0
+        proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"],
+                                creationflags=flags)
         self.procs.append(proc)
         return proc
 
