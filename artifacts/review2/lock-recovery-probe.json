@@ -1,0 +1,27 @@
+{
+  "platform": "win32",
+  "parent_pid": 21708,
+  "child_pid": 14556,
+  "steps": [
+    {
+      "step": "child_acquired",
+      "line": "LOCKED",
+      "alive": true
+    },
+    {
+      "step": "live_owner",
+      "protected": "p: owner process is still alive"
+    },
+    {
+      "step": "child_reaped",
+      "poll": 1,
+      "alive": false
+    },
+    {
+      "step": "dead_owner_recovered",
+      "run_id": "ca5d86ceab45448b9e2ccb6ce4214273"
+    }
+  ],
+  "finished": "2026-12-12T00:11:16+0330",
+  "ok": true
+}
