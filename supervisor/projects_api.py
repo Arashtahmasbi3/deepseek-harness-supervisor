@@ -46,7 +46,8 @@ def _tokens_known(tokens: dict | None) -> bool:
 def _session_view(project_dir: Path, cfg: dict, state: dict) -> dict:
     binding = session_binding.status_for_dir(project_dir)
     session_id = str(state.get("dsh_session") or binding.get("session_id") or "")
-    home = str((cfg.get("executor") or {}).get("dsh_home") or "") or binding.get("dsh_home") or None
+    configured_home = str((cfg.get("executor") or {}).get("dsh_home") or "")
+    home = binding.get("dsh_home") or configured_home or None
     usage = dsh_usage.read_usage_ex(session_id, home=home) if session_id else {
         "available": False,
         "error": "project has no dsh_session",

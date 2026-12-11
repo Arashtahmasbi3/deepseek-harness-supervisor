@@ -104,12 +104,13 @@ class TestSessionBinding(unittest.TestCase):
         session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
                              workspace=str(self.project.workspace))
         with mock.patch.object(projects_api.dsh_usage, "read_usage_ex",
-                               return_value={"available": False, "error": "no usage"}):
+                               return_value={"available": False, "error": "no usage"}) as usage:
             view = projects_api.project_view("p", root=self.tmp)
         self.assertEqual(view["session"]["id"], "session-abc123")
         self.assertEqual(view["session_binding"]["mode"], "observer")
         self.assertTrue(view["session_binding"]["read_only"])
         self.assertEqual(view["session"]["binding"]["session_id"], "session-abc123")
+        self.assertEqual(usage.call_args.kwargs["home"], str(self.home))
 
     def test_correction_suggestion_is_read_only_and_actionable(self):
         session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),

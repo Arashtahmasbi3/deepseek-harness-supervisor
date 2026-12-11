@@ -118,6 +118,18 @@ Evidence:
 - `artifacts/review2/observer-restart-disconnect.json`
 - `artifacts/review2/observer-disconnect-status.json`
 
+## Panel UI verification
+
+The companion panel was opened in Edge for `observer-dedicated`:
+
+- `Observer: yes - observer - read-only - 5 messages`
+- `Correction: proposal ready - send it in DSH`
+- `Session: session-d5dfcab2-...`
+- DeepSeek usage came from the **binding DSH home**, not the project executor
+  home (`110.9K` tokens visible).
+- Screenshot: `artifacts/review2/panel-observer-ui.png`
+- Result: `artifacts/review2/panel-observer-ui.json`
+
 ## Safety properties
 
 - No DSH SDK process is started by `session bind` or `session observe`.

@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-11T23:59:40+03:30",
+  "platform": "Windows",
+  "panel_url": "http://127.0.0.1:8775/live",
+  "selected_project": "observer-dedicated",
+  "http_status": 200,
+  "browser": "Edge via playwright-core",
+  "assertions": {
+    "observer_row": true,
+    "read_only": true,
+    "messages": 5,
+    "correction_ready": true,
+    "session_id": "session-d5dfcab2-cb60-4353-90ed-14935f26cd13",
+    "deepseek_tokens_visible": 110900
+  },
+  "notes": [
+    "The panel uses the binding DSH home, not the project executor dsh_home.",
+    "No chart/console errors were reported."
+  ],
+  "screenshot": "artifacts/review2/panel-observer-ui.png"
+}
