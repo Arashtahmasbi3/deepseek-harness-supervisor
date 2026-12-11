@@ -21,6 +21,8 @@ def main() -> int:
         for path in TESTS.glob("test_*.py")
         if path.name != "__init__.py"
     )
+    log_dir = ROOT / "artifacts" / "isolated-tests"
+    log_dir.mkdir(parents=True, exist_ok=True)
     failed: list[tuple[str, int]] = []
     for module in modules:
         print(f"\n=== {module} ===", flush=True)
@@ -36,8 +38,10 @@ def main() -> int:
             errors="replace",
             creationflags=flags,
         )
-        if result.stdout:
-            print(result.stdout, end="", flush=True)
+        log_path = log_dir / (module.replace(".", "-") + ".log")
+        log_path.write_text(result.stdout or "", encoding="utf-8", errors="replace")
+        print(f"[isolated-tests] {module} rc={result.returncode} log={log_path.name}",
+              flush=True)
         if result.returncode != 0:
             failed.append((module, result.returncode))
             print(f"[isolated-tests] FAIL {module} ({result.returncode})", flush=True)
