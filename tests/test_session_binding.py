@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -110,7 +111,7 @@ class TestSessionBinding(unittest.TestCase):
         self.assertEqual(view["session_binding"]["mode"], "observer")
         self.assertTrue(view["session_binding"]["read_only"])
         self.assertEqual(view["session"]["binding"]["session_id"], "session-abc123")
-        self.assertEqual(usage.call_args.kwargs["home"], str(self.home))
+        self.assertTrue(os.path.samefile(usage.call_args.kwargs["home"], self.home))
 
     def test_correction_suggestion_is_read_only_and_actionable(self):
         session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
