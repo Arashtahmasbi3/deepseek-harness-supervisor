@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import tempfile
 import time
 from datetime import datetime
@@ -430,7 +431,11 @@ def check_bound_session(project, step_id: str = "") -> dict:
     if step is None:
         raise SessionBindingError("no plan step to check")
     workspace = Path(binding["workspace"])
-    checks = evidence.run_checks(workspace, step)
+    values = {
+        "{PY}": sys.executable,
+        "{SCRIPTS}": str(Path(project.dir) / "scripts"),
+    }
+    checks = evidence.run_checks(workspace, step, values)
     result = {
         "version": 1,
         "mode": "observer",

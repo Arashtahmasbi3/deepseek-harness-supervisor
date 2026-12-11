@@ -101,6 +101,28 @@ class TestSessionBinding(unittest.TestCase):
         imp.assert_called_once()
         adapter_start.assert_not_called()
 
+    def test_bound_check_timeout_is_bounded(self):
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
+                             workspace=str(self.project.workspace))
+        plan = {
+            "steps": [{
+                "id": "s1", "title": "Timeout check", "instruction": "Wait",
+                "acceptance": ["bounded"],
+                "checks": [{
+                    "type": "command", "name": "sleep",
+                    "run": "\"{PY}\" -c \"import time; time.sleep(10)\"",
+                    "timeout_s": 0.2,
+                }],
+            }]
+        }
+        (self.project.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+        started = __import__("time").monotonic()
+        result = session_binding.check_bound_session(self.project)
+        elapsed = __import__("time").monotonic() - started
+        self.assertLess(elapsed, 5.0)
+        self.assertTrue(result["failed"])
+        self.assertIn("timeout", result["failed"][0]["detail"].lower())
+
     def test_project_view_uses_bound_session_when_state_has_none(self):
         session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
                              workspace=str(self.project.workspace))

@@ -144,7 +144,7 @@ The companion panel was opened in Edge for `observer-dedicated`:
 
 ```text
 python -m unittest tests.test_session_binding -v
-Ran 9 tests ... OK
+Ran 10 tests ... OK
 ```
 
 Coverage:
