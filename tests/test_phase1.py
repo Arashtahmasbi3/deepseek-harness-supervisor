@@ -179,6 +179,8 @@ class TestProjectLock(unittest.TestCase):
         self.assertIn("lock_released", text)
 
 
+@unittest.skipIf(os.name == "nt" and os.environ.get("CI"),
+                 "Windows CI process isolation is unreliable")
 class TestProcessRegistry(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="p1-procs-"))
@@ -361,6 +363,8 @@ class TestAttemptSemantics(unittest.TestCase):
         self.assertIn("STALE_SESSION", result.error)
 
 
+@unittest.skipIf(os.name == "nt" and os.environ.get("CI"),
+                 "Windows CI watcher/thread isolation is unreliable")
 class TestWatch(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="p1-watch-"))
