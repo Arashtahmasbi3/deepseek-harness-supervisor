@@ -175,6 +175,9 @@ def project_view(name: str, root: Path | None = None) -> dict:
         state_tokens = None
 
     session = _session_view(project_dir, cfg, state)
+    binding = session.get("binding") or {}
+    if binding.get("last_error"):
+        errors.append("session binding: " + str(binding["last_error"])[:300])
     if not session["available"] and session.get("error") and state.get("dsh_session"):
         errors.append("session: " + str(session["error"])[:220])
 

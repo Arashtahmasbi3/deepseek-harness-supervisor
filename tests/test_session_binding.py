@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -91,6 +92,34 @@ class TestSessionBinding(unittest.TestCase):
                     self.project, "session-abc123", dsh_home=str(self.home),
                     workspace=str(outside),
                 )
+
+    def test_binding_metadata_incomplete_is_rejected(self):
+        binding = {
+            "mode": "observer", "read_only": True,
+            "session_id": "session-abc123", "session_dir": str(self.session),
+        }
+        (self.project.state_dir / "session-binding.json").write_text(
+            json.dumps(binding), encoding="utf-8",
+        )
+        with self.assertRaisesRegex(session_binding.SessionBindingError, "incomplete"):
+            session_binding.load(self.project)
+
+    @unittest.skipUnless(os.name == "nt", "Windows junction test")
+    def test_workspace_junction_alias_is_accepted(self):
+        target = self.project.workspace
+        alias = self.tmp / "workspace-alias"
+        done = subprocess.run(
+            ["cmd", "/c", "mklink", "/J", str(alias), str(target)],
+            capture_output=True, text=True,
+        )
+        if done.returncode != 0:
+            self.skipTest("junction creation unavailable: " + (done.stderr or done.stdout)[:120])
+        self.project.workspace = alias
+        with mock.patch.object(session_binding, "_session_cwd", return_value=str(target)):
+            binding = session_binding.bind(
+                self.project, "session-abc123", dsh_home=str(self.home),
+            )
+        self.assertEqual(Path(binding["workspace"]).resolve(), target.resolve())
 
     def test_observe_reads_transcript_without_dsh_adapter(self):
         session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),

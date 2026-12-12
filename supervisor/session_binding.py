@@ -119,14 +119,25 @@ def _session_cwd(session_dir: Path) -> str:
 
 
 def _same_dir(left: Path | str, right: Path | str) -> bool:
-    a = Path(left).expanduser().resolve()
-    b = Path(right).expanduser().resolve()
+    try:
+        a = Path(left).expanduser().resolve()
+        b = Path(right).expanduser().resolve()
+    except OSError:
+        return False
     if a == b:
         return True
     try:
         return os.path.samefile(a, b)
     except OSError:
         return False
+
+
+def _workspace_hint(project) -> str:
+    return (
+        "Select the project workspace in DSH UI "
+        f"({Path(project.workspace).resolve()}), then run "
+        "`python -m supervisor session bind ...` again."
+    )
 
 
 def bind(project, session_id: str, *, dsh_home: str | None = None,
@@ -154,11 +165,13 @@ def bind(project, session_id: str, *, dsh_home: str | None = None,
     if not _same_dir(actual_workspace, project_workspace):
         raise SessionBindingError(
             "Session workspace does not match project workspace: "
-            f"{actual_workspace} != {project_workspace}"
+            f"{actual_workspace} != {project_workspace}. "
+            + _workspace_hint(project)
         )
     if workspace and not _same_dir(workspace, project_workspace):
         raise SessionBindingError(
-            f"--workspace does not match project workspace: {workspace} != {project_workspace}"
+            f"--workspace does not match project workspace: {workspace} != "
+            f"{project_workspace}. " + _workspace_hint(project)
         )
     if not project_workspace.is_dir():
         raise SessionBindingError(f"workspace not found: {project_workspace}")
@@ -200,6 +213,8 @@ def load(project) -> dict:
         raise SessionBindingError("project has no DSH Session binding")
     if value.get("mode") != "observer" or value.get("read_only") is not True:
         raise SessionBindingError("binding is not a read-only observer binding")
+    if not value.get("workspace") or not value.get("session_dir"):
+        raise SessionBindingError("binding metadata is incomplete; re-bind the Session")
     sid = _validate_session_id(str(value.get("session_id") or ""))
     if sid != value.get("session_id"):
         raise SessionBindingError("invalid bound session id")
@@ -282,7 +297,8 @@ def observe_once(project) -> dict:
     if not current_workspace or not _same_dir(current_workspace, binding["workspace"]):
         observed["last_error"] = (
             "Session workspace changed or cannot be verified: "
-            f"{current_workspace or '<unknown>'} != {binding['workspace']}"
+            f"{current_workspace or '<unknown>'} != {binding['workspace']}. "
+            + _workspace_hint(project)
         )
         _state_dir(project, create=True)
         _write_json(_observer_path(project), observed)
@@ -445,7 +461,8 @@ def check_bound_session(project, step_id: str = "") -> dict:
     current_workspace = _session_cwd(Path(binding["session_dir"]))
     if not current_workspace or not _same_dir(current_workspace, binding["workspace"]):
         raise SessionBindingError(
-            "Session workspace changed or cannot be verified; refusing to run checks"
+            "Session workspace changed or cannot be verified; refusing to run checks. "
+            + _workspace_hint(project)
         )
     _, steps = load_plan(project)
     step = next((item for item in steps if item.id == step_id), None) if step_id else (steps[0] if steps else None)
