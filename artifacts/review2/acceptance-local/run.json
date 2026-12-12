@@ -17,5 +17,8 @@
   "dsh_restart_observe": true,
   "restart_state": "ok",
   "messages": 2,
-  "check_after_recovery": "PASS"
+  "check_after_recovery": "PASS",
+  "run_head": "3f29760e34e4900cf4b8282a7456ebc8b64c17d3",
+  "current_head": "2b72d365b0cade5887907835d1b1537d555b08aa",
+  "vertical_run_on_current_head": false
 }

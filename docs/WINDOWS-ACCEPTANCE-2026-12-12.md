@@ -1,7 +1,6 @@
 # Windows-first acceptance baseline — 2026-12-12
 
-**Status:** CONDITIONAL — the read-only observer vertical path is proven, but the
-DSH-side workspace boundary and a clean-machine install are still open.
+**Status:** CONDITIONAL — NOT RELEASE READY. Unified run was at 3f29760, not at current 2b72d36; clean-machine install is still open.
 
 ## Environment
 
@@ -43,6 +42,8 @@ DSH-side workspace boundary and a clean-machine install are still open.
 
 Project `acceptance-local`, isolated DSH home:
 
+- **Run head:** `3f29760` (not current HEAD `2b72d36`)
+- Current HEAD suite: 241 tests PASS; current HEAD has not repeated the vertical run.
 - Session: `session-f03487f8-dd8c-4a38-9a00-ad7798fbe810`
 - Workspace: `projects/acceptance-local/workspace`
 - Check: `acceptance marker` — PASS
@@ -61,10 +62,11 @@ Raw summary: `artifacts/review2/acceptance-local/run.json`
 ## Current decision
 
 Do **not** call this a stable initial release yet. Home provisioning, workspace
-validation, the vertical observer path, and CI are proven. A fresh Windows
-VM/account run is still **NOT RUN**, and DSH/Supervisor still share one Windows
-user; the isolated home improves the workspace boundary but is not equivalent to
-a separate user/VM boundary.
+validation, the local vertical path, and the remote CI at `ecb6d28` are proven.
+The current local HEAD `2b72d36` has no remote CI and has not repeated the
+vertical run. A fresh Windows VM/account run is still **NOT RUN**, and
+DSH/Supervisor still share one Windows user; the isolated home improves the
+workspace boundary but is not equivalent to a separate user/VM boundary.
 
 ## Commands used
 
