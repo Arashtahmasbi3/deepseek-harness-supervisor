@@ -93,6 +93,17 @@ class TestSessionBinding(unittest.TestCase):
                     workspace=str(outside),
                 )
 
+    @unittest.skipUnless(os.name == "nt", "Windows case-insensitivity test")
+    def test_workspace_case_variant_is_accepted_on_windows(self):
+        with mock.patch.object(
+            session_binding, "_session_cwd",
+            return_value=str(self.project.workspace).upper(),
+        ):
+            binding = session_binding.bind(
+                self.project, "session-abc123", dsh_home=str(self.home),
+            )
+        self.assertTrue(os.path.samefile(binding["workspace"], self.project.workspace))
+
     def test_binding_metadata_incomplete_is_rejected(self):
         binding = {
             "mode": "observer", "read_only": True,

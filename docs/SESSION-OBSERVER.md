@@ -194,7 +194,7 @@ Evidence:
 
 ```text
 python -m unittest tests.test_session_binding -v
-Ran 14 tests ... OK
+Ran 15 tests ... OK
 ```
 
 Coverage:
