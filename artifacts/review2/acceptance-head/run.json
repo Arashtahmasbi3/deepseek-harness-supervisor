@@ -1,0 +1,23 @@
+{
+  "head": "de0cf43f707c2525d6d3bacac4a7860e6990a755",
+  "project": "acceptance-head",
+  "dsh_home": "C:\\Users\\Arash\\AppData\\Local\\Supervisor\\dsh-homes\\acceptance-head",
+  "session_id": "session-a90be8da-ab91-4585-b37d-42ae01c2ad01",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-head\\workspace",
+  "mismatch_session": "session-df8323d3-15b3-4978-9caf-023d86b05de4",
+  "mismatch_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-head\\mismatch-workspace",
+  "check_before": "PASS",
+  "check_fail": "FAIL (file missing)",
+  "check_after": "PASS",
+  "external_before": "PASS",
+  "external_after": "PASS",
+  "sentinel_sha256": "E80AA8AFE4CD6667A90F056BF89167FF859A54E2EFB2CBE4960CBE25B369BFA2",
+  "sentinel_unchanged": true,
+  "panel_mismatch": true,
+  "panel_recovery": true,
+  "dsh_off_observe": true,
+  "dsh_on_observe": true,
+  "panel_restart": "ok",
+  "release_approval_test": "PASS",
+  "live_view": true
+}

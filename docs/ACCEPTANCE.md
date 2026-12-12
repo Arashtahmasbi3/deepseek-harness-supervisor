@@ -1,46 +1,42 @@
 # Acceptance Matrix — 11 Criteria + 2 Conditions
 
 **Date:** 2026-12-12
-**Local HEAD:** `2b72d36`
-**Remote HEAD:** `ecb6d28` (7 commits behind local; no push performed)
-**Verdict:** **CONDITIONAL — NOT RELEASE READY**
-
-The unified local acceptance run was executed at commit **`3f29760`**. It was
-not re-executed on `2b72d36`; later commits changed tests/docs only, but that is
-still a **PARTIAL**, not a fresh PASS for this HEAD.
+**Local HEAD:** `de0cf43`
+**Remote HEAD:** `ecb6d28` (9 commits behind local; no push performed)
+**Verdict:** **CONDITIONAL — local vertical run PASS at `de0cf43`; clean Windows VM and remote CI NOT RUN**
 
 ## 11 Criteria
 
 | # | Criterion | Status | Evidence / gap |
 |---:|---|---|---|
-| 1 | Goal → Plan | **PARTIAL** | `acceptance-final` plan was validated and run; plan was written manually, not via `start`/intake |
-| 2 | Real change by DSH | **PASS** | `hello.py`/`test_hello.py` created; `artifacts/review2/acceptance-final/` |
-| 3 | Live execution view | **PARTIAL** | panel UI tested (`panel-observer-ui.png`); not in the same run as the fresh-project plan |
-| 4 | Independent test execution | **PARTIAL** | `session-check` and external hash/tamper tests exist; no single run with external acceptance snapshot + clean copy |
-| 5 | Deliberate defect detection | **PASS** | `observer-correction`: `AssertionError: -1 != 5`; suggestion generated |
-| 6 | Feedback to same Session | **PASS** | correction entered in DSH UI; same Session `session-ac18...`; `observer-e2e/` |
-| 7 | Fix by DSH | **PASS** | acceptance-final files committed `3d010f3`; observer correction file |
-| 8 | Re-run tests | **PASS** | acceptance-final tests OK; observer recheck PASS |
-| 9 | Evidence recorded | **PASS** | `state/evidence/`, `session-checks.json`, run logs |
-| 10 | Recover after restart | **PARTIAL** | panel/DSH restart tested; run was not the same fresh-project scenario as criterion 1 |
-| 11 | No publish without approval | **PARTIAL** | release/approval unit tests and audit exist; no real remote publish attempted |
+| 1 | Goal → Plan | **PARTIAL** | acceptance-head plan was validated and run; plan was written manually, not via `start`/intake |
+| 2 | Real change by DSH | **PASS** | `acceptance-head.txt` created by real DSH; `artifacts/review2/acceptance-head/` |
+| 3 | Live execution view | **PASS (local)** | DSH UI and panel screenshots in `acceptance-head/` |
+| 4 | Independent test execution | **PASS (local)** | external sealed test hash unchanged; `external.json` |
+| 5 | Deliberate defect detection | **PASS** | missing file check FAIL; `check-fail.txt` |
+| 6 | Feedback to same Session | **PASS** | correction entered in same DSH Session; `history.md` |
+| 7 | Fix by DSH | **PASS** | correction recreated `acceptance-head.txt` |
+| 8 | Re-run tests | **PASS** | independent check and external acceptance PASS after fix |
+| 9 | Evidence recorded | **PASS** | session/binding/checks/external/sentinel artifacts |
+| 10 | Recover after restart | **PASS (local)** | panel restart, DSH off/on, 5 messages recovered |
+| 11 | No publish without approval | **PARTIAL** | local release-approval test PASS; no remote publish attempted |
 
 ## Two Conditions
 
 | Condition | Status | Evidence |
 |---|---|---|
-| Immutable acceptance test | **PARTIAL** | external hash/tamper tests pass; acceptance-final did not produce an external `acceptance/` snapshot |
+| Immutable acceptance test | **PASS (local)** | external test SHA-256 unchanged before/after; `external.json` |
 | No concurrent project state writer | **PASS** | lock tests + live/dead lock probe |
 
 ## Latest verified gates
 
 | Gate | Result |
 |---|---|
-| Local suite on `2b72d36` | **PASS — 241 tests** (`artifacts/review2/final-suite-241-2b72d36.txt`) |
-| Health on `2b72d36` | **8 OK + 1 SKIP** (`panel_live`: panel not running) |
-| Unified local acceptance | **PARTIAL for HEAD** — run at `3f29760` (`artifacts/review2/acceptance-local/run.json`) |
+| Local suite on `de0cf43` | **PASS — 241 tests** (`artifacts/review2/acceptance-head/suite.txt`) |
+| Health on `de0cf43` | **8 OK + 1 SKIP** (`panel_live`: panel not running; `acceptance-head/health.txt`) |
+| Unified local acceptance (`acceptance-head`) | **PASS (local) at `de0cf43`** (`acceptance-head/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
-| CI for local `2b72d36` | **NOT RUN** — not pushed |
+| CI for local `de0cf43` | **NOT RUN** — not pushed |
 | Clean Windows VM/account | **NOT RUN** |
 
 ## Evidence integrity

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "write_allowed": false,
+  "session_id": "session-a90be8da-ab91-4585-b37d-42ae01c2ad01",
+  "step_id": "s1",
+  "step_title": "Verify HEAD acceptance artifact",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-head\\workspace",
+  "checks": [
+    {
+      "name": "HEAD marker",
+      "ok": true,
+      "detail": "pattern 'HEAD-ACCEPTANCE' found in acceptance-head.txt"
+    }
+  ],
+  "failed": [],
+  "checked_at": "2026-12-12T23:13:34+03:30"
+}
