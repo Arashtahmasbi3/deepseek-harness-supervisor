@@ -13,9 +13,9 @@
 
 | Area | Result | Evidence |
 |---|---|---|
-| Unit/integration suite | **PASS** — 241 tests | `artifacts/review2/final-suite-241.txt` |
-| CI Ubuntu | **PASS** | run `48870942530` |
-| CI Windows | **PASS** | run `48870942530` |
+| Unit/integration suite | **PASS** — 241 tests | `artifacts/review2/final-suite-241-2b72d36.txt` |
+| CI Ubuntu | **PASS for remote `ecb6d28`** | run `48893765363` |
+| CI Windows | **PASS for remote `ecb6d28`** | run `48893765363` |
 | Read-only Session binding | **PASS** | `artifacts/review2/observer-dedicated-e2e/session-binding.json` |
 | Observe transcript | **PASS** — 5 messages, 21/21 frames | `artifacts/review2/observer-dedicated-e2e/session-observer.json` |
 | Independent check | **PASS** | `artifacts/review2/observer-dedicated-e2e/session-checks.json` |
@@ -33,7 +33,8 @@
 | Panel mismatch notice + recovery | **PASS** | `artifacts/review2/panel-mismatch-ui-result.json`, screenshots |
 | Project-scoped DSH home automation | **PASS** — provision/status/start/stop | `docs/DSH-HOME-AUTOMATION.md`, `tests.test_dsh_home` |
 | DSH writes outside selected workspace | **MITIGATED / PASS with isolated home** | `artifacts/review2/observer-isolated-e2e/`; shared-home case remains unsafe |
-| Unified local acceptance (`acceptance-local`) | **PASS (local)** | `artifacts/review2/acceptance-local/run.json` |
+| Unified local acceptance (`acceptance-local`) | **PARTIAL for HEAD** — run at `3f29760` | `artifacts/review2/acceptance-local/run.json` |
+| CI for local `2b72d36` | **NOT RUN** | not pushed |
 | Clean-machine install | **NOT RUN** | no fresh VM/account available; see `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |
 | Same Windows user/VM isolation | **LIMITATION** | DSH and Supervisor share the current Windows user; Home isolation is not a user/VM boundary |
 | Real publish/merge approval path | **PARTIAL** | unit tests only; no remote publish |
