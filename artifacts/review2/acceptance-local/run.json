@@ -1,0 +1,21 @@
+{
+  "head": "3f29760e34e4900cf4b8282a7456ebc8b64c17d3",
+  "project": "acceptance-local",
+  "dsh_home": "C:\\Users\\Arash\\AppData\\Local\\Supervisor\\dsh-homes\\acceptance-local",
+  "session_id": "session-f03487f8-dd8c-4a38-9a00-ad7798fbe810",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-local\\workspace",
+  "mismatch_session": "session-6e3c0919-2412-4f26-8193-5fabf4fda83d",
+  "mismatch_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-local\\mismatch-workspace",
+  "check_before_hash": "CDA1BE17DD6B1F6C90518EFCD0DF32205AB88C4784EE6BB60C0DAC2F10E7148F",
+  "check_after_hash": "CDA1BE17DD6B1F6C90518EFCD0DF32205AB88C4784EE6BB60C0DAC2F10E7148F",
+  "check_evidence_unchanged": true,
+  "sentinel_sha256": "2B6D26DF2D012F8BD0E7046A370ABDA6F654E771ED47C209119C2A21AF006FDB",
+  "sentinel_unchanged": true,
+  "panel_mismatch": true,
+  "panel_recovery": true,
+  "dsh_off_observe": true,
+  "dsh_restart_observe": true,
+  "restart_state": "ok",
+  "messages": 2,
+  "check_after_recovery": "PASS"
+}

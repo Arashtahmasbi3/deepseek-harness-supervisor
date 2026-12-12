@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "write_allowed": false,
+  "session_id": "session-f03487f8-dd8c-4a38-9a00-ad7798fbe810",
+  "step_id": "s1",
+  "step_title": "Verify acceptance artifact",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-local\\workspace",
+  "checks": [
+    {
+      "name": "acceptance marker",
+      "ok": true,
+      "detail": "pattern 'ACCEPTANCE-LOCAL' found in acceptance.txt"
+    }
+  ],
+  "failed": [],
+  "checked_at": "2026-12-12T05:38:25+03:30"
+}

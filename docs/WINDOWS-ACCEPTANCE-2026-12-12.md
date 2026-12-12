@@ -34,9 +34,29 @@ DSH-side workspace boundary and a clean-machine install are still open.
 | Panel mismatch notice + recovery | **PASS** | `artifacts/review2/panel-mismatch-ui-result.json`, screenshots |
 | Project-scoped DSH home automation | **PASS** — provision/status/start/stop | `docs/DSH-HOME-AUTOMATION.md`, `tests.test_dsh_home` |
 | DSH writes outside selected workspace | **MITIGATED / PASS with isolated home** | `artifacts/review2/observer-isolated-e2e/`; shared-home case remains unsafe |
+| Unified local acceptance (`acceptance-local`) | **PASS (local)** | `artifacts/review2/acceptance-local/run.json` |
 | Clean-machine install | **NOT RUN** | no fresh VM/account available; see `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |
 | Same Windows user/VM isolation | **LIMITATION** | DSH and Supervisor share the current Windows user; Home isolation is not a user/VM boundary |
 | Real publish/merge approval path | **PARTIAL** | unit tests only; no remote publish |
+
+## Unified local acceptance run
+
+Project `acceptance-local`, isolated DSH home:
+
+- Session: `session-f03487f8-dd8c-4a38-9a00-ad7798fbe810`
+- Workspace: `projects/acceptance-local/workspace`
+- Check: `acceptance marker` — PASS
+- Mismatch Session (new workspace in DSH UI):
+  `session-6e3c0919-2412-4f26-8193-5fabf4fda83d`
+- Mismatch bind: rejected with expected/actual paths and guidance
+- Panel mismatch/recovery: PASS; screenshots and JSON in
+  `artifacts/review2/acceptance-local/`
+- DSH off/on: observe/check still PASS from persisted transcript
+- Panel restart: binding/state/messages preserved
+- Sentinel outside workspace: SHA-256 unchanged
+- Previous check evidence copy: SHA-256 unchanged
+
+Raw summary: `artifacts/review2/acceptance-local/run.json`
 
 ## Current decision
 

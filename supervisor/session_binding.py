@@ -194,11 +194,14 @@ def bind(project, session_id: str, *, dsh_home: str | None = None,
         )
     project_workspace = Path(project.workspace).expanduser().resolve()
     if not _same_dir(actual_workspace, project_workspace):
-        raise SessionBindingError(
+        exc = SessionBindingError(
             "Session workspace does not match project workspace: "
             f"{actual_workspace} != {project_workspace}. "
             + _workspace_hint(project)
         )
+        exc.expected_workspace = str(project_workspace)
+        exc.actual_workspace = str(actual_workspace)
+        raise exc
     if workspace and not _same_dir(workspace, project_workspace):
         raise SessionBindingError(
             f"--workspace does not match project workspace: {workspace} != "
@@ -291,8 +294,8 @@ def status(project) -> dict:
     error_info = _read_json(_error_path(project))
     observed_at = observed.get("observed_at", "")
     age = _age_seconds(observed_at)
-    actual = observed.get("actual_workspace") or error_info.get("actual_workspace") or ""
-    expected = binding.get("workspace") or result["expected_workspace"]
+    actual = error_info.get("actual_workspace") or observed.get("actual_workspace") or ""
+    expected = error_info.get("expected_workspace") or binding.get("workspace") or result["expected_workspace"]
     last_error = observed.get("last_error") or error_info.get("last_error") or ""
     result.update({
         "bound": True,

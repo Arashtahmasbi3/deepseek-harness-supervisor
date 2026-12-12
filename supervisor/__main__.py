@@ -634,7 +634,11 @@ def cmd_session(args) -> int:
             return 0 if not result["failed"] else 2
         current = session_binding.status(project)
     except session_binding.SessionBindingError as exc:
-        session_binding.record_error(project, str(exc))
+        session_binding.record_error(
+            project, str(exc),
+            expected=str(getattr(exc, "expected_workspace", "") or ""),
+            actual=str(getattr(exc, "actual_workspace", "") or ""),
+        )
         print(f"[session] {exc}")
         return 1
     if args.json:

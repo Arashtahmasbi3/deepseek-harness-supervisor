@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "last_error": "Session workspace does not match project workspace: C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-local\\mismatch-workspace != C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-local\\workspace. Select the project workspace in DSH UI (C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-local\\workspace), then run `python -m supervisor session bind ...` again.",
+  "expected_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-local\\workspace",
+  "actual_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-local\\mismatch-workspace",
+  "guidance": "Select the project workspace in DSH UI (C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-local\\workspace), then run `python -m supervisor session bind ...` again.",
+  "at": "2026-12-12T05:36:48+03:30"
+}
