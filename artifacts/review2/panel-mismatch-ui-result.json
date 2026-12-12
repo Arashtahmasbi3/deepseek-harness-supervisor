@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-12T04:40:00+03:30",
+  "platform": "Windows",
+  "panel_url": "http://127.0.0.1:8776/live",
+  "project": "observer-dedicated",
+  "mismatch": {
+    "notice_visible": true,
+    "expected_path_visible": true,
+    "actual_path_visible": true,
+    "rebind_guidance_visible": true,
+    "check_or_observe_success_recorded": false
+  },
+  "recovery": {
+    "notice_cleared_after_bind": true,
+    "observe_messages": 5,
+    "check_ok": true
+  },
+  "console_errors": [],
+  "screenshots": [
+    "artifacts/review2/panel-workspace-mismatch.png",
+    "artifacts/review2/panel-workspace-recovered.png"
+  ]
+}

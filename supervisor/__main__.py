@@ -612,7 +612,7 @@ def cmd_session(args) -> int:
                 result = session_binding.observe_once(project)
                 print(f"[observe] messages={result['messages']} "
                       f"error={result['last_error'] or '-'}")
-                return 0
+                return 0 if not result["last_error"] else 2
             session_binding.watch(project, interval=max(2, args.interval))
             return 0
         if args.session_command == "suggest":
@@ -634,6 +634,7 @@ def cmd_session(args) -> int:
             return 0 if not result["failed"] else 2
         current = session_binding.status(project)
     except session_binding.SessionBindingError as exc:
+        session_binding.record_error(project, str(exc))
         print(f"[session] {exc}")
         return 1
     if args.json:
@@ -648,7 +649,6 @@ def cmd_session(args) -> int:
         print(f"observed:{current['observed_at'] or '-'}")
         print(f"error:   {current['last_error'] or '-'}")
     return 0 if current["bound"] else 1
-
 
 def cmd_dsh_home(args) -> int:
     from . import dsh_home

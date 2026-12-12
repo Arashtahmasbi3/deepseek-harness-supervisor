@@ -184,6 +184,28 @@ class TestSessionBinding(unittest.TestCase):
         self.assertEqual(view["session"]["binding"]["session_id"], "session-abc123")
         self.assertTrue(os.path.samefile(usage.call_args.kwargs["home"], self.home))
 
+    def test_panel_api_exposes_mismatch_and_recovery(self):
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
+                             workspace=str(self.project.workspace))
+        actual = self.tmp / "actual-workspace"
+        actual.mkdir()
+        session_binding.record_error(
+            self.project,
+            f"Session workspace does not match project workspace: {actual}",
+            actual=str(actual),
+        )
+        view = projects_api.project_view("p", root=self.tmp)
+        binding = view["session_binding"]
+        self.assertEqual(binding["workspace_state"], "mismatch")
+        self.assertEqual(Path(binding["actual_workspace"]), actual)
+        self.assertEqual(Path(binding["expected_workspace"]), self.project.workspace)
+        self.assertIn("Select the project workspace", binding["guidance"])
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
+                             workspace=str(self.project.workspace))
+        recovered = projects_api.project_view("p", root=self.tmp)["session_binding"]
+        self.assertEqual(recovered["workspace_state"], "ok")
+        self.assertEqual(recovered["last_error"], "")
+
     def test_correction_suggestion_is_read_only_and_actionable(self):
         session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
                              workspace=str(self.project.workspace))

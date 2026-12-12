@@ -162,6 +162,24 @@ Evidence: `artifacts/review2/observer-isolated-e2e/`.
 The isolated home used for the test was removed afterwards; credentials were not
 copied into the repository or evidence.
 
+## Panel mismatch recovery
+
+A deliberate workspace mismatch was shown in the companion panel:
+
+- warning: `Session binding needs attention`
+- expected and actual workspace paths
+- guidance to select the project workspace and re-bind
+- no successful observe/check recorded
+
+After re-binding with the correct workspace, the notice cleared and
+`observe`/`check` passed again.
+
+Evidence:
+
+- `artifacts/review2/panel-workspace-mismatch.png`
+- `artifacts/review2/panel-workspace-recovered.png`
+- `artifacts/review2/panel-mismatch-ui-result.json`
+
 ## Safety properties
 
 - No DSH SDK process is started by `session bind` or `session observe`.
@@ -176,7 +194,7 @@ copied into the repository or evidence.
 
 ```text
 python -m unittest tests.test_session_binding -v
-Ran 13 tests ... OK
+Ran 14 tests ... OK
 ```
 
 Coverage:

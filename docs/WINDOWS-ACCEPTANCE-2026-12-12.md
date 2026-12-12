@@ -14,7 +14,7 @@ DSH-side workspace boundary and a clean-machine install are still open.
 
 | Area | Result | Evidence |
 |---|---|---|
-| Unit/integration suite | **PASS** — 239 tests | `artifacts/review2/final-suite-239.txt` |
+| Unit/integration suite | **PASS** — 240 tests | `artifacts/review2/final-suite-240.txt` |
 | CI Ubuntu | **PASS** | run `48870942530` |
 | CI Windows | **PASS** | run `48870942530` |
 | Read-only Session binding | **PASS** | `artifacts/review2/observer-dedicated-e2e/session-binding.json` |
@@ -31,6 +31,7 @@ DSH-side workspace boundary and a clean-machine install are still open.
 | Dead owner lock recovery | **PASS** | `artifacts/review2/lock-recovery-probe.json` |
 | Timeout check | **PASS** | `tests.test_session_binding.test_bound_check_timeout_is_bounded` |
 | Workspace mismatch rejection (real) | **PASS** | `artifacts/review2/workspace-mismatch-real.txt` |
+| Panel mismatch notice + recovery | **PASS** | `artifacts/review2/panel-mismatch-ui-result.json`, screenshots |
 | Project-scoped DSH home automation | **PASS** — provision/status/start/stop | `docs/DSH-HOME-AUTOMATION.md`, `tests.test_dsh_home` |
 | DSH writes outside selected workspace | **MITIGATED / PASS with isolated home** | `artifacts/review2/observer-isolated-e2e/`; shared-home case remains unsafe |
 | Clean-machine install | **NOT RUN** | no fresh VM/account available; see `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |

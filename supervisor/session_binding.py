@@ -21,6 +21,7 @@ from .plan import load_plan
 
 BINDING_NAME = "session-binding.json"
 OBSERVER_NAME = "session-observer.json"
+ERROR_NAME = "session-error.json"
 SESSION_ID_RE = re.compile(r"^session-[A-Za-z0-9._-]+$")
 
 
@@ -43,6 +44,10 @@ def _empty_status() -> dict:
         "workspace": "",
         "workspace_source": "",
         "profile": "",
+        "expected_workspace": "",
+        "actual_workspace": "",
+        "workspace_state": "unbound",
+        "guidance": "",
         "bound_at": "",
         "observed_at": "",
         "observer_age_s": None,
@@ -67,6 +72,32 @@ def _binding_path(project) -> Path:
 
 def _observer_path(project) -> Path:
     return _state_dir(project) / OBSERVER_NAME
+
+
+def _error_path(project) -> Path:
+    return _state_dir(project) / ERROR_NAME
+
+
+def record_error(project, message: str, *, expected: str = "",
+                 actual: str = "", guidance: str = "") -> dict:
+    payload = {
+        "version": 1,
+        "last_error": str(message)[:1000],
+        "expected_workspace": expected or str(Path(project.workspace).resolve()),
+        "actual_workspace": actual,
+        "guidance": guidance or _workspace_hint(project),
+        "at": _now(),
+    }
+    _state_dir(project, create=True)
+    _write_json(_error_path(project), payload)
+    return payload
+
+
+def _clear_error(project) -> None:
+    try:
+        _error_path(project).unlink()
+    except OSError:
+        pass
 
 
 def _read_json(path: Path) -> dict:
@@ -196,6 +227,7 @@ def bind(project, session_id: str, *, dsh_home: str | None = None,
     }
     _state_dir(project, create=True)
     _write_json(_binding_path(project), payload)
+    _clear_error(project)
     # Keep the display metadata explicit; this is not an import substitute.
     meta_path = Path(project.dir) / "chat.json"
     meta = _read_json(meta_path)
@@ -243,14 +275,25 @@ def _age_seconds(timestamp: str) -> float | None:
 
 def status(project) -> dict:
     result = _empty_status()
+    result["expected_workspace"] = str(Path(project.workspace).resolve())
+    result["guidance"] = _workspace_hint(project)
     try:
         binding = load(project)
     except SessionBindingError as exc:
         result["last_error"] = str(exc)
+        result["workspace_state"] = "error"
+        error_info = _read_json(_error_path(project))
+        if error_info:
+            result["actual_workspace"] = error_info.get("actual_workspace", "")
+            result["guidance"] = error_info.get("guidance") or result["guidance"]
         return result
     observed = _read_json(_observer_path(project))
+    error_info = _read_json(_error_path(project))
     observed_at = observed.get("observed_at", "")
     age = _age_seconds(observed_at)
+    actual = observed.get("actual_workspace") or error_info.get("actual_workspace") or ""
+    expected = binding.get("workspace") or result["expected_workspace"]
+    last_error = observed.get("last_error") or error_info.get("last_error") or ""
     result.update({
         "bound": True,
         "session_id": binding["session_id"],
@@ -259,11 +302,18 @@ def status(project) -> dict:
         "workspace": binding.get("workspace", ""),
         "workspace_source": binding.get("workspace_source", ""),
         "profile": binding.get("profile", ""),
+        "expected_workspace": expected,
+        "actual_workspace": actual,
+        "workspace_state": (
+            "mismatch" if actual and not _same_dir(actual, expected)
+            else ("error" if last_error else "ok")
+        ),
+        "guidance": observed.get("guidance") or error_info.get("guidance") or result["guidance"],
         "bound_at": binding.get("bound_at", ""),
         "observed_at": observed_at,
         "observer_age_s": round(age, 1) if age is not None else None,
         "stale": bool(age is not None and age > 600),
-        "last_error": observed.get("last_error", ""),
+        "last_error": last_error,
         "fingerprint": observed.get("fingerprint") or {},
         "messages": int(observed.get("messages") or 0),
     })
@@ -300,6 +350,10 @@ def observe_once(project) -> dict:
             f"{current_workspace or '<unknown>'} != {binding['workspace']}. "
             + _workspace_hint(project)
         )
+        observed["expected_workspace"] = str(Path(binding["workspace"]).resolve())
+        observed["actual_workspace"] = current_workspace
+        observed["workspace_state"] = "mismatch"
+        observed["guidance"] = _workspace_hint(project)
         _state_dir(project, create=True)
         _write_json(_observer_path(project), observed)
         return observed
@@ -311,6 +365,10 @@ def observe_once(project) -> dict:
         )
         observed["messages"] = int(imported.get("messages") or 0)
         observed["decode"] = stats
+        observed["expected_workspace"] = str(Path(binding["workspace"]).resolve())
+        observed["actual_workspace"] = current_workspace
+        observed["workspace_state"] = "ok"
+        _clear_error(project)
     except Exception as exc:  # noqa: BLE001 - observer reports, never crashes the panel
         observed["last_error"] = f"{type(exc).__name__}: {str(exc)[:500]}"
     finally:
@@ -351,6 +409,7 @@ def status_for_dir(project_dir: Path) -> dict:
     project = type("BindingProject", (), {
         "dir": Path(project_dir),
         "state_dir": Path(project_dir) / "state",
+        "workspace": Path(project_dir) / "workspace",
     })()
     return status(project)
 
@@ -358,6 +417,14 @@ def status_for_dir(project_dir: Path) -> dict:
 def suggest_correction(project) -> dict:
     """Build a correction proposal for the next DSH turn; never send it."""
     binding = load(project)
+    current_workspace = _session_cwd(Path(binding["session_dir"]))
+    if not current_workspace or not _same_dir(current_workspace, binding["workspace"]):
+        message = (
+            "Session workspace changed or cannot be verified; refusing to propose a correction. "
+            + _workspace_hint(project)
+        )
+        record_error(project, message, actual=current_workspace or "")
+        raise SessionBindingError(message)
     session_checks = _read_json(_state_dir(project) / "session-checks.json")
     state = _read_json(Path(project.dir) / "state" / "state.json")
     steps = state.get("steps") if isinstance(state.get("steps"), dict) else {}
@@ -460,10 +527,12 @@ def check_bound_session(project, step_id: str = "") -> dict:
     binding = load(project)
     current_workspace = _session_cwd(Path(binding["session_dir"]))
     if not current_workspace or not _same_dir(current_workspace, binding["workspace"]):
-        raise SessionBindingError(
+        message = (
             "Session workspace changed or cannot be verified; refusing to run checks. "
             + _workspace_hint(project)
         )
+        record_error(project, message, actual=current_workspace or "")
+        raise SessionBindingError(message)
     _, steps = load_plan(project)
     step = next((item for item in steps if item.id == step_id), None) if step_id else (steps[0] if steps else None)
     if step is None:
@@ -489,5 +558,6 @@ def check_bound_session(project, step_id: str = "") -> dict:
     }
     _state_dir(project, create=True)
     _write_json(_state_dir(project) / "session-checks.json", result)
+    _clear_error(project)
     return result
 
