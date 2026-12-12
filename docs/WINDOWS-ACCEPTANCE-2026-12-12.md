@@ -23,7 +23,7 @@ DSH-side workspace boundary and a clean-machine install are still open.
 | Correction proposal | **PASS** — `write_allowed=false` | `artifacts/review2/observer-e2e/correction-suggestion.json` |
 | User sends correction in same DSH Session | **PASS** | `artifacts/review2/observer-e2e/dsh-web-correction.png` |
 | Recheck after turn | **PASS** | `artifacts/review2/observer-e2e/check-after-fix.json` |
-| Panel restart / DSH off | **PASS** | `artifacts/review2/observer-restart-disconnect.json` |
+| Panel restart / DSH off | **PASS** | `artifacts/review2/observer-restart-disconnect.json`, `panel-restart-local.json` |
 | Panel UI shows Observer/Correction | **PASS** | `artifacts/review2/panel-observer-ui.png` |
 | Secret scrub for decoder | **PASS** | `tests.test_security_release.test_importer_decode_scrubs_secret_env` |
 | Workspace confinement (Supervisor side) | **PASS** | `tests.test_session_binding` |

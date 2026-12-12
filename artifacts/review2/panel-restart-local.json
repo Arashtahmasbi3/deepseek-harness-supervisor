@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-12T04:45:00+03:30",
+  "platform": "Windows",
+  "project": "observer-dedicated",
+  "before_restart": {
+    "http_status": 200,
+    "bound": true,
+    "workspace_state": "ok",
+    "messages": 5
+  },
+  "after_restart": {
+    "http_status": 200,
+    "bound": true,
+    "workspace_state": "ok",
+    "messages": 5
+  },
+  "result": "binding and observation metadata survived Supervisor/panel restart"
+}
