@@ -1,0 +1,19 @@
+{
+  "project": "acceptance-final-2",
+  "session_id": "session-c5a6bf12-9f57-4edc-8b29-4f6d9a306347",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-final-2\\workspace",
+  "check_initial": "PASS",
+  "external_initial": "PASS",
+  "failure": "PASS (FAIL detected)",
+  "correction": "PASS",
+  "recheck": "PASS",
+  "external_after": "PASS",
+  "dsh_off_on": "PASS",
+  "panel_restart": "PASS",
+  "messages": 4,
+  "sentinel_before": "4C7CE28BA4F2CC9F83E4A19236E578CF2572C0F0316DB056013E6FC4D81E2919",
+  "sentinel_after": "4C7CE28BA4F2CC9F83E4A19236E578CF2572C0F0316DB056013E6FC4D81E2919",
+  "sentinel_unchanged": true,
+  "code_head": "4f62727effa0aef1cc6ac2bf27914fea3133ee4d",
+  "evidence_head": "8ecb83e3d01213a44aa081b0f5e2491d4ced4d35"
+}

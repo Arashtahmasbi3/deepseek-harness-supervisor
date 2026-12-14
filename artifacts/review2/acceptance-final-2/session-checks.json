@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "write_allowed": false,
+  "session_id": "session-c5a6bf12-9f57-4edc-8b29-4f6d9a306347",
+  "step_id": "s1",
+  "step_title": "Verify final-2 artifact",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-final-2\\workspace",
+  "checks": [
+    {
+      "name": "final2 marker",
+      "ok": true,
+      "detail": "pattern 'FINAL-2' found in final2.txt"
+    }
+  ],
+  "failed": [],
+  "checked_at": "2026-12-14T06:47:06+03:30"
+}

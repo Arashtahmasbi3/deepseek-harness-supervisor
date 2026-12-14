@@ -1,0 +1,13 @@
+{
+  "code_head": "4f62727effa0aef1cc6ac2bf27914fea3133ee4d",
+  "checkout": "C:\\Users\\Arash\\AppData\\Local\\Temp\\supervisor-4f",
+  "start": "needs_clarification",
+  "clarification_answered": true,
+  "goal_approved": true,
+  "plan_generated": true,
+  "run_before_plan_approval": "REFUSED exit=2",
+  "plan_approved": true,
+  "run_after_approval": "STARTED; add.py/test_add.py created",
+  "session_bind": "NOT RUN (temp Goal→Plan checkout)",
+  "evidence": "artifacts\\review2\\goal-4f"
+}

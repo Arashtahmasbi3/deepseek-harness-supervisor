@@ -1,0 +1,767 @@
+{
+  "goal": "# هدف: Create a small Python module add.py with add(a,b) returning a+b and a unittest test_add.py; tests mu\n\n> شناسهٔ مأموریت: `m-20261214-064232-d624f0`\n\n## هدف\nCreate a small Python module add.py with add(a,b) returning a+b and a unittest test_add.py; tests must pass.\n\n# پاسخ تکمیلی\nNo extra constraints.\n\n## خواسته‌ها\n- R1: Create a small Python module add.py with add(a\n- R2: b) returning a+b an",
+  "generated_at": "2026-12-14T06:43:44+03:30",
+  "unreviewed": false,
+  "phases": [
+    {
+      "id": "p1",
+      "title": "پیاده‌سازی ماژول add و اعتبارسنجی",
+      "outcome": "add.py با تابع add، type hints و رد ورودی غیرعددی ساخته و اجرا می‌شود.",
+      "steps": [
+        {
+          "id": "p1-1",
+          "title": "ساخت add.py با تابع add",
+          "instruction": "فایل add.py را در ریشهٔ ورک‌اسپیس بساز و تابع add(a, b) را طوری پیاده کن که حاصل جمع a و b را برگرداند.",
+          "acceptance": [
+            "add.add(2, 3) مقدار 5 برمی‌گرداند",
+            "import add بدون خطا اجرا می‌شود"
+          ],
+          "aspects": [
+            "functional"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "add.py"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import add; assert add.add(2,3)==5\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R1"
+          ],
+          "estimate": {
+            "minutes": 10,
+            "tokens": 1200
+          }
+        },
+        {
+          "id": "p1-2",
+          "title": "افزودن type hints و docstring",
+          "instruction": "به add.py annotation نوع برای پارامترها و خروجی به‌همراه docstring کوتاه اضافه کن و رفتار جمع اعداد اعشاری را حفظ کن.",
+          "acceptance": [
+            "تابع add برای پارامترها و خروجی annotation دارد",
+            "add.add(1.5, 2.5) مقدار 4.0 برمی‌گرداند"
+          ],
+          "aspects": [
+            "quality"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "add.py",
+              "pattern": "->"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import add; assert add.add(1.5,2.5)==4.0\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "low",
+          "parallelizable": true,
+          "covers": [
+            "R1"
+          ],
+          "estimate": {
+            "minutes": 10,
+            "tokens": 1200
+          }
+        },
+        {
+          "id": "p1-3",
+          "title": "رد ورودی غیرعددی با TypeError",
+          "instruction": "در add.py ورودی‌های غیرعددی را پیش از جمع بررسی کن و در صورت نامعتبر بودن استثنای TypeError با پیام ثابت بالا بده.",
+          "acceptance": [
+            "add.add('a', 1) استثنای TypeError می‌دهد",
+            "add.add(None, 1) استثنای TypeError می‌دهد"
+          ],
+          "aspects": [
+            "data"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import add\nr='none'\ntry:\n    add.add('a', 1)\nexcept TypeError:\n    r='ok'\nassert r=='ok', r\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "medium",
+          "parallelizable": false,
+          "covers": [
+            "R1",
+            "R2"
+          ],
+          "estimate": {
+            "minutes": 12,
+            "tokens": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "تست‌های خودکار unittest",
+      "outcome": "test_add.py با پوشش حالات عادی و خطا نوشته و کل تست‌ها سبز است.",
+      "steps": [
+        {
+          "id": "p2-1",
+          "title": "ساخت test_add.py با کلاس TestAdd",
+          "instruction": "فایل test_add.py را با unittest بساز و کلاس TestAdd شامل تست جمع اعداد صحیح، اعشاری و منفی روی add بنویس.",
+          "acceptance": [
+            "test_add.py شامل کلاس TestAdd و حداقل سه متد تست است",
+            "اجرای unittest روی test_add بدون شکست تمام می‌شود"
+          ],
+          "aspects": [
+            "tests"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "test_add.py"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest -q test_add"
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "test_add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R2"
+          ],
+          "estimate": {
+            "minutes": 12,
+            "tokens": 1600
+          }
+        },
+        {
+          "id": "p2-2",
+          "title": "اجرای کل مجموعهٔ تست با discover",
+          "instruction": "کل تست‌ها را با discover از ریشهٔ ورک‌اسپیس اجرا کن و در صورت خطا همان لحظه add.py یا test_add.py را اصلاح کن.",
+          "acceptance": [
+            "دستور discover با کد خروج صفر پایان می‌یابد",
+            "هیچ تستی به‌صورت skip یا fail گزارش نمی‌شود"
+          ],
+          "aspects": [
+            "tests"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -m unittest discover -q"
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "add.py",
+            "test_add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R2"
+          ],
+          "estimate": {
+            "minutes": 8,
+            "tokens": 1000
+          }
+        },
+        {
+          "id": "p2-3",
+          "title": "تست حالت‌های خطا و مرزی",
+          "instruction": "در test_add.py متدهای تست برای ورودی غیرعددی (انتظار TypeError) و حالت‌های مرزی صفر و عدد منفی اضافه کن و دوباره اجرا کن.",
+          "acceptance": [
+            "تست ورودی غیرعددی با assertRaises(TypeError) نوشته شده است",
+            "add.add(0, 0) مقدار 0 برمی‌گرداند"
+          ],
+          "aspects": [
+            "tests",
+            "data"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "test_add.py",
+              "pattern": "assertRaises\\(TypeError\\)"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest discover -q"
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "test_add.py",
+            "add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "medium",
+          "parallelizable": true,
+          "covers": [
+            "R2",
+            "R4"
+          ],
+          "estimate": {
+            "minutes": 12,
+            "tokens": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "مستندات، اجرا و سلامت کد",
+      "outcome": "README با دستور اجرا و بررسی نهایی بدون وابستگی بیرونی آماده است.",
+      "steps": [
+        {
+          "id": "p3-1",
+          "title": "نوشتن README با دستور اجرا",
+          "instruction": "فایل README.md را با توضیح کوتاه تابع add و دستور اجرای تست‌ها با unittest به‌همراه بخش پاسخ تکمیلی بنویس.",
+          "acceptance": [
+            "README.md دستور python -m unittest discover را ذکر می‌کند",
+            "README.md با کدگذاری utf-8 بدون خطا خوانده می‌شود"
+          ],
+          "aspects": [
+            "docs"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "README.md"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"d=open('README.md',encoding='utf-8').read(); assert 'unittest' in d and d.strip()\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "README.md"
+          ],
+          "required_tests": [],
+          "risk": "low",
+          "parallelizable": true,
+          "covers": [
+            "R3"
+          ],
+          "estimate": {
+            "minutes": 10,
+            "tokens": 1200
+          }
+        },
+        {
+          "id": "p3-2",
+          "title": "تأیید اجرا بدون وابستگی بیرونی",
+          "instruction": "بررسی کن که add.py فقط از ماژول‌های کتابخانهٔ استاندارد استفاده می‌کند و کل تست‌ها از ریشهٔ ورک‌اسپیس دوباره سبز می‌شوند.",
+          "acceptance": [
+            "add.py هیچ import غیر از کتابخانهٔ استاندارد ندارد",
+            "اجرای discover با کد خروج صفر پایان می‌یابد"
+          ],
+          "aspects": [
+            "ops"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import ast;t=ast.parse(open('add.py',encoding='utf-8').read());m=[n.names[0].name for n in ast.walk(t) if isinstance(n,ast.Import)];assert all(x in ('typing','numbers') for x in m), m\""
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest discover -q"
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "add.py",
+            "test_add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R4",
+            "R2"
+          ],
+          "estimate": {
+            "minutes": 8,
+            "tokens": 1000
+          }
+        },
+        {
+          "id": "p3-3",
+          "title": "بررسی نبود فراخوانی خطرناک",
+          "instruction": "add.py را از نظر فراخوانی eval، exec، compile و __import__ بررسی کن و در صورت وجود حذفشان کن سپس تست‌ها را دوباره اجرا کن.",
+          "acceptance": [
+            "add.py هیچ فراخوانی eval یا exec یا compile ندارد",
+            "اجرای discover پس از تغییرات سبز می‌ماند"
+          ],
+          "aspects": [
+            "security"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import ast;t=ast.parse(open('add.py',encoding='utf-8').read());b=[n.func.id for n in ast.walk(t) if isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id in ('eval','exec','compile','__import__')];assert not b, b\""
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest discover -q"
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "low",
+          "parallelizable": true,
+          "covers": [
+            "R1",
+            "R2"
+          ],
+          "estimate": {
+            "minutes": 8,
+            "tokens": 1000
+          }
+        }
+      ]
+    }
+  ],
+  "waived": {
+    "performance": "تابع add یک جمع سادهٔ دو عملوند است و هیچ نیاز کارایی در هدف تعریف نشده است."
+  },
+  "mission_id": "m-20261214-064232-d624f0",
+  "constraints": [],
+  "budget": {
+    "minutes": 90.0,
+    "tokens": 11200
+  },
+  "parallel_groups": [
+    [
+      "p1-2",
+      "p2-3",
+      "p3-1",
+      "p3-3"
+    ]
+  ],
+  "steps": [
+    {
+      "id": "p1-1",
+      "title": "ساخت add.py با تابع add",
+      "instruction": "فایل add.py را در ریشهٔ ورک‌اسپیس بساز و تابع add(a, b) را طوری پیاده کن که حاصل جمع a و b را برگرداند.",
+      "acceptance": [
+        "add.add(2, 3) مقدار 5 برمی‌گرداند",
+        "import add بدون خطا اجرا می‌شود"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "add.py"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import add; assert add.add(2,3)==5\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "functional"
+      ],
+      "phase": "p1",
+      "depends_on": [],
+      "file_scope": [
+        "add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R1"
+      ],
+      "estimate": {
+        "minutes": 10,
+        "tokens": 1200
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p1-2",
+      "title": "افزودن type hints و docstring",
+      "instruction": "به add.py annotation نوع برای پارامترها و خروجی به‌همراه docstring کوتاه اضافه کن و رفتار جمع اعداد اعشاری را حفظ کن.",
+      "acceptance": [
+        "تابع add برای پارامترها و خروجی annotation دارد",
+        "add.add(1.5, 2.5) مقدار 4.0 برمی‌گرداند"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "add.py",
+          "pattern": "->"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import add; assert add.add(1.5,2.5)==4.0\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "quality"
+      ],
+      "phase": "p1",
+      "depends_on": [],
+      "file_scope": [
+        "add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "low",
+      "parallelizable": true,
+      "covers": [
+        "R1"
+      ],
+      "estimate": {
+        "minutes": 10,
+        "tokens": 1200
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p1-3",
+      "title": "رد ورودی غیرعددی با TypeError",
+      "instruction": "در add.py ورودی‌های غیرعددی را پیش از جمع بررسی کن و در صورت نامعتبر بودن استثنای TypeError با پیام ثابت بالا بده.",
+      "acceptance": [
+        "add.add('a', 1) استثنای TypeError می‌دهد",
+        "add.add(None, 1) استثنای TypeError می‌دهد"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import add\nr='none'\ntry:\n    add.add('a', 1)\nexcept TypeError:\n    r='ok'\nassert r=='ok', r\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "data"
+      ],
+      "phase": "p1",
+      "depends_on": [],
+      "file_scope": [
+        "add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "medium",
+      "parallelizable": false,
+      "covers": [
+        "R1",
+        "R2"
+      ],
+      "estimate": {
+        "minutes": 12,
+        "tokens": 1500
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p2-1",
+      "title": "ساخت test_add.py با کلاس TestAdd",
+      "instruction": "فایل test_add.py را با unittest بساز و کلاس TestAdd شامل تست جمع اعداد صحیح، اعشاری و منفی روی add بنویس.",
+      "acceptance": [
+        "test_add.py شامل کلاس TestAdd و حداقل سه متد تست است",
+        "اجرای unittest روی test_add بدون شکست تمام می‌شود"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "test_add.py"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest -q test_add"
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "tests"
+      ],
+      "phase": "p2",
+      "depends_on": [],
+      "file_scope": [
+        "test_add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R2"
+      ],
+      "estimate": {
+        "minutes": 12,
+        "tokens": 1600
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p2-2",
+      "title": "اجرای کل مجموعهٔ تست با discover",
+      "instruction": "کل تست‌ها را با discover از ریشهٔ ورک‌اسپیس اجرا کن و در صورت خطا همان لحظه add.py یا test_add.py را اصلاح کن.",
+      "acceptance": [
+        "دستور discover با کد خروج صفر پایان می‌یابد",
+        "هیچ تستی به‌صورت skip یا fail گزارش نمی‌شود"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -m unittest discover -q"
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "tests"
+      ],
+      "phase": "p2",
+      "depends_on": [],
+      "file_scope": [
+        "add.py",
+        "test_add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R2"
+      ],
+      "estimate": {
+        "minutes": 8,
+        "tokens": 1000
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p2-3",
+      "title": "تست حالت‌های خطا و مرزی",
+      "instruction": "در test_add.py متدهای تست برای ورودی غیرعددی (انتظار TypeError) و حالت‌های مرزی صفر و عدد منفی اضافه کن و دوباره اجرا کن.",
+      "acceptance": [
+        "تست ورودی غیرعددی با assertRaises(TypeError) نوشته شده است",
+        "add.add(0, 0) مقدار 0 برمی‌گرداند"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "test_add.py",
+          "pattern": "assertRaises\\(TypeError\\)"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest discover -q"
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "tests",
+        "data"
+      ],
+      "phase": "p2",
+      "depends_on": [],
+      "file_scope": [
+        "test_add.py",
+        "add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "medium",
+      "parallelizable": true,
+      "covers": [
+        "R2",
+        "R4"
+      ],
+      "estimate": {
+        "minutes": 12,
+        "tokens": 1500
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p3-1",
+      "title": "نوشتن README با دستور اجرا",
+      "instruction": "فایل README.md را با توضیح کوتاه تابع add و دستور اجرای تست‌ها با unittest به‌همراه بخش پاسخ تکمیلی بنویس.",
+      "acceptance": [
+        "README.md دستور python -m unittest discover را ذکر می‌کند",
+        "README.md با کدگذاری utf-8 بدون خطا خوانده می‌شود"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "README.md"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"d=open('README.md',encoding='utf-8').read(); assert 'unittest' in d and d.strip()\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "docs"
+      ],
+      "phase": "p3",
+      "depends_on": [],
+      "file_scope": [
+        "README.md"
+      ],
+      "required_tests": [],
+      "risk": "low",
+      "parallelizable": true,
+      "covers": [
+        "R3"
+      ],
+      "estimate": {
+        "minutes": 10,
+        "tokens": 1200
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p3-2",
+      "title": "تأیید اجرا بدون وابستگی بیرونی",
+      "instruction": "بررسی کن که add.py فقط از ماژول‌های کتابخانهٔ استاندارد استفاده می‌کند و کل تست‌ها از ریشهٔ ورک‌اسپیس دوباره سبز می‌شوند.",
+      "acceptance": [
+        "add.py هیچ import غیر از کتابخانهٔ استاندارد ندارد",
+        "اجرای discover با کد خروج صفر پایان می‌یابد"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import ast;t=ast.parse(open('add.py',encoding='utf-8').read());m=[n.names[0].name for n in ast.walk(t) if isinstance(n,ast.Import)];assert all(x in ('typing','numbers') for x in m), m\""
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest discover -q"
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "ops"
+      ],
+      "phase": "p3",
+      "depends_on": [],
+      "file_scope": [
+        "add.py",
+        "test_add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R4",
+        "R2"
+      ],
+      "estimate": {
+        "minutes": 8,
+        "tokens": 1000
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p3-3",
+      "title": "بررسی نبود فراخوانی خطرناک",
+      "instruction": "add.py را از نظر فراخوانی eval، exec، compile و __import__ بررسی کن و در صورت وجود حذفشان کن سپس تست‌ها را دوباره اجرا کن.",
+      "acceptance": [
+        "add.py هیچ فراخوانی eval یا exec یا compile ندارد",
+        "اجرای discover پس از تغییرات سبز می‌ماند"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import ast;t=ast.parse(open('add.py',encoding='utf-8').read());b=[n.func.id for n in ast.walk(t) if isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id in ('eval','exec','compile','__import__')];assert not b, b\""
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest discover -q"
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "security"
+      ],
+      "phase": "p3",
+      "depends_on": [],
+      "file_scope": [
+        "add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "low",
+      "parallelizable": true,
+      "covers": [
+        "R1",
+        "R2"
+      ],
+      "estimate": {
+        "minutes": 8,
+        "tokens": 1000
+      },
+      "notes": "generated"
+    }
+  ]
+}

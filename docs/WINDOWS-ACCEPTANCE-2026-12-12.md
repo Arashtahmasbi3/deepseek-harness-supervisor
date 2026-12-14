@@ -44,24 +44,21 @@
 
 ## Unified local acceptance run
 
-Project `acceptance-4f`, isolated DSH home, current code HEAD:
+Project `acceptance-final-2`, isolated DSH home, code HEAD `4f62727`:
 
-- **Run head:** `4f62727`
-- Session: `session-4de79343-430d-4150-a99e-f72f07b547df`
-- Workspace: `projects/acceptance-4f/workspace`
-- Initial independent check: PASS
-- External sealed acceptance: PASS; test file hash unchanged
-- Deliberate failure: `final-head.txt missing` — FAIL
-- User correction in same DSH Session: PASS
+- Session: `session-c5a6bf12-9f57-4edc-8b29-4f6d9a306347`
+- Workspace: `projects/acceptance-final-2/workspace`
+- Initial external acceptance + check: PASS
+- Deliberate failure: `final2.txt missing` — FAIL
+- Correction in same DSH Session: PASS
 - Recheck + external acceptance after fix: PASS
-- Mismatch Session: `session-68b5296f-3acc-4dfa-adfa-0c401c56e3f2` in `mismatch-workspace`; bind rejected with expected/actual + guidance
-- Panel mismatch/recovery: PASS
 - DSH off/on: observe/check PASS
 - Panel restart: binding/state/4 messages preserved
-- Sentinel: only post-run hash captured; full before/after is NOT RUN for this run
-- Release approval test (local): PASS; no remote publish
+- Sentinel before/after: `4C7CE28...2919` both; unchanged
+- Mismatch/recovery was tested separately in `acceptance-4f`, not merged into this run
+- Release approval gate: local tests PASS; no remote publish
 
-Raw summary: `artifacts/review2/acceptance-4f/run.json`
+Raw summary: `artifacts/review2/acceptance-final-2/run.json`
 
 ## Current decision
 

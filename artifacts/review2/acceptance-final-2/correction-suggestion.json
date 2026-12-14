@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "write_allowed": false,
+  "available": true,
+  "session_id": "session-c5a6bf12-9f57-4edc-8b29-4f6d9a306347",
+  "step_id": "s1",
+  "step_title": "Verify final-2 artifact",
+  "status": "failed",
+  "gaps": [
+    "final2 marker: final2.txt missing"
+  ],
+  "failed_checks": [
+    {
+      "name": "final2 marker",
+      "detail": "final2.txt missing"
+    }
+  ],
+  "reason": "independent session checks failed",
+  "message": "Please fix step s1 (Verify final-2 artifact) in the workspace.\nDo not edit the acceptance files or the test harness.\nThe independent checks failed with these gaps:\n- final2 marker: final2.txt missing\nFailed checks:\n- final2 marker: final2.txt missing\nReviewer reason: independent session checks failed\nAfter fixing, report the changed files and the exact test command/result.",
+  "created_at": "2026-12-14T06:46:29+03:30"
+}

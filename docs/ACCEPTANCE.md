@@ -9,7 +9,7 @@
 
 | # | Criterion | Status | Evidence / gap |
 |---:|---|---|---|
-| 1 | Goal → Plan | **PASS (local, with clarification)** | `goal-gate`: `start` generated plan, clarification answered, goal/plan approved; run before plan approval refused; `artifacts/review2/goal-gate/` |
+| 1 | Goal → Plan | **PASS (local, with clarification)** | `goal-4f` in detached checkout of `4f62727`: start, clarification, goal/plan approval, run refused before plan approval, run started after; `artifacts/review2/goal-4f/` |
 | 2 | Real change by DSH | **PASS** | `acceptance-head.txt` created by real DSH; `artifacts/review2/acceptance-head/` |
 | 3 | Live execution view | **PASS (local)** | DSH UI and panel screenshots in `acceptance-head/` |
 | 4 | Independent test execution | **PASS (local)** | external sealed test hash unchanged; `external.json` |
@@ -32,17 +32,18 @@
 
 | Gate | Result |
 |---|---|
-| Local suite on `4f62727` | **PASS — 242 tests** (`artifacts/review2/acceptance-4f/suite.txt`) |
-| Health on `4f62727` | **8 OK + 1 SKIP** (`panel_live`: panel not running; `acceptance-4f/health.txt`) |
-| Unified local acceptance (`acceptance-4f`) | **PASS (local) at `4f62727`** (`acceptance-4f/run.json`) |
+| Local suite on `4f62727` | **PASS — 242 tests** (`artifacts/review2/acceptance-final-2/suite.txt`) |
+| Health on `4f62727` | **8 OK + 1 SKIP** (`panel_live`: panel not running; `acceptance-final-2/health.txt`) |
+| Unified local acceptance (`acceptance-final-2`) | **PASS (local) at `4f62727`** (`acceptance-final-2/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
 | CI for local `4f62727` | **NOT RUN** — not pushed |
 | Clean Windows VM/account | **NOT RUN** |
 
 ## Evidence integrity
 
-- `acceptance-4f/run.json`: run head `4f62727`; sentinel only post-run hash
-  captured, so full before/after sentinel for this run is **NOT RUN**.
+- `acceptance-final-2/run.json`: code head `4f62727`; sentinel before/after
+  `4C7CE28...2919` both captured and unchanged.
+- `acceptance-4f/run.json`: earlier run; sentinel before/after **NOT RUN**.
 - `acceptance-head/run.json`: historical run at `3f29760`; check hash unchanged.
 - `acceptance-local/run.json`: historical run at `3f29760`.
 - `session-error.json` contains expected/actual workspace and guidance; no token.
