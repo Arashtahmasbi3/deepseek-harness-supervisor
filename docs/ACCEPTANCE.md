@@ -1,9 +1,9 @@
 # Acceptance Matrix — 11 Criteria + 2 Conditions
 
 **Date:** 2026-12-12
-**Local HEAD:** `cb2f626` (vertical run code at `de0cf43`; only tests/docs/evidence changed afterward)
-**Remote HEAD:** `ecb6d28` (11 commits behind local; no push performed)
-**Verdict:** **CONDITIONAL — local vertical run PASS at `de0cf43`; clean Windows VM and remote CI NOT RUN**
+**Local HEAD:** `4f62727` (vertical run code)
+**Remote HEAD:** `ecb6d28` (12 commits behind local; no push performed)
+**Verdict:** **CONDITIONAL — local vertical run PASS at `4f62727`; clean Windows VM and remote CI NOT RUN**
 
 ## 11 Criteria
 
@@ -32,18 +32,19 @@
 
 | Gate | Result |
 |---|---|
-| Local suite on `de0cf43` | **PASS — 242 tests** (`artifacts/review2/acceptance-head/suite-final-242.txt`) |
-| Health on `de0cf43` | **8 OK + 1 SKIP** (`panel_live`: panel not running; `acceptance-head/health-final-242.txt`) |
-| Unified local acceptance (`acceptance-head`) | **PASS (local) at `de0cf43`** (`acceptance-head/run.json`) |
+| Local suite on `4f62727` | **PASS — 242 tests** (`artifacts/review2/acceptance-4f/suite.txt`) |
+| Health on `4f62727` | **8 OK + 1 SKIP** (`panel_live`: panel not running; `acceptance-4f/health.txt`) |
+| Unified local acceptance (`acceptance-4f`) | **PASS (local) at `4f62727`** (`acceptance-4f/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
-| CI for local `de0cf43` | **NOT RUN** — not pushed |
+| CI for local `4f62727` | **NOT RUN** — not pushed |
 | Clean Windows VM/account | **NOT RUN** |
 
 ## Evidence integrity
 
-- `acceptance-local/run.json`: run head `3f29760`; current HEAD `2b72d36`.
-- `check_before_hash == check_after_hash` = `CDA1BE17...7148F`.
-- Sentinel SHA-256 before/after = `2B6D26DF...FDB`; unchanged.
+- `acceptance-4f/run.json`: run head `4f62727`; sentinel only post-run hash
+  captured, so full before/after sentinel for this run is **NOT RUN**.
+- `acceptance-head/run.json`: historical run at `3f29760`; check hash unchanged.
+- `acceptance-local/run.json`: historical run at `3f29760`.
 - `session-error.json` contains expected/actual workspace and guidance; no token.
 - DSH launch logs have `token=<redacted>`; no credential copied into project,
   workspace, log or artifact.
@@ -52,9 +53,12 @@
 
 Do **not** merge or call a stable initial release until:
 
-1. the vertical run is repeated on the exact release HEAD;
-2. a clean Windows VM/account install is executed;
-3. acceptance criteria 1, 3, 4, 10 and 11 are closed or explicitly accepted as
-   separate release gates;
-4. CI is executed for the exact release HEAD (local-only commits have no remote
-   CI).
+1. a clean Windows VM/account install is executed;
+2. CI is executed for the exact release HEAD (local-only commits have no remote
+   CI);
+3. DSH and Supervisor isolation is raised above the current shared Windows user
+   if that boundary is required for release;
+4. the full-run sentinel before/after is captured (current `acceptance-4f` has
+   only the post-run hash);
+5. criteria 1 and 11 have their documented local clarification caveats accepted
+   by the release owner.

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "session_id": "session-4de79343-430d-4150-a99e-f72f07b547df",
+  "observed_at": "2026-12-14T06:32:27+03:30",
+  "fingerprint": {
+    "file": "session.v4.jsonl.zstd",
+    "size": 40319,
+    "mtime": 1797217222
+  },
+  "messages": 4,
+  "last_error": "",
+  "decode": {
+    "bytesIn": 40319,
+    "frames": 47,
+    "decoded": 47,
+    "failed": 0,
+    "bytesOut": 109281
+  },
+  "expected_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-4f\\workspace",
+  "actual_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-4f\\workspace",
+  "workspace_state": "ok"
+}

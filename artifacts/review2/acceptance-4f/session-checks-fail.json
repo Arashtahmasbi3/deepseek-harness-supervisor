@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "write_allowed": false,
+  "session_id": "session-4de79343-430d-4150-a99e-f72f07b547df",
+  "step_id": "s1",
+  "step_title": "Verify final HEAD artifact",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-4f\\workspace",
+  "checks": [
+    {
+      "name": "final HEAD marker",
+      "ok": false,
+      "detail": "final-head.txt missing"
+    }
+  ],
+  "failed": [
+    {
+      "name": "final HEAD marker",
+      "ok": false,
+      "detail": "final-head.txt missing"
+    }
+  ],
+  "checked_at": "2026-12-14T06:29:49+03:30"
+}

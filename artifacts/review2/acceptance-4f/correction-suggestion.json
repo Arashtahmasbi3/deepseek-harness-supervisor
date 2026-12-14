@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "write_allowed": false,
+  "available": true,
+  "session_id": "session-4de79343-430d-4150-a99e-f72f07b547df",
+  "step_id": "s1",
+  "step_title": "Verify final HEAD artifact",
+  "status": "failed",
+  "gaps": [
+    "final HEAD marker: final-head.txt missing"
+  ],
+  "failed_checks": [
+    {
+      "name": "final HEAD marker",
+      "detail": "final-head.txt missing"
+    }
+  ],
+  "reason": "independent session checks failed",
+  "message": "Please fix step s1 (Verify final HEAD artifact) in the workspace.\nDo not edit the acceptance files or the test harness.\nThe independent checks failed with these gaps:\n- final HEAD marker: final-head.txt missing\nFailed checks:\n- final HEAD marker: final-head.txt missing\nReviewer reason: independent session checks failed\nAfter fixing, report the changed files and the exact test command/result.",
+  "created_at": "2026-12-14T06:29:50+03:30"
+}

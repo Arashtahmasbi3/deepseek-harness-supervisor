@@ -1,0 +1,20 @@
+{
+  "head": "4f62727effa0aef1cc6ac2bf27914fea3133ee4d",
+  "project": "acceptance-4f",
+  "session_id": "session-4de79343-430d-4150-a99e-f72f07b547df",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\acceptance-4f\\workspace",
+  "check_initial": "PASS",
+  "external_initial": "PASS",
+  "deliberate_failure": "PASS (FAIL detected)",
+  "correction_same_session": "PASS",
+  "recheck": "PASS",
+  "external_after": "PASS",
+  "mismatch": "PASS (rejected)",
+  "panel_mismatch": "PASS",
+  "recovery": "PASS",
+  "dsh_off_on": "PASS",
+  "panel_restart": "PASS",
+  "messages": 4,
+  "sentinel_sha256": "C7C51ED45531FB9E2391DF37C47FA660277A5F605E62D03677FEFA726B2F4F77",
+  "sentinel_before_after": "NOT CAPTURED for full run; only post-run hash"
+}
