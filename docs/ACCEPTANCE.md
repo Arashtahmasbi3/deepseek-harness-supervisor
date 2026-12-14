@@ -10,11 +10,11 @@
 | # | Criterion | Status | Evidence / gap |
 |---:|---|---|---|
 | 1 | Goal → Plan | **PASS (local)** | `unified-fixed`: clarification heading fix; planner generated valid plan; run refused before plan approval; approved and bound to Session; `artifacts/review2/unified-fixed/` |
-| 2 | Real change by DSH | **PASS** | `unified.txt` created by real DSH in `unified-run` |
-| 3 | Live execution view | **PASS (local)** | timestamped screenshot `unified-run/panel-live-20261214T0656.png`; session `session-5f72...` |
-| 4 | Independent test execution | **PASS (local)** | external sealed test hash unchanged; `unified-run/external.json` |
-| 5 | Deliberate defect detection | **PASS** | missing-file check FAIL; `unified-run/check-fail.txt` |
-| 6 | Feedback to same Session | **PASS** | correction entered in same DSH Session; `unified-run/history.md` |
+| 2 | Real change by DSH | **PASS** | `unified.txt` created by real DSH in `unified-fixed` |
+| 3 | Live execution view | **PASS (local)** | timestamped screenshot `unified-fixed/panel-live-20261214T0842.png`; session `session-b02e...` |
+| 4 | Independent test execution | **PASS (local)** | external sealed test hash unchanged; `unified-fixed/external.json` |
+| 5 | Deliberate defect detection | **PASS** | directory-collision check FAIL; `unified-fixed/check-fail.txt` |
+| 6 | Feedback to same Session | **PASS** | correction entered in same DSH Session; `unified-fixed/history.md` |
 | 7 | Fix by DSH | **PASS** | correction recreated `unified.txt` |
 | 8 | Re-run tests | **PASS** | independent check and external acceptance PASS after fix |
 | 9 | Evidence recorded | **PASS** | session/binding/checks/external artifacts |
