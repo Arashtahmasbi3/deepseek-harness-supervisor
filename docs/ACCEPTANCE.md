@@ -32,15 +32,16 @@
 
 | Gate | Result |
 |---|---|
-| Unified Goal→Plan + Session + Live view (`unified-run`) | **PARTIAL** — Goal/Plan generation invalid; manual plan fallback; Session/live/check/restart PASS (`unified-run/run.json`) |
-| Sentinel in `unified-run` | **NOT RUN** — no before hash; do not attribute final-2 sentinel |
-| Mismatch in `unified-run` | **NOT RUN** — separate 4f evidence not merged |
+| Clean Windows VM/account | **NOT RUN** — no fresh VM/account; execution stopped pending environment (`artifacts/review2/clean-install/attempt.json`) |
 | Local suite on `084c5d3` | **PASS — 243 tests** (`artifacts/review2/unified-fixed/suite.txt`) |
 | Health on `084c5d3` | **8 OK + 1 SKIP** (`panel_live`: panel not running; `unified-fixed/health.txt`) |
 | Unified Goal→Plan + Session + Live view (`unified-fixed`) | **PASS (local) at `084c5d3`** (`unified-fixed/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
-| CI for local `4f62727` | **NOT RUN** — not pushed |
-| Clean Windows VM/account | **NOT RUN** — no fresh VM/account available; `artifacts/review2/clean-install/attempt.json` |
+| CI for local `084c5d3` | **NOT RUN** — not pushed |
+| Local development suite (`084c5d3`) | **PASS — supporting evidence only**; `artifacts/review2/release-readiness/suite-local.txt` |
+| Local development Health (`084c5d3`) | **8 OK + 1 SKIP**; `release-readiness/health-local.txt` |
+| Release notes | `docs/RELEASE-NOTES-WINDOWS-INITIAL.md` |
+| Clean-install runbook | `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |
 | Windows user/VM isolation | **ACCEPTED LIMITATION** for initial single-user local release; not a PASS and not sufficient for multi-user/untrusted use |
 
 ## Evidence integrity

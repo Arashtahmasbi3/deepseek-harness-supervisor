@@ -1,6 +1,9 @@
 # Windows-first acceptance baseline — 2026-12-12
 
-**Status:** CONDITIONAL — unified local run passed at `084c5d3`; clean-machine install and remote CI remain NOT RUN.
+**Status:** CONDITIONAL — unified local run passed at `084c5d3`; clean-machine
+install, clean-machine suite/Health and remote CI remain NOT RUN. Runbook:
+`docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md`. Release notes:
+`docs/RELEASE-NOTES-WINDOWS-INITIAL.md`.
 
 ## Environment
 

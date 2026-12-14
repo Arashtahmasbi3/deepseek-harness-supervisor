@@ -1,0 +1,32 @@
+{
+  "production_commit": "084c5d3e194957cb6efc683733c80ff0ea73ed4c",
+  "evidence_head": "ccd06afe360fc7293fbad6b23d2c51561bd3dad6",
+  "local_environment_only": true,
+  "suite": {
+    "tests": 243,
+    "status": "PASS",
+    "artifact": "artifacts/review2/release-readiness/suite-local.txt"
+  },
+  "workflow_equivalent": {
+    "modules": 26,
+    "status": "PASS",
+    "artifact": "artifacts/review2/release-readiness/workflow-local.txt"
+  },
+  "health": {
+    "ok": 8,
+    "skip": 1,
+    "skip_reason": "panel_live: panel not running",
+    "artifact": "artifacts/review2/release-readiness/health-local.txt"
+  },
+  "clean_windows": {
+    "status": "NOT RUN",
+    "reason": "No fresh Windows VM/account available",
+    "artifact": "artifacts/review2/clean-install/attempt.json"
+  },
+  "ci_remote": {
+    "status": "NOT RUN",
+    "reason": "not pushed; remote ecb6d28 run is not this commit"
+  },
+  "release_notes": "docs/RELEASE-NOTES-WINDOWS-INITIAL.md",
+  "runbook": "docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md"
+}
