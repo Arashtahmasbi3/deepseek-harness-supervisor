@@ -1,6 +1,6 @@
 # Windows-first acceptance baseline — 2026-12-12
 
-**Status:** CONDITIONAL — local vertical run passed at `de0cf43`; clean-machine install and remote CI for this exact HEAD remain NOT RUN.
+**Status:** CONDITIONAL — local vertical run passed at `de0cf43`; current HEAD `cb2f626` differs only in tests/docs/evidence; clean-machine install and remote CI remain NOT RUN.
 
 ## Environment
 

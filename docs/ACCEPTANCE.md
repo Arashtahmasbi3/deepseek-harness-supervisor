@@ -1,8 +1,8 @@
 # Acceptance Matrix — 11 Criteria + 2 Conditions
 
 **Date:** 2026-12-12
-**Local HEAD:** `de0cf43`
-**Remote HEAD:** `ecb6d28` (9 commits behind local; no push performed)
+**Local HEAD:** `cb2f626` (vertical run code at `de0cf43`; only tests/docs/evidence changed afterward)
+**Remote HEAD:** `ecb6d28` (11 commits behind local; no push performed)
 **Verdict:** **CONDITIONAL — local vertical run PASS at `de0cf43`; clean Windows VM and remote CI NOT RUN**
 
 ## 11 Criteria
