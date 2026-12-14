@@ -40,7 +40,8 @@
 | Unified Goal→Plan + Session + Live view (`unified-fixed`) | **PASS (local) at `084c5d3`** (`unified-fixed/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
 | CI for local `4f62727` | **NOT RUN** — not pushed |
-| Clean Windows VM/account | **NOT RUN** |
+| Clean Windows VM/account | **NOT RUN** — no fresh VM/account available; `artifacts/review2/clean-install/attempt.json` |
+| Windows user/VM isolation | **ACCEPTED LIMITATION** for initial single-user local release; not a PASS and not sufficient for multi-user/untrusted use |
 
 ## Evidence integrity
 
@@ -57,9 +58,12 @@
 
 Do **not** merge or call a stable initial release until:
 
-1. a clean Windows VM/account install is executed;
+1. a clean Windows VM/account install is executed **and recorded**; current
+   status is **NOT RUN** (`artifacts/review2/clean-install/attempt.json`);
 2. CI is executed for the exact release HEAD (local-only commits have no remote
    CI);
-3. DSH and Supervisor isolation is raised above the current shared Windows user
-   if that boundary is required for release;
-4. release-owner accepts the documented local-only approval path.
+3. the release owner explicitly accepts the documented single-Windows-user
+   isolation limitation for the initial local release; it remains a hard
+   requirement for multi-user/untrusted deployment;
+4. clean-machine suite and Health are recorded; the local 243-test run is
+   development-machine evidence only.

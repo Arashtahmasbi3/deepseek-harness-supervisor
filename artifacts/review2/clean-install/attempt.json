@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-14T09:00:00+03:30",
+  "status": "NOT RUN",
+  "reason": "No fresh Windows VM or fresh Windows account is available in this session. WSL is not installed; only the development user profile exists.",
+  "development_environment_only": {
+    "os": "Microsoft Windows 11 Enterprise",
+    "version": "10.0.26300",
+    "python": "3.10.6",
+    "dsh": "0.2.2-rc.5",
+    "ollama": "0.40.19",
+    "users": [
+      "Arash",
+      "Public"
+    ],
+    "vm_tools": [],
+    "wsl": "not installed"
+  },
+  "clean_install_claims": false,
+  "note": "These versions are development-machine facts, not clean-install evidence."
+}

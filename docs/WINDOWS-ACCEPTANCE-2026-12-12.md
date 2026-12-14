@@ -64,8 +64,13 @@ Raw summary: `artifacts/review2/unified-fixed/run.json`
 
 Do **not** call this a stable initial release yet. The local vertical run passed
 at `084c5d3`, but clean-machine install and remote CI for this exact HEAD remain
-NOT RUN. DSH/Supervisor still share one Windows user; the isolated home improves
-the workspace boundary but is not equivalent to a separate user/VM boundary.
+NOT RUN.
+
+**Windows user/VM isolation:** for the initial single-user local release this is
+an **accepted limitation**, not a PASS: DSH and Supervisor still share one
+Windows user, so the isolated home is a workspace boundary, not a security
+boundary. A separate Windows user/VM remains a hard requirement for multi-user
+or untrusted deployment. Clean-install evidence: `artifacts/review2/clean-install/attempt.json`.
 
 ## Commands used
 

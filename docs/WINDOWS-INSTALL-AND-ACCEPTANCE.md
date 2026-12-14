@@ -1,7 +1,9 @@
 # Windows install and vertical acceptance
 
 **Status:** runbook ready; clean Windows VM/account **NOT RUN** in this
-environment.
+environment. The available machine is the development Windows 11 user; WSL is
+not installed and no VM tooling/account is available. This is not clean-install
+evidence. See `artifacts/review2/clean-install/attempt.json`.
 
 ## Prerequisites
 
