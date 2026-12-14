@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "write_allowed": false,
+  "session_id": "session-5f72753b-afec-4d65-ba95-d2f7018fddc9",
+  "step_id": "s1",
+  "step_title": "Verify unified marker",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\unified-run\\workspace",
+  "checks": [
+    {
+      "name": "unified marker",
+      "ok": true,
+      "detail": "pattern 'UNIFIED-OK' found in unified.txt"
+    }
+  ],
+  "failed": [],
+  "checked_at": "2026-12-14T06:55:43+03:30"
+}

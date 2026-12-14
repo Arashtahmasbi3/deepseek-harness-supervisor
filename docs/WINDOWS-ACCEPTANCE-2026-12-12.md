@@ -36,6 +36,7 @@
 | Goal → Plan product path | **PASS (local)** | `artifacts/review2/goal-gate/` |
 | Release approval gate (local) | **PASS (local)** | `artifacts/review2/acceptance-head/release-approval-test.txt`, `tests.test_security_release` |
 | Unified local acceptance (`acceptance-4f`) | **PASS (local) at `4f62727`** | `artifacts/review2/acceptance-4f/run.json` |
+| Goal→Plan + Session + live view (`unified-run`) | **PARTIAL** — plan generation invalid; manual fallback | `artifacts/review2/unified-run/run.json` |
 | Earlier acceptance-local run | **PARTIAL / historical** — run at `3f29760` | `artifacts/review2/acceptance-local/run.json` |
 | CI for local `4f62727` | **NOT RUN** | not pushed |
 | Clean-machine install | **NOT RUN** | no fresh VM/account available; see `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |

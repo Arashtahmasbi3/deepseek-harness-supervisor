@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "session_id": "session-5f72753b-afec-4d65-ba95-d2f7018fddc9",
+  "observed_at": "2026-12-14T06:56:13+03:30",
+  "fingerprint": {
+    "file": "session.v4.jsonl.zstd",
+    "size": 37616,
+    "mtime": 1797218769
+  },
+  "messages": 4,
+  "last_error": "",
+  "decode": {
+    "bytesIn": 37616,
+    "frames": 47,
+    "decoded": 47,
+    "failed": 0,
+    "bytesOut": 101195
+  },
+  "expected_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\unified-run\\workspace",
+  "actual_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\unified-run\\workspace",
+  "workspace_state": "ok"
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "write_allowed": false,
+  "available": true,
+  "session_id": "session-5f72753b-afec-4d65-ba95-d2f7018fddc9",
+  "step_id": "s1",
+  "step_title": "Verify unified marker",
+  "status": "failed",
+  "gaps": [
+    "unified marker: unified.txt missing"
+  ],
+  "failed_checks": [
+    {
+      "name": "unified marker",
+      "detail": "unified.txt missing"
+    }
+  ],
+  "reason": "independent session checks failed",
+  "message": "Please fix step s1 (Verify unified marker) in the workspace.\nDo not edit the acceptance files or the test harness.\nThe independent checks failed with these gaps:\n- unified marker: unified.txt missing\nFailed checks:\n- unified marker: unified.txt missing\nReviewer reason: independent session checks failed\nAfter fixing, report the changed files and the exact test command/result.",
+  "created_at": "2026-12-14T06:55:44+03:30"
+}

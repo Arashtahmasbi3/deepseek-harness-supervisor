@@ -1,0 +1,20 @@
+{
+  "code_head": "4f62727effa0aef1cc6ac2bf27914fea3133ee4d",
+  "evidence_head": "7b275e799e03b4afb387ad9f98495c94b6d18f20",
+  "project": "unified-run",
+  "session_id": "session-5f72753b-afec-4d65-ba95-d2f7018fddc9",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\unified-run\\workspace",
+  "goal_plan": "PARTIAL: start/intake clarification succeeded; generated plan invalid; manual plan registered",
+  "run_before_approval": "REFUSED exit=2",
+  "run_after_approval": "NOT RUN (runtime executed via DSH UI)",
+  "session_bind": "PASS",
+  "live_view": "PASS; timestamped panel screenshot",
+  "check_initial": "PASS",
+  "failure": "PASS (missing file)",
+  "correction": "PASS same DSH Session",
+  "recheck": "PASS",
+  "restart": "PASS; 4 messages/state",
+  "acceptance_hash": "PASS; test file before==after",
+  "sentinel": "NOT RUN (no before hash)",
+  "mismatch": "NOT RUN (not run in unified-run); separate 4f evidence not merged"
+}
