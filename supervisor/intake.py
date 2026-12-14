@@ -67,7 +67,15 @@ def _slug(text: str, fallback: str) -> str:
 
 def _sentences(text: str) -> list[str]:
     parts = re.split(r"(?<=[.!?؟])\s+|\n+|؛", text or "")
-    return [part.strip(" \t-•*") for part in parts if part.strip(" \t-•*")]
+    # Markdown headings are document structure, not goal requirements. The
+    # clarification answer is appended after a "# پاسخ تکمیلی" heading; keeping
+    # that heading as R3 makes the planner cover a sentence the user never
+    # stated, and the coverage gate then rejects an otherwise valid plan.
+    return [
+        part.strip(" \t-•*")
+        for part in parts
+        if part.strip(" \t-•*") and not part.lstrip().startswith("#")
+    ]
 
 
 def _dedupe(items: list[str]) -> list[str]:

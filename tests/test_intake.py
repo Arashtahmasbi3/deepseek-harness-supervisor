@@ -59,6 +59,17 @@ class TestGoalIntake(unittest.TestCase):
         self.assertEqual(len(second["goal_versions"]), 2)
         self.assertEqual(first["current_goal_version"], 1)
 
+    def test_clarification_heading_is_not_a_requirement(self):
+        intake.create("Build a small calculator with tests.", project="clar", root=self.root)
+        mission = intake.add_answer(
+            "No trailing newline; overwrite if it exists; no other files.",
+            "clar",
+            root=self.root,
+        )["mission"]
+        requirements = mission["goal"]["requirements"]
+        self.assertFalse(any(item.lstrip().startswith("#") for item in requirements))
+        self.assertTrue(any("No trailing newline" in item for item in requirements))
+
     def test_custom_analyzer_is_used(self):
         def analyzer(text):
             return {
