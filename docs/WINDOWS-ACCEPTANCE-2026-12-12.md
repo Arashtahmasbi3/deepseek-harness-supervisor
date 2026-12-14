@@ -1,6 +1,6 @@
 # Windows-first acceptance baseline — 2026-12-12
 
-**Status:** CONDITIONAL — local vertical run passed at `4f62727`; clean-machine install and remote CI remain NOT RUN.
+**Status:** CONDITIONAL — unified local run passed at `084c5d3`; clean-machine install and remote CI remain NOT RUN.
 
 ## Environment
 
@@ -13,7 +13,7 @@
 
 | Area | Result | Evidence |
 |---|---|---|
-| Unit/integration suite | **PASS** — 242 tests | `artifacts/review2/acceptance-4f/suite.txt` |
+| Unit/integration suite | **PASS** — 243 tests | `artifacts/review2/unified-fixed/suite.txt` |
 | CI Ubuntu | **PASS for remote `ecb6d28`** | run `48893765363` |
 | CI Windows | **PASS for remote `ecb6d28`** | run `48893765363` |
 | Read-only Session binding | **PASS** | `artifacts/review2/observer-dedicated-e2e/session-binding.json` |
@@ -36,35 +36,34 @@
 | Goal → Plan product path | **PASS (local)** | `artifacts/review2/goal-gate/` |
 | Release approval gate (local) | **PASS (local)** | `artifacts/review2/acceptance-head/release-approval-test.txt`, `tests.test_security_release` |
 | Unified local acceptance (`acceptance-4f`) | **PASS (local) at `4f62727`** | `artifacts/review2/acceptance-4f/run.json` |
-| Goal→Plan + Session + live view (`unified-run`) | **PARTIAL** — plan generation invalid; manual fallback | `artifacts/review2/unified-run/run.json` |
+| Goal→Plan + Session + live view (`unified-fixed`) | **PASS (local)** | `artifacts/review2/unified-fixed/run.json` |
 | Earlier acceptance-local run | **PARTIAL / historical** — run at `3f29760` | `artifacts/review2/acceptance-local/run.json` |
-| CI for local `4f62727` | **NOT RUN** | not pushed |
+| CI for local `084c5d3` | **NOT RUN** | not pushed |
 | Clean-machine install | **NOT RUN** | no fresh VM/account available; see `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |
 | Same Windows user/VM isolation | **LIMITATION** | DSH and Supervisor share the current Windows user; Home isolation is not a user/VM boundary |
 | Real publish/merge approval path | **PARTIAL** | unit tests only; no remote publish |
 
 ## Unified local acceptance run
 
-Project `acceptance-final-2`, isolated DSH home, code HEAD `4f62727`:
+Project `unified-fixed`, isolated DSH home, code HEAD `084c5d3`:
 
-- Session: `session-c5a6bf12-9f57-4edc-8b29-4f6d9a306347`
-- Workspace: `projects/acceptance-final-2/workspace`
-- Initial external acceptance + check: PASS
-- Deliberate failure: `final2.txt missing` — FAIL
-- Correction in same DSH Session: PASS
-- Recheck + external acceptance after fix: PASS
-- DSH off/on: observe/check PASS
-- Panel restart: binding/state/4 messages preserved
-- Sentinel before/after: `4C7CE28...2919` both; unchanged
-- Mismatch/recovery was tested separately in `acceptance-4f`, not merged into this run
-- Release approval gate: local tests PASS; no remote publish
+- Session: `session-b02efa51-2200-4b35-b31b-6dfb39fab8ca`
+- Goal → Plan: clarification fixed; generated plan valid; run refused before approval, then approved
+- Live view: timestamped panel screenshot (`panel-live-20261214T0842.png`)
+- Independent check: PASS; deliberate directory-collision defect: FAIL
+- Correction in same DSH Session: PASS; recheck: PASS
+- Mismatch Session: `session-4e34a5bf-60aa-4bd3-9082-84c8159c708d`; bind rejected
+- Panel mismatch/recovery: PASS
+- Panel restart: PASS — 4 messages/state recovered
+- External acceptance test hash: before == after
+- Sentinel before/after: `ACD3EA36...39E9`; unchanged
 
-Raw summary: `artifacts/review2/acceptance-final-2/run.json`
+Raw summary: `artifacts/review2/unified-fixed/run.json`
 
 ## Current decision
 
 Do **not** call this a stable initial release yet. The local vertical run passed
-at `4f62727`, but clean-machine install and remote CI for this exact HEAD remain
+at `084c5d3`, but clean-machine install and remote CI for this exact HEAD remain
 NOT RUN. DSH/Supervisor still share one Windows user; the isolated home improves
 the workspace boundary but is not equivalent to a separate user/VM boundary.
 

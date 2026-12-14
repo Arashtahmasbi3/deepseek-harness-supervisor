@@ -1,15 +1,15 @@
 # Acceptance Matrix — 11 Criteria + 2 Conditions
 
 **Date:** 2026-12-12
-**Local HEAD:** `4f62727` (vertical run code)
-**Remote HEAD:** `ecb6d28` (12 commits behind local; no push performed)
-**Verdict:** **CONDITIONAL — local vertical run PASS at `4f62727`; clean Windows VM and remote CI NOT RUN**
+**Local HEAD:** `084c5d3` (production fix; evidence commit follows)
+**Remote HEAD:** `ecb6d28` (16 commits behind local; no push performed)
+**Verdict:** **CONDITIONAL — unified local run PASS at `084c5d3`; clean Windows VM and remote CI NOT RUN**
 
 ## 11 Criteria
 
 | # | Criterion | Status | Evidence / gap |
 |---:|---|---|---|
-| 1 | Goal → Plan | **PARTIAL** | `unified-run`: start/intake and clarification OK, but generated plan was invalid (`uncovered requirement`); a manual plan had to be registered. Evidence `artifacts/review2/unified-run/` |
+| 1 | Goal → Plan | **PASS (local)** | `unified-fixed`: clarification heading fix; planner generated valid plan; run refused before plan approval; approved and bound to Session; `artifacts/review2/unified-fixed/` |
 | 2 | Real change by DSH | **PASS** | `unified.txt` created by real DSH in `unified-run` |
 | 3 | Live execution view | **PASS (local)** | timestamped screenshot `unified-run/panel-live-20261214T0656.png`; session `session-5f72...` |
 | 4 | Independent test execution | **PASS (local)** | external sealed test hash unchanged; `unified-run/external.json` |
@@ -35,20 +35,20 @@
 | Unified Goal→Plan + Session + Live view (`unified-run`) | **PARTIAL** — Goal/Plan generation invalid; manual plan fallback; Session/live/check/restart PASS (`unified-run/run.json`) |
 | Sentinel in `unified-run` | **NOT RUN** — no before hash; do not attribute final-2 sentinel |
 | Mismatch in `unified-run` | **NOT RUN** — separate 4f evidence not merged |
-| Local suite on `4f62727` | **PASS — 242 tests** (`artifacts/review2/acceptance-final-2/suite.txt`) |
-| Health on `4f62727` | **8 OK + 1 SKIP** (`panel_live`: panel not running; `acceptance-final-2/health.txt`) |
-| Unified local acceptance (`acceptance-final-2`) | **PASS (local) at `4f62727`** (`acceptance-final-2/run.json`) |
+| Local suite on `084c5d3` | **PASS — 243 tests** (`artifacts/review2/unified-fixed/suite.txt`) |
+| Health on `084c5d3` | **8 OK + 1 SKIP** (`panel_live`: panel not running; `unified-fixed/health.txt`) |
+| Unified Goal→Plan + Session + Live view (`unified-fixed`) | **PASS (local) at `084c5d3`** (`unified-fixed/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
 | CI for local `4f62727` | **NOT RUN** — not pushed |
 | Clean Windows VM/account | **NOT RUN** |
 
 ## Evidence integrity
 
-- `acceptance-final-2/run.json`: code head `4f62727`; sentinel before/after
-  `4C7CE28...2919` both captured and unchanged.
-- `acceptance-4f/run.json`: earlier run; sentinel before/after **NOT RUN**.
-- `acceptance-head/run.json`: historical run at `3f29760`; check hash unchanged.
-- `acceptance-local/run.json`: historical run at `3f29760`.
+- `unified-fixed/run.json`: code head `084c5d3`; sentinel before/after
+  `ACD3EA36...39E9`; mismatch/recovery and live view in the same run.
+- `unified-run/run.json`: failed-plan evidence; kept separate; no fallback
+  is counted as a pass.
+- `acceptance-final-2/run.json`: historical local run at `4f62727`.
 - `session-error.json` contains expected/actual workspace and guidance; no token.
 - DSH launch logs have `token=<redacted>`; no credential copied into project,
   workspace, log or artifact.
@@ -62,7 +62,4 @@ Do **not** merge or call a stable initial release until:
    CI);
 3. DSH and Supervisor isolation is raised above the current shared Windows user
    if that boundary is required for release;
-4. the full-run sentinel before/after is captured (current `acceptance-4f` has
-   only the post-run hash);
-5. criteria 1 and 11 have their documented local clarification caveats accepted
-   by the release owner.
+4. release-owner accepts the documented local-only approval path.
