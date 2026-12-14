@@ -42,7 +42,7 @@ install, clean-machine suite/Health and remote CI remain NOT RUN. Runbook:
 | Goal→Plan + Session + live view (`unified-fixed`) | **PASS (local)** | `artifacts/review2/unified-fixed/run.json` |
 | Earlier acceptance-local run | **PARTIAL / historical** — run at `3f29760` | `artifacts/review2/acceptance-local/run.json` |
 | CI for local `084c5d3` | **NOT RUN** | not pushed |
-| Clean-machine install | **NOT RUN** | no fresh VM/account available; see `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |
+| Clean-machine install | **NOT RUN** — all clean-install steps NOT RUN; no fresh VM/account (`artifacts/review2/clean-install/blocked.json`) |
 | Same Windows user/VM isolation | **LIMITATION** | DSH and Supervisor share the current Windows user; Home isolation is not a user/VM boundary |
 | Real publish/merge approval path | **PARTIAL** | unit tests only; no remote publish |
 

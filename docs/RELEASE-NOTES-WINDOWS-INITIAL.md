@@ -61,7 +61,7 @@ DSH 0.2.2-rc.5, Ollama 0.40.19. These are **not** clean-install evidence.
 - Local workflow-equivalent: 26 modules PASS.
 - Local Health: 8 OK + 1 SKIP (`panel_live`: panel not running).
 - Production fix: `084c5d3`; regression test included.
-- Clean-install attempt reason: `artifacts/review2/clean-install/attempt.json`.
+- Clean-install attempt reason: `artifacts/review2/clean-install/blocked.json` (all steps NOT RUN).
 
 ## Release decision
 

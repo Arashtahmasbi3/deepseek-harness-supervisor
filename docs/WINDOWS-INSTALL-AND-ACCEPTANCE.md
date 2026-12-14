@@ -4,6 +4,12 @@
 install and final-commit CI are **NOT RUN**. This runbook is ready to execute,
 but it has not been executed on a fresh VM or fresh Windows account.
 
+All clean-install steps are recorded as **NOT RUN** in
+`artifacts/review2/clean-install/blocked.json`. The available machine is the
+development Windows 11 profile; no VM tooling and no WSL are available. Required
+environment: a fresh Windows 10/11 x64 VM or fresh account with Python 3.10.x,
+Git, DSH `0.2.2-rc.5`, Ollama 0.40.x and `qwen3:4b`.
+
 ## 1. Scope and supported baseline
 
 Run this on a **fresh Windows 10/11 x64 VM or fresh Windows account**. Do not

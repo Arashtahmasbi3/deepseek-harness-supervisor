@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-14T09:10:00+03:30",
+  "status": "NOT RUN",
+  "precondition_met": false,
+  "reason": "No fresh Windows VM or fresh Windows account is available. Only the development profile exists; no VM tooling and no WSL.",
+  "environment_check": {
+    "users": [
+      "Arash",
+      "Public"
+    ],
+    "vm_tools": [],
+    "wsl": "not installed"
+  },
+  "steps": [
+    {
+      "step": "1",
+      "activity": "Install Windows/Python/Git/DSH/Ollama and record versions",
+      "status": "NOT RUN",
+      "evidence": null,
+      "reason": "No fresh Windows environment"
+    },
+    {
+      "step": "2",
+      "activity": "Fresh checkout without dev projects/venv/settings/DSH home",
+      "status": "NOT RUN",
+      "evidence": null,
+      "reason": "No fresh Windows environment"
+    },
+    {
+      "step": "3",
+      "activity": "Provision isolated DSH Home and credentials",
+      "status": "NOT RUN",
+      "evidence": null,
+      "reason": "No fresh Windows environment"
+    },
+    {
+      "step": "4",
+      "activity": "Select/verify real project Workspace in DSH UI",
+      "status": "NOT RUN",
+      "evidence": null,
+      "reason": "No fresh Windows environment"
+    },
+    {
+      "step": "5",
+      "activity": "Full Goal->Plan->approval->Session->check->correction->mismatch->restart path",
+      "status": "NOT RUN",
+      "evidence": null,
+      "reason": "No fresh Windows environment"
+    },
+    {
+      "step": "6",
+      "activity": "Acceptance test and sentinel hashes before/after",
+      "status": "NOT RUN",
+      "evidence": null,
+      "reason": "No fresh Windows environment"
+    },
+    {
+      "step": "7",
+      "activity": "Clean-machine suite/workflow/Health with skips",
+      "status": "NOT RUN",
+      "evidence": null,
+      "reason": "No fresh Windows environment"
+    },
+    {
+      "step": "8",
+      "activity": "Redact tokens/credentials from clean-machine evidence",
+      "status": "NOT RUN",
+      "evidence": null,
+      "reason": "No clean-machine evidence produced"
+    }
+  ],
+  "ci_remote_final_commit": {
+    "status": "NOT RUN",
+    "reason": "not pushed and no workflow run on this commit"
+  },
+  "release_claim": "NONE",
+  "needed_environment": "A fresh Windows 10/11 x64 VM or fresh Windows account with Python 3.10.x, Git, DSH 0.2.2-rc.5, Ollama 0.40.x and qwen3:4b; network access for install and DSH sign-in; ability to record screenshots and hashes.",
+  "evidence_path": "artifacts/review2/clean-install/blocked.json"
+}

@@ -32,7 +32,7 @@
 
 | Gate | Result |
 |---|---|
-| Clean Windows VM/account | **NOT RUN** — no fresh VM/account; execution stopped pending environment (`artifacts/review2/clean-install/attempt.json`) |
+| Clean Windows VM/account | **NOT RUN** — all 8 clean-install steps NOT RUN; no fresh VM/account (`artifacts/review2/clean-install/blocked.json`) |
 | Local suite on `084c5d3` | **PASS — 243 tests** (`artifacts/review2/unified-fixed/suite.txt`) |
 | Health on `084c5d3` | **8 OK + 1 SKIP** (`panel_live`: panel not running; `unified-fixed/health.txt`) |
 | Unified Goal→Plan + Session + Live view (`unified-fixed`) | **PASS (local) at `084c5d3`** (`unified-fixed/run.json`) |
