@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "session_id": "session-3f6a0a5b-3501-447c-a2a6-e5287a192a51",
+  "dsh_home": "C:\\Users\\Arash\\AppData\\Local\\Supervisor\\dsh-homes\\goal-gate",
+  "session_dir": "C:\\Users\\Arash\\AppData\\Local\\Supervisor\\dsh-homes\\goal-gate\\sessions\\--C-Users-Arash-Desktop-ollama~0020otumasion-projects-goal-gate-workspace--\\session-3f6a0a5b-3501-447c-a2a6-e5287a192a51",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\goal-gate\\workspace",
+  "workspace_source": "session",
+  "profile": "web",
+  "bound_at": "2026-12-14T06:24:25+03:30"
+}

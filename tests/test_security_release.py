@@ -135,11 +135,20 @@ class TestRelease(unittest.TestCase):
         sha = manager.git("rev-parse", "HEAD").stdout.strip()
         with self.assertRaises(ReleaseError):
             manager.publish_check(sha, approved=True, approved_commit="different")
+        with self.assertRaisesRegex(ReleaseError, "explicit human approval"):
+            manager.publish_check(sha, approved=False, approved_commit=sha)
         result = manager.publish_check(sha, approved=True, approved_commit=sha)
         self.assertTrue(result["ok"])
         self.assertFalse(result["pushed"])
         audit = self.project_dir / "state" / "release-approvals.jsonl"
         self.assertIn(sha, audit.read_text(encoding="utf-8"))
+
+    def test_auto_push_merge_and_deploy_are_forbidden(self):
+        manager = ReleaseManager(self.project)
+        for method in (manager.push, manager.merge, manager.deploy):
+            with self.assertRaises(ReleaseError):
+                method()
+
 
 
 if __name__ == "__main__":

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "session_id": "session-3f6a0a5b-3501-447c-a2a6-e5287a192a51",
+  "observed_at": "2026-12-14T06:24:25+03:30",
+  "fingerprint": {
+    "file": "session.v4.jsonl.zstd",
+    "size": 17496,
+    "mtime": 1797216733
+  },
+  "messages": 2,
+  "last_error": "",
+  "decode": {
+    "bytesIn": 17496,
+    "frames": 8,
+    "decoded": 8,
+    "failed": 0,
+    "bytesOut": 51929
+  },
+  "expected_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\goal-gate\\workspace",
+  "actual_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\goal-gate\\workspace",
+  "workspace_state": "ok"
+}

@@ -1,0 +1,816 @@
+{
+  "goal": "# هدف: Create a small Python module add.py with add(a,b) returning a+b and a unittest test_add.py; tests mu\n\n> شناسهٔ مأموریت: `m-20261214-061920-dc094d`\n\n## هدف\nCreate a small Python module add.py with add(a,b) returning a+b and a unittest test_add.py; tests must pass.\n\n# پاسخ تکمیلی\nInputs are ints only; Python 3.10; run python -m unittest test_add.py -q.\n\n## خواسته‌ها\n- R1: Create a small Pytho",
+  "generated_at": "2026-12-14T06:20:30+03:30",
+  "unreviewed": false,
+  "phases": [
+    {
+      "id": "p1",
+      "title": "پیاده‌سازی ماژول add",
+      "outcome": "add.py با تابع add(a,b)، بررسی نوع ورودی و سازگاری با Python 3.10 آماده می‌شود",
+      "steps": [
+        {
+          "id": "p1-1",
+          "title": "ساخت add.py با تابع add",
+          "instruction": "فایل add.py را بساز و تابع add(a, b) را طوری بنویس که مجموع دو آرگومان را با return برگرداند و داک‌استرینگ کوتاه داشته باشد.",
+          "acceptance": [
+            "add(2, 3) مقدار 5 برمی‌گرداند",
+            "add(0, 0) مقدار 0 برمی‌گرداند"
+          ],
+          "aspects": [
+            "functional",
+            "quality"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "add.py"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import add; assert add.add(2, 3) == 5; assert add.add(0, 0) == 0\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R1"
+          ],
+          "estimate": {
+            "minutes": 8,
+            "tokens": 900
+          }
+        },
+        {
+          "id": "p1-2",
+          "title": "بررسی نوع ورودی",
+          "instruction": "در add.py پیش از محاسبه بررسی کن هر دو آرگومان int باشند و در غیر این صورت TypeError با پیام روشن raise شود؛ داک‌استرینگ را هم به‌روز کن.",
+          "acceptance": [
+            "add('1', 2) استثنای TypeError می‌دهد",
+            "add(1, 2) بدون خطا مقدار 3 برمی‌گرداند"
+          ],
+          "aspects": [
+            "data",
+            "security"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "add.py",
+              "pattern": "raise TypeError"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import add\ntry:\n    add.add('1', 2)\nexcept TypeError:\n    pass\nelse:\n    raise SystemExit('TypeError expected')\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "medium",
+          "parallelizable": false,
+          "covers": [
+            "R3"
+          ],
+          "estimate": {
+            "minutes": 8,
+            "tokens": 900
+          }
+        },
+        {
+          "id": "p1-3",
+          "title": "سازگاری با Python 3.10",
+          "instruction": "کد add.py را بدون سینتکس جدیدتر از Python 3.10 نگه دار و با py_compile بررسی کن؛ اگر خطایی بود همان‌جا اصلاح کن.",
+          "acceptance": [
+            "py_compile روی add.py بدون خطا تمام می‌شود",
+            "add.py هیچ import خارج از کتابخانه استاندارد ندارد"
+          ],
+          "aspects": [
+            "quality",
+            "ops"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -m py_compile add.py"
+            },
+            {
+              "type": "file_contains",
+              "path": "add.py",
+              "pattern": "def add"
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R4"
+          ],
+          "estimate": {
+            "minutes": 6,
+            "tokens": 700
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "تست‌های واحد",
+      "outcome": "test_add.py با تست حالت عادی، حالت مرزی و حالت خطا ساخته و اجرا می‌شود",
+      "steps": [
+        {
+          "id": "p2-1",
+          "title": "ساخت test_add.py",
+          "instruction": "فایل test_add.py را با کلاس unittest.TestCase بساز که add را import کند و دو تست برای اعداد مثبت و صفر داشته باشد.",
+          "acceptance": [
+            "python -m unittest test_add.py -q بدون خطا اجرا می‌شود",
+            "فایل شامل کلاس TestAdd و متد تست است"
+          ],
+          "aspects": [
+            "tests"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "test_add.py"
+            },
+            {
+              "type": "file_contains",
+              "path": "test_add.py",
+              "pattern": "unittest.TestCase"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest test_add.py -q"
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "test_add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R2"
+          ],
+          "estimate": {
+            "minutes": 10,
+            "tokens": 1100
+          }
+        },
+        {
+          "id": "p2-2",
+          "title": "تست حالت‌های مرزی",
+          "instruction": "به test_add.py تست‌هایی برای اعداد منفی، صفر و اعداد بزرگ‌تر از 10**18 اضافه کن که مجموع درست را بررسی کنند.",
+          "acceptance": [
+            "تست مجموع دو عدد منفی پاس می‌شود",
+            "تست مجموع دو عدد بزرگ‌تر از 10**18 پاس می‌شود"
+          ],
+          "aspects": [
+            "tests",
+            "data"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "test_add.py",
+              "pattern": "10**18"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest test_add.py -q"
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "test_add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R2"
+          ],
+          "estimate": {
+            "minutes": 10,
+            "tokens": 1100
+          }
+        },
+        {
+          "id": "p2-3",
+          "title": "تست ورودی نامعتبر",
+          "instruction": "به test_add.py تست‌هایی اضافه کن که با assertRaises وجود TypeError را برای ورودی غیر int بررسی کنند و سپس کل تست‌ها را اجرا کن.",
+          "acceptance": [
+            "assertRaises در تست‌های ورودی نامعتبر استفاده شده است",
+            "اجرای کل تست‌ها با کد خروج 0 تمام می‌شود"
+          ],
+          "aspects": [
+            "tests",
+            "data",
+            "security"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "test_add.py",
+              "pattern": "assertRaises"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest test_add.py -q"
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "test_add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "medium",
+          "parallelizable": false,
+          "covers": [
+            "R2",
+            "R4"
+          ],
+          "estimate": {
+            "minutes": 10,
+            "tokens": 1100
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "اجرا و مستندسازی",
+      "outcome": "تست‌ها با دستور رسمی پاس می‌شوند و README شرایط اجرا را ثبت می‌کند",
+      "steps": [
+        {
+          "id": "p3-1",
+          "title": "اجرای رسمی تست‌ها",
+          "instruction": "دستور python -m unittest test_add.py -q را اجرا کن و اگر تستی شکست خورد همان لحظه کد یا تست را اصلاح کن تا همه پاس شوند.",
+          "acceptance": [
+            "دستور رسمی خروجی OK می‌دهد",
+            "کد خروج دستور برابر 0 است"
+          ],
+          "aspects": [
+            "tests",
+            "ops"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -m unittest test_add.py -q"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest discover -q"
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "add.py",
+            "test_add.py"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R2",
+            "R4"
+          ],
+          "estimate": {
+            "minutes": 8,
+            "tokens": 900
+          }
+        },
+        {
+          "id": "p3-2",
+          "title": "نوشتن README",
+          "instruction": "فایل README.md را با توضیح تابع add، محدودیت ورودی int و دستور اجرای تست‌ها روی Python 3.10 بنویس.",
+          "acceptance": [
+            "README دستور python -m unittest test_add.py -q را دارد",
+            "README ذکر می‌کند ورودی‌ها فقط int هستند"
+          ],
+          "aspects": [
+            "docs",
+            "quality"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "README.md"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import io; t=io.open('README.md', encoding='utf-8').read(); assert 'test_add.py' in t; assert 'int' in t\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "README.md"
+          ],
+          "required_tests": [],
+          "risk": "low",
+          "parallelizable": true,
+          "covers": [
+            "R3"
+          ],
+          "estimate": {
+            "minutes": 8,
+            "tokens": 900
+          }
+        },
+        {
+          "id": "p3-3",
+          "title": "بازبینی نهایی",
+          "instruction": "در پایان add.py و test_add.py را با py_compile بررسی کن، کل تست‌ها را اجرا کن و نسخه پایتون را چاپ کن تا اجرا روی 3.10 تأیید شود.",
+          "acceptance": [
+            "py_compile هر دو فایل بدون خطا تمام می‌شود",
+            "خروجی نهایی اجرای تست‌ها OK است"
+          ],
+          "aspects": [
+            "ops",
+            "quality"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -m py_compile add.py test_add.py"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -m unittest test_add.py -q"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import sys; print(sys.version)\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "add.py",
+            "test_add.py",
+            "README.md"
+          ],
+          "required_tests": [
+            "unit"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R4",
+            "R2"
+          ],
+          "estimate": {
+            "minutes": 8,
+            "tokens": 900
+          }
+        }
+      ]
+    }
+  ],
+  "waived": {
+    "performance": "تابع add یک جمع ساده با هزینه ثابت است و سنجه کارایی معناداری ندارد"
+  },
+  "mission_id": "m-20261214-061920-dc094d",
+  "constraints": [],
+  "budget": {
+    "minutes": 76.0,
+    "tokens": 8500
+  },
+  "parallel_groups": [
+    [
+      "p3-2"
+    ]
+  ],
+  "steps": [
+    {
+      "id": "p1-1",
+      "title": "ساخت add.py با تابع add",
+      "instruction": "فایل add.py را بساز و تابع add(a, b) را طوری بنویس که مجموع دو آرگومان را با return برگرداند و داک‌استرینگ کوتاه داشته باشد.",
+      "acceptance": [
+        "add(2, 3) مقدار 5 برمی‌گرداند",
+        "add(0, 0) مقدار 0 برمی‌گرداند"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "add.py"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import add; assert add.add(2, 3) == 5; assert add.add(0, 0) == 0\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "functional",
+        "quality"
+      ],
+      "phase": "p1",
+      "depends_on": [],
+      "file_scope": [
+        "add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R1"
+      ],
+      "estimate": {
+        "minutes": 8,
+        "tokens": 900
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p1-2",
+      "title": "بررسی نوع ورودی",
+      "instruction": "در add.py پیش از محاسبه بررسی کن هر دو آرگومان int باشند و در غیر این صورت TypeError با پیام روشن raise شود؛ داک‌استرینگ را هم به‌روز کن.",
+      "acceptance": [
+        "add('1', 2) استثنای TypeError می‌دهد",
+        "add(1, 2) بدون خطا مقدار 3 برمی‌گرداند"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "add.py",
+          "pattern": "raise TypeError"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import add\ntry:\n    add.add('1', 2)\nexcept TypeError:\n    pass\nelse:\n    raise SystemExit('TypeError expected')\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "data",
+        "security"
+      ],
+      "phase": "p1",
+      "depends_on": [],
+      "file_scope": [
+        "add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "medium",
+      "parallelizable": false,
+      "covers": [
+        "R3"
+      ],
+      "estimate": {
+        "minutes": 8,
+        "tokens": 900
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p1-3",
+      "title": "سازگاری با Python 3.10",
+      "instruction": "کد add.py را بدون سینتکس جدیدتر از Python 3.10 نگه دار و با py_compile بررسی کن؛ اگر خطایی بود همان‌جا اصلاح کن.",
+      "acceptance": [
+        "py_compile روی add.py بدون خطا تمام می‌شود",
+        "add.py هیچ import خارج از کتابخانه استاندارد ندارد"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -m py_compile add.py"
+        },
+        {
+          "type": "file_contains",
+          "path": "add.py",
+          "pattern": "def add"
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "quality",
+        "ops"
+      ],
+      "phase": "p1",
+      "depends_on": [],
+      "file_scope": [
+        "add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R4"
+      ],
+      "estimate": {
+        "minutes": 6,
+        "tokens": 700
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p2-1",
+      "title": "ساخت test_add.py",
+      "instruction": "فایل test_add.py را با کلاس unittest.TestCase بساز که add را import کند و دو تست برای اعداد مثبت و صفر داشته باشد.",
+      "acceptance": [
+        "python -m unittest test_add.py -q بدون خطا اجرا می‌شود",
+        "فایل شامل کلاس TestAdd و متد تست است"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "test_add.py"
+        },
+        {
+          "type": "file_contains",
+          "path": "test_add.py",
+          "pattern": "unittest.TestCase"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest test_add.py -q"
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "tests"
+      ],
+      "phase": "p2",
+      "depends_on": [],
+      "file_scope": [
+        "test_add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R2"
+      ],
+      "estimate": {
+        "minutes": 10,
+        "tokens": 1100
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p2-2",
+      "title": "تست حالت‌های مرزی",
+      "instruction": "به test_add.py تست‌هایی برای اعداد منفی، صفر و اعداد بزرگ‌تر از 10**18 اضافه کن که مجموع درست را بررسی کنند.",
+      "acceptance": [
+        "تست مجموع دو عدد منفی پاس می‌شود",
+        "تست مجموع دو عدد بزرگ‌تر از 10**18 پاس می‌شود"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "test_add.py",
+          "pattern": "10**18"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest test_add.py -q"
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "tests",
+        "data"
+      ],
+      "phase": "p2",
+      "depends_on": [],
+      "file_scope": [
+        "test_add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R2"
+      ],
+      "estimate": {
+        "minutes": 10,
+        "tokens": 1100
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p2-3",
+      "title": "تست ورودی نامعتبر",
+      "instruction": "به test_add.py تست‌هایی اضافه کن که با assertRaises وجود TypeError را برای ورودی غیر int بررسی کنند و سپس کل تست‌ها را اجرا کن.",
+      "acceptance": [
+        "assertRaises در تست‌های ورودی نامعتبر استفاده شده است",
+        "اجرای کل تست‌ها با کد خروج 0 تمام می‌شود"
+      ],
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "test_add.py",
+          "pattern": "assertRaises"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest test_add.py -q"
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "tests",
+        "data",
+        "security"
+      ],
+      "phase": "p2",
+      "depends_on": [],
+      "file_scope": [
+        "test_add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "medium",
+      "parallelizable": false,
+      "covers": [
+        "R2",
+        "R4"
+      ],
+      "estimate": {
+        "minutes": 10,
+        "tokens": 1100
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p3-1",
+      "title": "اجرای رسمی تست‌ها",
+      "instruction": "دستور python -m unittest test_add.py -q را اجرا کن و اگر تستی شکست خورد همان لحظه کد یا تست را اصلاح کن تا همه پاس شوند.",
+      "acceptance": [
+        "دستور رسمی خروجی OK می‌دهد",
+        "کد خروج دستور برابر 0 است"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -m unittest test_add.py -q"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest discover -q"
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "tests",
+        "ops"
+      ],
+      "phase": "p3",
+      "depends_on": [],
+      "file_scope": [
+        "add.py",
+        "test_add.py"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R2",
+        "R4"
+      ],
+      "estimate": {
+        "minutes": 8,
+        "tokens": 900
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p3-2",
+      "title": "نوشتن README",
+      "instruction": "فایل README.md را با توضیح تابع add، محدودیت ورودی int و دستور اجرای تست‌ها روی Python 3.10 بنویس.",
+      "acceptance": [
+        "README دستور python -m unittest test_add.py -q را دارد",
+        "README ذکر می‌کند ورودی‌ها فقط int هستند"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "README.md"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import io; t=io.open('README.md', encoding='utf-8').read(); assert 'test_add.py' in t; assert 'int' in t\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "docs",
+        "quality"
+      ],
+      "phase": "p3",
+      "depends_on": [],
+      "file_scope": [
+        "README.md"
+      ],
+      "required_tests": [],
+      "risk": "low",
+      "parallelizable": true,
+      "covers": [
+        "R3"
+      ],
+      "estimate": {
+        "minutes": 8,
+        "tokens": 900
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p3-3",
+      "title": "بازبینی نهایی",
+      "instruction": "در پایان add.py و test_add.py را با py_compile بررسی کن، کل تست‌ها را اجرا کن و نسخه پایتون را چاپ کن تا اجرا روی 3.10 تأیید شود.",
+      "acceptance": [
+        "py_compile هر دو فایل بدون خطا تمام می‌شود",
+        "خروجی نهایی اجرای تست‌ها OK است"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -m py_compile add.py test_add.py"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -m unittest test_add.py -q"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import sys; print(sys.version)\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "ops",
+        "quality"
+      ],
+      "phase": "p3",
+      "depends_on": [],
+      "file_scope": [
+        "add.py",
+        "test_add.py",
+        "README.md"
+      ],
+      "required_tests": [
+        "unit"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R4",
+        "R2"
+      ],
+      "estimate": {
+        "minutes": 8,
+        "tokens": 900
+      },
+      "notes": "generated"
+    }
+  ]
+}

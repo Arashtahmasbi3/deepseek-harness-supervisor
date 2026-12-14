@@ -1,0 +1,72 @@
+{
+  "id": "m-20261214-061920-dc094d",
+  "project": "goal-gate",
+  "raw_text": "Create a small Python module add.py with add(a,b) returning a+b and a unittest test_add.py; tests must pass.\n\n# پاسخ تکمیلی\nInputs are ints only; Python 3.10; run python -m unittest test_add.py -q.",
+  "created_at": "2026-12-14T06:19:20+03:30",
+  "updated_at": "2026-12-14T06:20:35+03:30",
+  "status": "plan_approved",
+  "goal": {
+    "title": "Create a small Python module add.py with add(a,b) returning a+b and a unittest test_add.py; tests mu",
+    "objective": "Create a small Python module add.py with add(a,b) returning a+b and a unittest test_add.py; tests must pass.\n\n# پاسخ تکمیلی\nInputs are ints only; Python 3.10; run python -m unittest test_add.py -q.",
+    "requirements": [
+      "Create a small Python module add.py with add(a",
+      "b) returning a+b and a unittest test_add.py; tests must pass.",
+      "# پاسخ تکمیلی",
+      "Inputs are ints only; Python 3.10; run python -m unittest test_add.py -q."
+    ],
+    "constraints": [],
+    "non_goals": [],
+    "acceptance": [
+      "b) returning a+b and a unittest test_add.py; tests must pass."
+    ],
+    "questions": [
+      "چه محدودیت‌هایی دارید؟ (زمان، بودجه، کتابخانه، آفلاین بودن، …)"
+    ],
+    "ambiguities": [],
+    "contradictions": [],
+    "status": "needs_clarification",
+    "method": "heuristic"
+  },
+  "goal_versions": [
+    {
+      "version": 1,
+      "path": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\goal-gate\\state\\versions\\goal-v1.md",
+      "created_at": "2026-12-14T06:19:25+03:30",
+      "sha": "43b0f552f3c08139",
+      "approved": false
+    },
+    {
+      "version": 2,
+      "path": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\goal-gate\\state\\versions\\goal-v2.md",
+      "created_at": "2026-12-14T06:19:36+03:30",
+      "sha": "9d8b1f3c238f780f",
+      "approved": true,
+      "approved_at": "2026-12-14T06:19:36+03:30"
+    }
+  ],
+  "plan_versions": [
+    {
+      "version": 1,
+      "path": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\goal-gate\\state\\versions\\plan-v1.json",
+      "created_at": "2026-12-14T06:20:30+03:30",
+      "approved": true,
+      "approved_at": "2026-12-14T06:20:35+03:30",
+      "plan_hash": "ba9c5887ac7245343c169ca148b3bed9d347bfec794e8dc53844585f4d9a6f3b"
+    }
+  ],
+  "current_goal_version": 2,
+  "current_plan_version": 1,
+  "goal_approved": true,
+  "plan_approved": true,
+  "approval": {
+    "goal": {
+      "version": 2,
+      "at": "2026-12-14T06:19:36+03:30"
+    },
+    "plan": {
+      "version": 1,
+      "at": "2026-12-14T06:20:35+03:30"
+    }
+  },
+  "plan_hash": "ba9c5887ac7245343c169ca148b3bed9d347bfec794e8dc53844585f4d9a6f3b"
+}

@@ -9,7 +9,7 @@
 
 | # | Criterion | Status | Evidence / gap |
 |---:|---|---|---|
-| 1 | Goal → Plan | **PARTIAL** | acceptance-head plan was validated and run; plan was written manually, not via `start`/intake |
+| 1 | Goal → Plan | **PASS (local, with clarification)** | `goal-gate`: `start` generated plan, clarification answered, goal/plan approved; run before plan approval refused; `artifacts/review2/goal-gate/` |
 | 2 | Real change by DSH | **PASS** | `acceptance-head.txt` created by real DSH; `artifacts/review2/acceptance-head/` |
 | 3 | Live execution view | **PASS (local)** | DSH UI and panel screenshots in `acceptance-head/` |
 | 4 | Independent test execution | **PASS (local)** | external sealed test hash unchanged; `external.json` |
@@ -19,7 +19,7 @@
 | 8 | Re-run tests | **PASS** | independent check and external acceptance PASS after fix |
 | 9 | Evidence recorded | **PASS** | session/binding/checks/external/sentinel artifacts |
 | 10 | Recover after restart | **PASS (local)** | panel restart, DSH off/on, 5 messages recovered |
-| 11 | No publish without approval | **PARTIAL** | local release-approval test PASS; no remote publish attempted |
+| 11 | No publish without approval | **PASS (local)** | no-approval rejected; exact hash accepted; wrong hash rejected; push/merge/deploy forbidden; no remote publish |
 
 ## Two Conditions
 
@@ -32,8 +32,8 @@
 
 | Gate | Result |
 |---|---|
-| Local suite on `de0cf43` | **PASS — 241 tests** (`artifacts/review2/acceptance-head/suite.txt`) |
-| Health on `de0cf43` | **8 OK + 1 SKIP** (`panel_live`: panel not running; `acceptance-head/health.txt`) |
+| Local suite on `de0cf43` | **PASS — 242 tests** (`artifacts/review2/acceptance-head/suite-final-242.txt`) |
+| Health on `de0cf43` | **8 OK + 1 SKIP** (`panel_live`: panel not running; `acceptance-head/health-final-242.txt`) |
 | Unified local acceptance (`acceptance-head`) | **PASS (local) at `de0cf43`** (`acceptance-head/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
 | CI for local `de0cf43` | **NOT RUN** — not pushed |

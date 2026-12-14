@@ -13,7 +13,7 @@
 
 | Area | Result | Evidence |
 |---|---|---|
-| Unit/integration suite | **PASS** — 241 tests | `artifacts/review2/final-suite-241-2b72d36.txt` |
+| Unit/integration suite | **PASS** — 242 tests | `artifacts/review2/acceptance-head/suite-final-242.txt` |
 | CI Ubuntu | **PASS for remote `ecb6d28`** | run `48893765363` |
 | CI Windows | **PASS for remote `ecb6d28`** | run `48893765363` |
 | Read-only Session binding | **PASS** | `artifacts/review2/observer-dedicated-e2e/session-binding.json` |
@@ -33,6 +33,8 @@
 | Panel mismatch notice + recovery | **PASS** | `artifacts/review2/panel-mismatch-ui-result.json`, screenshots |
 | Project-scoped DSH home automation | **PASS** — provision/status/start/stop | `docs/DSH-HOME-AUTOMATION.md`, `tests.test_dsh_home` |
 | DSH writes outside selected workspace | **MITIGATED / PASS with isolated home** | `artifacts/review2/observer-isolated-e2e/`; shared-home case remains unsafe |
+| Goal → Plan product path | **PASS (local)** | `artifacts/review2/goal-gate/` |
+| Release approval gate (local) | **PASS (local)** | `artifacts/review2/acceptance-head/release-approval-test.txt`, `tests.test_security_release` |
 | Unified local acceptance (`acceptance-head`) | **PASS (local) at current HEAD `de0cf43`** | `artifacts/review2/acceptance-head/run.json` |
 | Earlier acceptance-local run | **PARTIAL / historical** — run at `3f29760` | `artifacts/review2/acceptance-local/run.json` |
 | CI for local `de0cf43` | **NOT RUN** | not pushed |

@@ -1,0 +1,14 @@
+{
+  "project": "goal-gate",
+  "session_id": "session-3f6a0a5b-3501-447c-a2a6-e5287a192a51",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\goal-gate\\workspace",
+  "start_status": "needs_clarification",
+  "clarification_answered": true,
+  "goal_approved": true,
+  "plan_generated": true,
+  "run_before_plan_approval": "REFUSED (plan not approved)",
+  "plan_approved": true,
+  "session_bound": true,
+  "observed_messages": 2,
+  "evidence": "artifacts/review2/goal-gate/"
+}
