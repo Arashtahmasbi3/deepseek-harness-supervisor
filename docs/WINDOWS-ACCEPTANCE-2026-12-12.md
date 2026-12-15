@@ -1,8 +1,10 @@
 # Windows-first acceptance baseline — 2026-12-12
 
-**Status:** CONDITIONAL — unified local run passed at `084c5d3`; clean-machine
-install, clean-machine suite/Health and remote CI remain NOT RUN. Runbook:
-`docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md`. Release notes:
+**Status:** **PERSONAL SINGLE-USER — PASS (same-account local)** based on smoke
+and tests at `084c5d3`. Clean Windows VM/account is **NOT RUN / deferred** and is
+not a gate for this personal single-user version; it remains mandatory for
+multi-user/untrusted deployment. CI for the local commit is **NOT RUN**.
+Runbook: `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md`. Release notes:
 `docs/RELEASE-NOTES-WINDOWS-INITIAL.md`.
 
 ## Environment
@@ -65,15 +67,16 @@ Raw summary: `artifacts/review2/unified-fixed/run.json`
 
 ## Current decision
 
-Do **not** call this a stable initial release yet. The local vertical run passed
-at `084c5d3`, but clean-machine install and remote CI for this exact HEAD remain
-NOT RUN.
+**Personal single-user Windows version: READY for local evaluation/use** based
+on same-account local evidence. Clean Windows VM/account is **NOT RUN /
+deferred** and is not a gate for this version; it is a mandatory gate for
+multi-user or untrusted deployment. CI for the local commit is **NOT RUN**.
 
 **Windows user/VM isolation:** for the initial single-user local release this is
 an **accepted limitation**, not a PASS: DSH and Supervisor still share one
 Windows user, so the isolated home is a workspace boundary, not a security
 boundary. A separate Windows user/VM remains a hard requirement for multi-user
-or untrusted deployment. Clean-install evidence: `artifacts/review2/clean-install/attempt.json`.
+or untrusted deployment. Clean-install evidence: `artifacts/review2/clean-install/blocked.json`.
 
 ## Commands used
 

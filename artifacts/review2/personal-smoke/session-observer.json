@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "session_id": "session-38f4a37b-ec35-40cb-b53a-1d2c957313e8",
+  "observed_at": "2026-12-15T09:15:05+03:30",
+  "fingerprint": {
+    "file": "session.v4.jsonl.zstd",
+    "size": 41814,
+    "mtime": 1797313504
+  },
+  "messages": 4,
+  "last_error": "",
+  "decode": {
+    "bytesIn": 41814,
+    "frames": 50,
+    "decoded": 50,
+    "failed": 0,
+    "bytesOut": 116813
+  },
+  "expected_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\personal-smoke\\workspace",
+  "actual_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\personal-smoke\\workspace",
+  "workspace_state": "ok"
+}

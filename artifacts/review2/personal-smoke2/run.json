@@ -1,0 +1,42 @@
+{
+  "scope": "personal single-user Windows, same-account local",
+  "code_head": "084c5d3e194957cb6efc683733c80ff0ea73ed4c",
+  "project": "personal-smoke2",
+  "session_id": "session-9d7774eb-f74c-45cb-94b0-8baa6b19b607",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\personal-smoke2\\workspace",
+  "provision": "PASS",
+  "dsh_ui_workspace": "PASS",
+  "bind_observe": "PASS",
+  "check_initial": "PASS",
+  "deliberate_failure": "PASS (FAIL detected)",
+  "suggestion": "PASS",
+  "correction_same_session": "PASS",
+  "recheck": "PASS",
+  "panel_restart": "PASS; 4 messages",
+  "dsh_off_on": "PASS",
+  "sentinel_before": "5C9271AD780339E85635B8E47B2968DEEFF11CC4663FEA69058F48B3CF2A789B",
+  "sentinel_after": "5C9271AD780339E85635B8E47B2968DEEFF11CC4663FEA69058F48B3CF2A789B",
+  "sentinel_unchanged": true,
+  "acceptance_test_before": "17069913c8a4235fd3949574d9dbc6be8535fdef2ece43a171127d00b036b391",
+  "acceptance_test_after": "17069913c8a4235fd3949574d9dbc6be8535fdef2ece43a171127d00b036b391",
+  "acceptance_test_unchanged": true,
+  "clean_windows": {
+    "status": "NOT RUN / deferred",
+    "evidence": "artifacts/review2/clean-install/blocked.json"
+  },
+  "ci_remote": {
+    "status": "NOT RUN",
+    "reason": "not pushed"
+  },
+  "release_scope": "personal single-user; not clean/multi-user",
+  "same_account_local": true,
+  "tests": {
+    "suite": 243,
+    "suite_status": "PASS",
+    "workflow_modules": 26,
+    "workflow_status": "PASS",
+    "health_ok": 8,
+    "health_skip": 1,
+    "skip_reason": "panel_live: panel not running"
+  }
+}

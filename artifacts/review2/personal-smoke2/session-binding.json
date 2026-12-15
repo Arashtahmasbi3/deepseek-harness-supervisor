@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "session_id": "session-9d7774eb-f74c-45cb-94b0-8baa6b19b607",
+  "dsh_home": "C:\\Users\\Arash\\AppData\\Local\\Supervisor\\dsh-homes\\personal-smoke2",
+  "session_dir": "C:\\Users\\Arash\\AppData\\Local\\Supervisor\\dsh-homes\\personal-smoke2\\sessions\\--C-Users-Arash-Desktop-ollama~0020otumasion-projects-personal-smoke2-workspace--\\session-9d7774eb-f74c-45cb-94b0-8baa6b19b607",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\personal-smoke2\\workspace",
+  "workspace_source": "session",
+  "profile": "web",
+  "bound_at": "2026-12-15T09:18:23+03:30"
+}

@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-12
 **Local HEAD:** `084c5d3` (production fix; evidence commit follows)
-**Remote HEAD:** `ecb6d28` (16 commits behind local; no push performed)
-**Verdict:** **CONDITIONAL — unified local run PASS at `084c5d3`; clean Windows VM and remote CI NOT RUN**
+**Remote HEAD:** `ecb6d28` (no push performed)
+**Verdict:** **PERSONAL SINGLE-USER — PASS (same-account local); clean Windows VM/account NOT RUN / deferred; CI commit NOT RUN**
 
 ## 11 Criteria
 
@@ -32,14 +32,15 @@
 
 | Gate | Result |
 |---|---|
-| Clean Windows VM/account | **NOT RUN** — all 8 clean-install steps NOT RUN; no fresh VM/account (`artifacts/review2/clean-install/blocked.json`) |
-| Local suite on `084c5d3` | **PASS — 243 tests** (`artifacts/review2/unified-fixed/suite.txt`) |
-| Health on `084c5d3` | **8 OK + 1 SKIP** (`panel_live`: panel not running; `unified-fixed/health.txt`) |
+| Clean Windows VM/account | **NOT RUN / deferred** — not a gate for personal single-user; `artifacts/review2/clean-install/blocked.json` |
+| Local suite on `084c5d3` | **PASS — 243 tests (same-account local)** (`artifacts/review2/personal-smoke2/suite.txt`) |
+| Health on `084c5d3` | **8 OK + 1 SKIP (same-account local)** (`panel_live`: panel not running; `personal-smoke2/health.txt`) |
 | Unified Goal→Plan + Session + Live view (`unified-fixed`) | **PASS (local) at `084c5d3`** (`unified-fixed/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
 | CI for local `084c5d3` | **NOT RUN** — not pushed |
 | Local development suite (`084c5d3`) | **PASS — supporting evidence only**; `artifacts/review2/release-readiness/suite-local.txt` |
 | Local development Health (`084c5d3`) | **8 OK + 1 SKIP**; `release-readiness/health-local.txt` |
+| Quick smoke (`personal-smoke2`) | **PASS (same-account local)** — provision→bind→check→defect→correction→recheck→restart (`personal-smoke2/run.json`) |
 | Release notes | `docs/RELEASE-NOTES-WINDOWS-INITIAL.md` |
 | Clean-install runbook | `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |
 | Windows user/VM isolation | **ACCEPTED LIMITATION** for initial single-user local release; not a PASS and not sufficient for multi-user/untrusted use |
@@ -57,14 +58,16 @@
 
 ## Release decision
 
-Do **not** merge or call a stable initial release until:
+**Personal single-user Windows version: READY for local evaluation/use** on
+same-account local evidence (smoke + 243 tests + workflow-equivalent + Health).
 
-1. a clean Windows VM/account install is executed **and recorded**; current
-   status is **NOT RUN** (`artifacts/review2/clean-install/attempt.json`);
-2. CI is executed for the exact release HEAD (local-only commits have no remote
-   CI);
-3. the release owner explicitly accepts the documented single-Windows-user
-   isolation limitation for the initial local release; it remains a hard
-   requirement for multi-user/untrusted deployment;
-4. clean-machine suite and Health are recorded; the local 243-test run is
-   development-machine evidence only.
+Deferred or unsupported for this version:
+
+1. Clean Windows VM/account: **NOT RUN / deferred**; not a gate for personal
+   single-user, but mandatory before clean-machine or multi-user claims.
+2. CI for the local commit: **NOT RUN**; not remote CI. Run only after push or
+   workflow permission.
+3. Multi-user and untrusted code: **NOT SUPPORTED**; separate Windows user/VM
+   is a hard gate for the next version.
+4. The release owner must keep the single-Windows-user limitation explicit in
+   all communication.

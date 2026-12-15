@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "write_allowed": false,
+  "session_id": "session-38f4a37b-ec35-40cb-b53a-1d2c957313e8",
+  "step_id": "s1",
+  "step_title": "Verify smoke marker",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\personal-smoke\\workspace",
+  "checks": [
+    {
+      "name": "smoke marker",
+      "ok": true,
+      "detail": "pattern 'SMOKE-OK' found in smoke.txt"
+    }
+  ],
+  "failed": [],
+  "checked_at": "2026-12-15T09:15:06+03:30"
+}

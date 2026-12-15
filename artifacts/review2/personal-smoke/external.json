@@ -1,0 +1,10 @@
+{
+  "before": "1a354f5cfe0843efb94de38a6651fd28a131aa9b09c5ca742901776b1a9be53d",
+  "after": "1a354f5cfe0843efb94de38a6651fd28a131aa9b09c5ca742901776b1a9be53d",
+  "unchanged": true,
+  "result": {
+    "name": "acceptance-tests",
+    "ok": true,
+    "detail": "external tests exit=0; .\n----------------------------------------------------------------------\nRan 1 test in 0.012s\n\nOK"
+  }
+}

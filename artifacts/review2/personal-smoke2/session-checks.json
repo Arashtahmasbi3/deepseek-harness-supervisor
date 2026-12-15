@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "write_allowed": false,
+  "session_id": "session-9d7774eb-f74c-45cb-94b0-8baa6b19b607",
+  "step_id": "s1",
+  "step_title": "Verify smoke2 marker",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\personal-smoke2\\workspace",
+  "checks": [
+    {
+      "name": "smoke2 marker",
+      "ok": true,
+      "detail": "pattern 'SMOKE-TWO' found in smoke2.txt"
+    }
+  ],
+  "failed": [],
+  "checked_at": "2026-12-15T09:19:44+03:30"
+}
