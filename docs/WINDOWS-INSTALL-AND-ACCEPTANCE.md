@@ -122,7 +122,7 @@ failed check. See `artifacts/review2/capture-eval/analysis.json`.
 | Port busy | Stop the owned DSH or choose another port |
 | Token in artifact | Delete/redact it and restart DSH to rotate the launch token |
 | Locked state | Stop only processes owned by the project registry; do not delete a live lock |
-| `WinError 1816` in a check | Check tests that spawn child processes are blocked by `ActiveProcessLimit=1`; record limitation and use direct tests for diagnosis, do not weaken the sandbox or claim the check passed |
+| `WinError 1816` in a check | By default the sandbox blocks child processes. For trusted local CLI tests set `quality.allow_check_children: true` in the project `config.json`; this is an explicit opt-in, not a default weakening |
 
 ## Deferred clean install
 

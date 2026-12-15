@@ -1,7 +1,7 @@
 # Windows-first acceptance baseline — 2026-12-12
 
 **Status:** **PERSONAL SINGLE-USER — PASS (same-account local)** based on smoke
-and tests at `084c5d3`. Clean Windows VM/account is **NOT RUN / deferred** and is
+and tests at `6406587`. Clean Windows VM/account is **NOT RUN / deferred** and is
 not a gate for this personal single-user version; it remains mandatory for
 multi-user/untrusted deployment. CI for the local commit is **NOT RUN**.
 Runbook: `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md`. Release notes:
@@ -18,7 +18,7 @@ Runbook: `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md`. Release notes:
 
 | Area | Result | Evidence |
 |---|---|---|
-| Unit/integration suite | **PASS** — 245 tests (same-account local) | `artifacts/review2/phase-eval/suite.txt` |
+| Unit/integration suite | **PASS** — 247 tests (same-account local) | `artifacts/review2/usage-eval/suite-after-optin.txt` |
 | CI Ubuntu | **PASS for remote `ecb6d28`** | run `48893765363` |
 | CI Windows | **PASS for remote `ecb6d28`** | run `48893765363` |
 | Read-only Session binding | **PASS** | `artifacts/review2/observer-dedicated-e2e/session-binding.json` |

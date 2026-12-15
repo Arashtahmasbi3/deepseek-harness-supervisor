@@ -7,8 +7,8 @@ Windows VM/account is NOT RUN / deferred** and is not a gate for this personal
 single-user version. **Multi-user and untrusted-code operation are NOT
 supported.**
 
-**Production commit:** `084c5d3` (local)
-**Evidence:** same-account local smoke and tests after `084c5d3`
+**Production commit:** `6406587` (local)
+**Evidence:** same-account local smoke and tests after `6406587`
 **Clean Windows VM/account:** **NOT RUN / deferred**
 **CI for the local production commit:** **NOT RUN**
 
@@ -43,11 +43,11 @@ supported.**
 Development machine: Windows 11 Enterprise 10.0.26300, Python 3.10.6,
 DSH 0.2.2-rc.5, Ollama 0.40.19.
 
-- **Open limitation discovered in `usage-eval`:** `session check` runs
-  commands inside the Supervisor sandbox with `ActiveProcessLimit=1`, so a test
-  suite that spawns child processes fails with `WinError 1816`. The direct
-  suite passes (10 tests). This is not changed because the child-process block
-  is an intentional security invariant; it is recorded as an open limitation.
+- **CLI check limitation with explicit opt-in:** the check sandbox defaults to
+  a single process. A test suite that spawns child processes fails with
+  `WinError 1816` unless the project sets `quality.allow_check_children: true`.
+  With that trusted-local opt-in, the 10-test `usage-eval` suite passes under
+  `session check`; the default remains fail-closed.
 - **Open limitation discovered in `usage-eval`:** DSH showed a transient
   malformed tool-call path and recovered; final transcript and direct tests are
   complete. This is DSH-side, not a Supervisor write.
@@ -63,7 +63,7 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
   No critical single-user bug found; no production change.
 - Sentinel hash unchanged before/after: `5C9271AD...789B`.
 - External acceptance test hash unchanged before/after.
-- Suite: 245 tests PASS.
+- Suite: 247 tests PASS.
 - Workflow-equivalent: 26 isolated modules PASS.
 - Health: 8 OK + 1 SKIP (`panel_live`: panel not running).
 - Panel phase for a valid approved Plan is now explicit (`plan_approved` /

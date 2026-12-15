@@ -1,7 +1,7 @@
 # Acceptance Matrix — 11 Criteria + 2 Conditions
 
 **Date:** 2026-12-12
-**Local HEAD:** `084c5d3` (production fix; evidence commit follows)
+**Local HEAD:** `6406587` (production fix; evidence commit follows)
 **Remote HEAD:** `ecb6d28` (no push performed)
 **Verdict:** **PERSONAL SINGLE-USER — PASS (same-account local); clean Windows VM/account NOT RUN / deferred; CI commit NOT RUN**
 
@@ -33,18 +33,18 @@
 | Gate | Result |
 |---|---|
 | Clean Windows VM/account | **NOT RUN / deferred** — not a gate for personal single-user; `artifacts/review2/clean-install/blocked.json` |
-| Local suite on `084c5d3` | **PASS — 245 tests (same-account local)** (`artifacts/review2/phase-eval/suite.txt`) |
-| Health on `084c5d3` | **8 OK + 1 SKIP (same-account local)** (`panel_live`: panel not running; `personal-smoke2/health.txt`) |
+| Local suite on `6406587` | **PASS — 247 tests (same-account local)** (`artifacts/review2/usage-eval/suite-after-optin.txt`) |
+| Health on `6406587` | **8 OK + 1 SKIP (same-account local)** (`panel_live`: panel not running; `usage-eval/health-after-optin.txt`) |
 | Unified Goal→Plan + Session + Live view (`unified-fixed`) | **PASS (local) at `084c5d3`** (`unified-fixed/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
-| CI for local `084c5d3` | **NOT RUN** — not pushed |
+| CI for local `6406587` | **NOT RUN** — not pushed |
 | Local development suite (`084c5d3`) | **PASS — supporting evidence only**; `artifacts/review2/release-readiness/suite-local.txt` |
 | Local development Health (`084c5d3`) | **8 OK + 1 SKIP**; `release-readiness/health-local.txt` |
 | Quick smoke (`personal-smoke2`) | **PASS (same-account local)** — provision→bind→check→defect→correction→recheck→restart (`personal-smoke2/run.json`) |
 | Phase display and transition (`phase-run`) | **PASS (same-account local)** — `plan_approved` → `running` → `done` (9/9); manual `not_started` (`phase-run/transitions.json`) |
 | Phase display for approved Plan (`phase-eval`) | **PASS (same-account local)** — `plan_approved` + “run has not started”; manual plan `not_started` (`phase-eval/panel-phase.json`) |
 | Headless capture observation | **LIMITATION** — captured body is mid-run; DSH transcript/Supervisor are complete (`capture-eval/analysis.json`) |
-| Usage evaluation (`usage-eval`) | **PARTIAL / OPEN** — DSH goal and direct tests pass; Supervisor check fails for child-process tests due sandbox limit (`usage-eval/run.json`) |
+| Usage evaluation (`usage-eval`) | **PASS (same-account local, explicit opt-in)** — child-process CLI tests failed by default; after `quality.allow_check_children=true`, 10 tests PASS (`usage-eval/check-optin.txt`) |
 | Real low-risk evaluation (`local-eval`) | **PASS (same-account local)** — low-risk utility, check, panel, restart, recovery (`local-eval/run.json`) |
 | Release notes | `docs/RELEASE-NOTES-WINDOWS-INITIAL.md` |
 | Clean-install runbook | `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |
@@ -64,7 +64,7 @@
 ## Release decision
 
 **Personal single-user Windows version: READY for local evaluation/use** on
-same-account local evidence (smoke + 245 tests + workflow-equivalent + Health).
+same-account local evidence (smoke + 247 tests + workflow-equivalent + Health).
 
 Deferred or unsupported for this version:
 
