@@ -44,6 +44,7 @@
 | Phase display and transition (`phase-run`) | **PASS (same-account local)** — `plan_approved` → `running` → `done` (9/9); manual `not_started` (`phase-run/transitions.json`) |
 | Phase display for approved Plan (`phase-eval`) | **PASS (same-account local)** — `plan_approved` + “run has not started”; manual plan `not_started` (`phase-eval/panel-phase.json`) |
 | Headless capture observation | **LIMITATION** — captured body is mid-run; DSH transcript/Supervisor are complete (`capture-eval/analysis.json`) |
+| Usage evaluation (`usage-eval`) | **PARTIAL / OPEN** — DSH goal and direct tests pass; Supervisor check fails for child-process tests due sandbox limit (`usage-eval/run.json`) |
 | Real low-risk evaluation (`local-eval`) | **PASS (same-account local)** — low-risk utility, check, panel, restart, recovery (`local-eval/run.json`) |
 | Release notes | `docs/RELEASE-NOTES-WINDOWS-INITIAL.md` |
 | Clean-install runbook | `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |

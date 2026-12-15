@@ -1,9 +1,11 @@
 # Release Notes — Windows Personal Single-User
 
-**Status:** **READY FOR PERSONAL SINGLE-USER LOCAL USE** based on
-same-account local evidence. **Clean Windows VM/account is NOT RUN / deferred**
-and is not a gate for this personal single-user version. **Multi-user and
-untrusted-code operation are NOT supported.**
+**Status:** **READY FOR PERSONAL SINGLE-USER LOCAL EVALUATION** based on
+same-account local evidence, with the documented limitation that Supervisor
+`session check` cannot run test suites that spawn child processes. **Clean
+Windows VM/account is NOT RUN / deferred** and is not a gate for this personal
+single-user version. **Multi-user and untrusted-code operation are NOT
+supported.**
 
 **Production commit:** `084c5d3` (local)
 **Evidence:** same-account local smoke and tests after `084c5d3`
@@ -40,6 +42,15 @@ untrusted-code operation are NOT supported.**
 
 Development machine: Windows 11 Enterprise 10.0.26300, Python 3.10.6,
 DSH 0.2.2-rc.5, Ollama 0.40.19.
+
+- **Open limitation discovered in `usage-eval`:** `session check` runs
+  commands inside the Supervisor sandbox with `ActiveProcessLimit=1`, so a test
+  suite that spawns child processes fails with `WinError 1816`. The direct
+  suite passes (10 tests). This is not changed because the child-process block
+  is an intentional security invariant; it is recorded as an open limitation.
+- **Open limitation discovered in `usage-eval`:** DSH showed a transient
+  malformed tool-call path and recovered; final transcript and direct tests are
+  complete. This is DSH-side, not a Supervisor write.
 
 ## Evidence for this version (same-account local)
 

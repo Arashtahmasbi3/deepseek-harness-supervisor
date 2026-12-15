@@ -1,0 +1,21 @@
+{
+  "scope": "same-account local personal single-user",
+  "code_head": "12b050e5b2d3d43824e51a58fc431120c95dad2c",
+  "project": "usage-eval",
+  "session_id": "session-73b64bb4-66a4-445f-9624-c68685f82a1b",
+  "goal_runtime_s": 40.4,
+  "goal_transcript_full": true,
+  "headless_capture": "truncated while turn was running; transcript complete",
+  "independent_check": "FAIL (child-process tests blocked by Supervisor sandbox: WinError 1816, 3 errors)",
+  "direct_tests": "PASS (10 tests)",
+  "correction_followed": false,
+  "correction_reason": "failure is sandbox process-limit behavior, not a code defect; no code modified",
+  "open_limitation": "Supervisor check sandbox ActiveProcessLimit=1 blocks tests that spawn child processes",
+  "dsh_observation": "transient malformed tool-call path in DSH UI; DSH recovered and created files",
+  "critical_product_changes": "none",
+  "suite": 245,
+  "workflow_modules": 26,
+  "health": "8 OK + 1 SKIP",
+  "clean_windows": "NOT RUN / deferred",
+  "ci_remote": "NOT RUN"
+}
