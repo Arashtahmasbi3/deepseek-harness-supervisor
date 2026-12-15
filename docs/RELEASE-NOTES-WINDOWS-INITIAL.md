@@ -45,9 +45,11 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
 
 - **CLI check limitation with explicit opt-in:** the check sandbox defaults to
   a single process. A test suite that spawns child processes fails with
-  `WinError 1816` unless the project sets `quality.allow_check_children: true`.
-  With that trusted-local opt-in, the 10-test `usage-eval` suite passes under
-  `session check`; the default remains fail-closed.
+  `WinError 1816`; the failure now includes an actionable hint and the project
+  config is not changed automatically. With `quality.allow_check_children:
+  true` for the trusted local `usage-eval`, all 10 tests pass under
+  `session check`; the ordinary `local-eval` project stays default-false and
+  passes its 4 tests. The default remains fail-closed.
 - **Open limitation discovered in `usage-eval`:** DSH showed a transient
   malformed tool-call path and recovered; final transcript and direct tests are
   complete. This is DSH-side, not a Supervisor write.

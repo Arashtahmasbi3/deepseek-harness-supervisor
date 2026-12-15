@@ -1,0 +1,9 @@
+{
+  "projects_total": 27,
+  "projects_with_opt_in": [
+    "usage-eval"
+  ],
+  "ordinary_project": "local-eval",
+  "ordinary_default_check": "PASS 4 tests, exit 0",
+  "config_unchanged_after_default_check": true
+}

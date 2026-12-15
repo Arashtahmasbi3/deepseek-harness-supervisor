@@ -22,6 +22,26 @@
   "opt_in_config": "quality.allow_check_children=true",
   "opt_in_check": "PASS (10 tests)",
   "production_fix": "244450d",
-  "suite_artifact": "artifacts/review2/usage-eval/suite-hint-final.txt",
-  "default_error_hint": "child process blocked by check sandbox; set quality.allow_check_children=true in config.json"
+  "suite_artifact": "artifacts/review2/usage-eval/suite-continued.txt",
+  "default_error_hint": "child process blocked by check sandbox; set quality.allow_check_children=true in config.json",
+  "default_check_final": {
+    "exit": 2,
+    "hint": true,
+    "config_unchanged": true,
+    "artifact": "check-default-hint-final.txt"
+  },
+  "opt_in_check_final": {
+    "exit": 0,
+    "tests": 10,
+    "artifact": "check-optin-final.txt"
+  },
+  "ordinary_project_local_eval": {
+    "allow_check_children": false,
+    "tests": 4,
+    "exit": 0,
+    "artifact": "artifacts/review2/local-eval/check-default-final.txt"
+  },
+  "projects_with_opt_in": [
+    "usage-eval"
+  ]
 }
