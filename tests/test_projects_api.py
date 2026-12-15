@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from supervisor import ollama_panel, projects_api  # noqa: E402
+from supervisor import intake, ollama_panel, projects_api  # noqa: E402
 
 
 def _zstd(home: Path, session: str, lines: list[dict]) -> None:
@@ -152,6 +152,27 @@ class TestProjectViews(unittest.TestCase):
             self.assertEqual(view["owner"].get("mode"), "run")
         finally:
             handle.release()
+
+    def test_approved_plan_without_state_has_explicit_phase(self):
+        created = intake.create(
+            "Create a small calculator with tests.", project="planonly", root=self.tmp
+        )
+        project = created["project"]
+        intake.approve_goal("planonly", root=self.tmp)
+        intake.register_plan(project, {"steps": [{"id": "s1", "title": "work"}]})
+        intake.approve_plan("planonly", root=self.tmp)
+        view = projects_api.project_view("planonly", root=self.tmp)
+        self.assertEqual(view["phase"], "plan_approved")
+        self.assertIn("run has not started", view["message"])
+        self.assertIn("no execution state yet", view["errors"])
+
+    def test_manual_plan_without_state_is_explicit(self):
+        make_project(self.tmp, "manual", self.home, "", 0)
+        (self.tmp / "projects" / "manual" / "state" / "state.json").unlink()
+        view = projects_api.project_view("manual", root=self.tmp)
+        self.assertEqual(view["phase"], "not_started")
+        self.assertIn("No registered Plan", view["message"])
+        self.assertIn("no execution state yet", view["errors"])
 
     def test_payload_lists_all_projects(self):
         data = projects_api.payload(root=self.tmp)

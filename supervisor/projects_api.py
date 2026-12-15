@@ -84,6 +84,13 @@ def project_view(name: str, root: Path | None = None) -> dict:
     project_dir = base / "projects" / name
     cfg, cfg_error = _read_json(project_dir / "config.json")
     state, state_error = _read_json(project_dir / "state" / "state.json")
+    state_missing = bool(
+        state_error and not (project_dir / "state" / "state.json").exists()
+    )
+    if state_missing:
+        # No run has been started. Keep this explicit instead of surfacing a
+        # raw FileNotFoundError; the phase below comes from the mission.
+        state_error = "no execution state yet"
     binding = session_binding.status_for_dir(project_dir)
     if state_error and binding.get("bound"):
         # observer-only projects may not have a runner state yet
@@ -123,6 +130,30 @@ def project_view(name: str, root: Path | None = None) -> dict:
     current_step = next((row for row in step_rows if row["id"] == current_id), None)
     if current_step is None:
         current_step = next((row for row in step_rows if row["status"] != "passed"), None)
+
+    phase = state.get("phase") or ""
+    message = state.get("message") or ""
+    if not phase:
+        mission = {}
+        try:
+            from . import intake
+            from .settings import Project
+
+            mission = intake.load(Project(name, root=base)) or {}
+        except Exception:  # noqa: BLE001 - a missing mission is display state, not a crash
+            mission = {}
+        if mission.get("plan_approved"):
+            phase = "plan_approved"
+            message = "Plan approved; run has not started"
+        elif mission.get("current_plan_version"):
+            phase = "plan_draft"
+            message = "Plan draft; approval required before run"
+        elif mission.get("goal_approved"):
+            phase = "goal_approved"
+            message = "Goal approved; Plan has not been generated"
+        else:
+            phase = "not_started"
+            message = "No registered Plan or execution state yet"
 
     events_path = project_dir / "state" / "events.jsonl"
     try:
@@ -219,8 +250,8 @@ def project_view(name: str, root: Path | None = None) -> dict:
     return {
         "id": name,
         "name": name,
-        "phase": state.get("phase") or "unknown",
-        "message": state.get("message") or "",
+        "phase": phase,
+        "message": message,
         "enabled": bool(cfg.get("enabled", True)),
         "updated_at": state.get("updated_at"),
         "finished_at": state.get("finished_at"),
