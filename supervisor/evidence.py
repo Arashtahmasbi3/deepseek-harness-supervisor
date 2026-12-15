@@ -172,11 +172,24 @@ def run_check(ws: Path, check: dict, values: dict | None = None,
             result = sandbox.run(command, ws, timeout=timeout,
                                  allow_children=allow_children)
             tail = (result.stdout + "\n" + result.stderr).strip().splitlines()[-6:]
+            combined = (result.stdout or "") + "\n" + (result.stderr or "")
+            hint = ""
+            if result.returncode != 0 and (
+                "WinError 1816" in combined or "Not enough quota" in combined
+            ):
+                if allow_children:
+                    hint = " [hint: check child-process budget (64) exhausted]"
+                else:
+                    hint = (
+                        " [hint: child process blocked by check sandbox; "
+                        "for a trusted local CLI project set "
+                        "quality.allow_check_children=true in config.json]"
+                    )
             ok = result.returncode == expect
             return {
                 "name": label,
                 "ok": ok,
-                "detail": f"`{command}` exit={result.returncode} (expected {expect}); {' | '.join(tail)[:400]}",
+                "detail": f"`{command}` exit={result.returncode} (expected {expect}); {' | '.join(tail)[:400]}{hint}",
             }
 
         if kind == "git_scope":

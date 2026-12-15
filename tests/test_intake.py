@@ -70,6 +70,11 @@ class TestGoalIntake(unittest.TestCase):
         self.assertFalse(any(item.lstrip().startswith("#") for item in requirements))
         self.assertTrue(any("No trailing newline" in item for item in requirements))
 
+    def test_intake_does_not_enable_check_child_processes(self):
+        created = intake.create("Create a small utility.", project="optin", root=self.root)
+        project = created["project"]
+        self.assertFalse((project.section("quality") or {}).get("allow_check_children", False))
+
     def test_custom_analyzer_is_used(self):
         def analyzer(text):
             return {

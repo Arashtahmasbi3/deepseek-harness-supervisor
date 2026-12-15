@@ -75,6 +75,21 @@ class TestSandbox(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
 
     @unittest.skipUnless(os.name == "nt", "job-object isolation is Windows-only")
+    def test_default_child_block_detail_mentions_opt_in(self):
+        check = {
+            "type": "command",
+            "name": "blocked child",
+            "run": (
+                'python -c "import subprocess,sys; '
+                "subprocess.run([sys.executable,'-c','print(1)'])\""
+            ),
+        }
+        result = evidence.run_check(Path("."), check)
+        self.assertFalse(result["ok"])
+        self.assertIn("child process blocked by check sandbox", result["detail"])
+        self.assertIn("quality.allow_check_children=true", result["detail"])
+
+    @unittest.skipUnless(os.name == "nt", "job-object isolation is Windows-only")
     def test_spawn_child_allowed_only_with_explicit_opt_in(self):
         result = sandbox.run(
             'python -c "import subprocess,sys; subprocess.run([sys.executable,\'-c\',\'print(1)\'])"',
