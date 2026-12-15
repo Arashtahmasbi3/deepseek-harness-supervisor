@@ -33,7 +33,7 @@
 | Gate | Result |
 |---|---|
 | Clean Windows VM/account | **NOT RUN / deferred** — not a gate for personal single-user; `artifacts/review2/clean-install/blocked.json` |
-| Local suite on `084c5d3` | **PASS — 243 tests (same-account local)** (`artifacts/review2/personal-smoke2/suite.txt`) |
+| Local suite on `084c5d3` | **PASS — 245 tests (same-account local)** (`artifacts/review2/phase-eval/suite.txt`) |
 | Health on `084c5d3` | **8 OK + 1 SKIP (same-account local)** (`panel_live`: panel not running; `personal-smoke2/health.txt`) |
 | Unified Goal→Plan + Session + Live view (`unified-fixed`) | **PASS (local) at `084c5d3`** (`unified-fixed/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
@@ -41,6 +41,8 @@
 | Local development suite (`084c5d3`) | **PASS — supporting evidence only**; `artifacts/review2/release-readiness/suite-local.txt` |
 | Local development Health (`084c5d3`) | **8 OK + 1 SKIP**; `release-readiness/health-local.txt` |
 | Quick smoke (`personal-smoke2`) | **PASS (same-account local)** — provision→bind→check→defect→correction→recheck→restart (`personal-smoke2/run.json`) |
+| Phase display for approved Plan (`phase-eval`) | **PASS (same-account local)** — `plan_approved` + “run has not started”; manual plan `not_started` (`phase-eval/panel-phase.json`) |
+| Headless capture observation | **LIMITATION** — captured body is mid-run; DSH transcript/Supervisor are complete (`capture-eval/analysis.json`) |
 | Real low-risk evaluation (`local-eval`) | **PASS (same-account local)** — low-risk utility, check, panel, restart, recovery (`local-eval/run.json`) |
 | Release notes | `docs/RELEASE-NOTES-WINDOWS-INITIAL.md` |
 | Clean-install runbook | `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |
@@ -60,7 +62,7 @@
 ## Release decision
 
 **Personal single-user Windows version: READY for local evaluation/use** on
-same-account local evidence (smoke + 243 tests + workflow-equivalent + Health).
+same-account local evidence (smoke + 245 tests + workflow-equivalent + Health).
 
 Deferred or unsupported for this version:
 

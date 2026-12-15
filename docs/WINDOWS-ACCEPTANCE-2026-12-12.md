@@ -18,7 +18,7 @@ Runbook: `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md`. Release notes:
 
 | Area | Result | Evidence |
 |---|---|---|
-| Unit/integration suite | **PASS** — 243 tests | `artifacts/review2/unified-fixed/suite.txt` |
+| Unit/integration suite | **PASS** — 245 tests (same-account local) | `artifacts/review2/phase-eval/suite.txt` |
 | CI Ubuntu | **PASS for remote `ecb6d28`** | run `48893765363` |
 | CI Windows | **PASS for remote `ecb6d28`** | run `48893765363` |
 | Read-only Session binding | **PASS** | `artifacts/review2/observer-dedicated-e2e/session-binding.json` |

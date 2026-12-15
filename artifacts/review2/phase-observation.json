@@ -1,0 +1,18 @@
+﻿[
+    {
+        "project":  "phase-eval",
+        "phase":  "plan_approved",
+        "message":  "Plan approved; run has not started",
+        "errors":  [
+                       "no execution state yet"
+                   ]
+    },
+    {
+        "project":  "local-eval",
+        "phase":  "not_started",
+        "message":  "No registered Plan or execution state yet",
+        "errors":  [
+
+                   ]
+    }
+]

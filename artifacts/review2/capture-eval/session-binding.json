@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "session_id": "session-af9adc98-8763-477b-9bf9-4fdcc03e9f25",
+  "dsh_home": "C:\\Users\\Arash\\AppData\\Local\\Supervisor\\dsh-homes\\capture-eval",
+  "session_dir": "C:\\Users\\Arash\\AppData\\Local\\Supervisor\\dsh-homes\\capture-eval\\sessions\\--C-Users-Arash-Desktop-ollama~0020otumasion-projects-capture-eval-workspace--\\session-af9adc98-8763-477b-9bf9-4fdcc03e9f25",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\capture-eval\\workspace",
+  "workspace_source": "session",
+  "profile": "web",
+  "bound_at": "2026-12-15T09:37:50+03:30"
+}

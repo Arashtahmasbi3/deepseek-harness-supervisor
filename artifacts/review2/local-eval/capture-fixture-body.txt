@@ -1,0 +1,24 @@
+New Session
+Ctrl
++
+Alt
++
+N
+Plugins
+Automation tasks
+More
+Workspaces
+local-eval
+New Session
+Python addition utility with tests and README
+11min
+Signed in to DeepSeek
+Into the Unknown
+Preview
+local-eval
+Standard mode
+Describe what you want to build, / commands, @ files or sessions
+Workspace Write
+1214
+DeepSeek-V4.1-Flash
+High

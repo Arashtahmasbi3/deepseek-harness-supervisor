@@ -1,0 +1,9 @@
+{
+  "raw_assistant_chars": 278,
+  "raw_contains_final_result": true,
+  "captured_body_chars": 1132,
+  "captured_contains_raw": false,
+  "captured_status": "Running / Deep diving (captured before completion)",
+  "root_cause": "headless dsh_ui_goal.js completion heuristic + slice(0,12000); DSH transcript and Supervisor importer are complete",
+  "supervisor_fix_needed": false
+}

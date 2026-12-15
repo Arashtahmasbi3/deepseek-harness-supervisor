@@ -52,9 +52,14 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
   No critical single-user bug found; no production change.
 - Sentinel hash unchanged before/after: `5C9271AD...789B`.
 - External acceptance test hash unchanged before/after.
-- Suite: 243 tests PASS.
+- Suite: 245 tests PASS.
 - Workflow-equivalent: 26 isolated modules PASS.
 - Health: 8 OK + 1 SKIP (`panel_live`: panel not running).
+- Panel phase for a valid approved Plan is now explicit (`plan_approved` /
+  “run has not started”); manual unregistered Plan is explicitly `not_started`.
+- Headless evidence capture can be truncated while a turn is still running; the
+  DSH transcript and Supervisor importer remain complete. This is a capture
+  limitation, not a Supervisor/transcript truncation.
 - No token/credential in the recorded smoke evidence.
 
 ## Deferred: clean Windows VM/account
