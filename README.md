@@ -354,3 +354,31 @@ python -m supervisor health --model qwen3:4b
 [`docs/PHASE7-RESULT-2026-12-09.md`](docs/PHASE7-RESULT-2026-12-09.md) ·
 [`docs/PHASE8-RESULT-2026-12-09.md`](docs/PHASE8-RESULT-2026-12-09.md) ·
 [`docs/PHASE9-RESULT-2026-12-09.md`](docs/PHASE9-RESULT-2026-12-09.md).
+
+## 10. Windows single-user check opt-in
+
+The check sandbox is fail-closed by default: only one process may run. A trusted
+local project whose CLI tests spawn child processes can opt in explicitly in
+its `config.json`:
+
+```json
+{
+  "quality": {
+    "require_command_check": true,
+    "allow_check_children": false
+  }
+}
+```
+
+Change `allow_check_children` to `true` only for that trusted local project.
+The opt-in permits a bounded budget of 64 processes; timeout and kill-on-close
+still apply. It is per-project and is not enabled globally.
+
+Samples:
+
+- default-safe: `docs/config.example.json`
+- explicit opt-in: `docs/config.check-children.example.json`
+
+Risk: child processes can do more than the default single-process check. Do not
+enable it for untrusted projects, multi-user deployment, or code you have not
+reviewed. Windows Clean Install and remote CI remain separate release gates.

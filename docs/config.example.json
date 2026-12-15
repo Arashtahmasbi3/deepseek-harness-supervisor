@@ -1,0 +1,9 @@
+{
+  "executor": {
+    "mode": "dsh"
+  },
+  "quality": {
+    "require_command_check": true,
+    "allow_check_children": false
+  }
+}

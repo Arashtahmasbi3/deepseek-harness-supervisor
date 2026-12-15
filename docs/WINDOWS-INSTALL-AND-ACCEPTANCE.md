@@ -102,6 +102,26 @@ never writes to the DSH Session.
 Record every skip with its reason. Label results **same-account local**.
 Redact tokens/credentials from logs, screenshots and JSON.
 
+### Opt-in for CLI check child processes
+
+Default is fail-closed (`quality.allow_check_children: false`): a check may run
+one process. If a trusted local project has a CLI test suite that spawns child
+processes, opt in only in that project's `config.json`:
+
+```json
+{
+  "quality": {
+    "require_command_check": true,
+    "allow_check_children": true
+  }
+}
+```
+
+This is per-project, bounded to 64 processes, and keeps timeout/kill-on-close.
+Do not enable it for untrusted or multi-user projects. Samples:
+`docs/config.example.json` (default safe) and
+`docs/config.check-children.example.json` (explicit opt-in).
+
 ### Headless capture limitation
 
 Headless DSH UI capture may stop while the assistant is still running and can

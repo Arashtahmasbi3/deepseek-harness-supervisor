@@ -1,0 +1,1 @@
+﻿{"probe":"63 child ping processes + parent Python","active_process_limit":64,"extra_child":"blocked with WinError 1816","kill_on_close":"validated by timeout child-marker test","timeout":"validated by opted-in child timeout test","production_commit":"e4a4b91"}
