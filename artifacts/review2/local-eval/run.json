@@ -1,0 +1,24 @@
+{
+  "scope": "same-account local personal single-user",
+  "code_head": "084c5d3e194957cb6efc683733c80ff0ea73ed4c",
+  "project": "local-eval",
+  "session_id": "session-554b2351-cb64-43bb-b469-8e8c65112bcb",
+  "goal_runtime_s": 22.3,
+  "bind_observe": "PASS",
+  "check": "PASS",
+  "check_runtime_s": 0.6,
+  "tests": "4 unittest tests passed",
+  "panel": "PASS; no error state",
+  "workspace_selection": "manual; PASS",
+  "panel_restart": "PASS; 2 messages",
+  "dsh_off_on": "PASS",
+  "recovery": "PASS",
+  "critical_bugs": [],
+  "minor_observations": [
+    "panel phase unknown for manually authored plan",
+    "headless DSH body truncated final test output; independent check passed"
+  ],
+  "clean_windows": "NOT RUN / deferred",
+  "ci_remote": "NOT RUN",
+  "production_changes": "none"
+}

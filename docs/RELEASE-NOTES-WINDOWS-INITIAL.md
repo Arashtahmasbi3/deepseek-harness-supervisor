@@ -46,6 +46,10 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
 - Quick smoke: `artifacts/review2/personal-smoke2/run.json`.
   Provision → DSH UI/Workspace → bind/observe → check → controlled defect →
   suggestion → same-Session correction → recheck → panel/DSH restart → resume.
+- Real low-risk evaluation: `artifacts/review2/local-eval/run.json`.
+  `total.py` + README + unittest session, DSH goal 22.3s, independent check
+  0.6s (4 tests), observed workspace selection, panel, restart and recovery.
+  No critical single-user bug found; no production change.
 - Sentinel hash unchanged before/after: `5C9271AD...789B`.
 - External acceptance test hash unchanged before/after.
 - Suite: 243 tests PASS.
