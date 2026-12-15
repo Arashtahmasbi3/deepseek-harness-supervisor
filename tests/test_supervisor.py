@@ -91,6 +91,73 @@ class TestSandbox(unittest.TestCase):
         })()
         self.assertTrue(evidence.allow_check_children(opted))
 
+    def test_check_child_process_limit_is_bounded(self):
+        self.assertEqual(sandbox._DEFAULT_ACTIVE_PROCESS_LIMIT, 1)
+        self.assertEqual(sandbox._CHECK_CHILD_PROCESS_LIMIT, 64)
+
+    def test_child_process_opt_in_is_per_project(self):
+        enabled = type("P", (), {
+            "section": lambda self, key: {"quality": {"allow_check_children": True}}.get(key, {}),
+        })()
+        disabled = type("P", (), {"section": lambda self, key: {"quality": {}}.get(key, {})})()
+        self.assertTrue(evidence.allow_check_children(enabled))
+        self.assertFalse(evidence.allow_check_children(disabled))
+
+    @unittest.skipUnless(os.name == "nt", "job-object isolation is Windows-only")
+    def test_opted_in_child_failure_cannot_pass_check(self):
+        check = {
+            "type": "command",
+            "name": "failing child",
+            "run": (
+                'python -c "import subprocess,sys; '
+                "sys.exit(subprocess.call([sys.executable,'-c','import sys;sys.exit(7)']))\""
+            ),
+        }
+        result = evidence.run_check(Path("."), check, allow_children=True)
+        self.assertFalse(result["ok"])
+        self.assertIn("exit=7", result["detail"])
+
+    @unittest.skipUnless(os.name == "nt", "job-object isolation is Windows-only")
+    def test_opted_in_child_timeout_cannot_pass_check(self):
+        check = {
+            "type": "command",
+            "name": "timed out child",
+            "run": (
+                'python -c "import subprocess,sys; '
+                "subprocess.call([sys.executable,'-c','import time;time.sleep(30)'])\""
+            ),
+            "timeout_s": 0.5,
+        }
+        result = evidence.run_check(Path("."), check, allow_children=True)
+        self.assertFalse(result["ok"])
+        self.assertIn("timeout", result["detail"].lower())
+
+    @unittest.skipUnless(os.name == "nt", "job-object isolation is Windows-only")
+    def test_opted_in_timeout_kills_child_job(self):
+        import time
+
+        ws = Path(tempfile.mkdtemp(prefix="child-job-"))
+        (ws / "child_marker.py").write_text(
+            "import time\nfrom pathlib import Path\n"
+            "time.sleep(2)\nPath('child-marker.txt').write_text('alive', encoding='utf-8')\n",
+            encoding="utf-8",
+        )
+        (ws / "outer.py").write_text(
+            "import subprocess, sys\n"
+            "subprocess.call([sys.executable, 'child_marker.py'])\n",
+            encoding="utf-8",
+        )
+        check = {
+            "type": "command",
+            "name": "child writes marker",
+            "run": "python outer.py",
+            "timeout_s": 0.3,
+        }
+        result = evidence.run_check(ws, check, allow_children=True)
+        self.assertFalse(result["ok"])
+        time.sleep(2.5)
+        self.assertFalse((ws / "child-marker.txt").exists())
+
     def test_network_blocked_via_dead_proxy(self):
         # A proxy-respecting client must fail to reach a non-local host because
         # every proxy variable points at a dead local port.

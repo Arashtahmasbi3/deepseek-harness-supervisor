@@ -30,6 +30,10 @@ from types import SimpleNamespace
 _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
 _JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION = 0x400
 _JOB_OBJECT_LIMIT_ACTIVE_PROCESS = 0x8
+# Default keeps the check sandbox to one process. A project that explicitly
+# opts in (quality.allow_check_children) gets a bounded child-process budget.
+_DEFAULT_ACTIVE_PROCESS_LIMIT = 1
+_CHECK_CHILD_PROCESS_LIMIT = 64
 _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
 
 _PROCESS_SET_QUOTA = 0x0100
@@ -175,7 +179,10 @@ def _run_job(argv, cwd, timeout: float, env=None, memory_mb: int = 0, cpu_s: flo
         | _JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION
         | _JOB_OBJECT_LIMIT_ACTIVE_PROCESS
     )
-    info.BasicLimitInformation.ActiveProcessLimit = 64 if allow_children else 1
+    info.BasicLimitInformation.ActiveProcessLimit = (
+        _CHECK_CHILD_PROCESS_LIMIT if allow_children
+        else _DEFAULT_ACTIVE_PROCESS_LIMIT
+    )
     if allow_children:
         info.BasicLimitInformation.LimitFlags |= _JOB_OBJECT_LIMIT_ACTIVE_PROCESS
     if memory_mb and int(memory_mb) > 0:
