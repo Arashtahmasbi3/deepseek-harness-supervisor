@@ -13,7 +13,7 @@
   "open_limitation": "Default sandbox blocks child processes; explicit per-project opt-in is required for CLI tests",
   "dsh_observation": "transient malformed tool-call path in DSH UI; DSH recovered and created files",
   "critical_product_changes": "none",
-  "suite": 252,
+  "suite": 254,
   "workflow_modules": 26,
   "health": "8 OK + 1 SKIP",
   "clean_windows": "NOT RUN / deferred",
@@ -21,6 +21,7 @@
   "default_check": "FAIL (WinError 1816 child-process block)",
   "opt_in_config": "quality.allow_check_children=true",
   "opt_in_check": "PASS (10 tests)",
-  "production_fix": "e4a4b91",
-  "suite_artifact": "artifacts/review2/usage-eval/suite-final.txt"
+  "production_fix": "244450d",
+  "suite_artifact": "artifacts/review2/usage-eval/suite-hint-final.txt",
+  "default_error_hint": "child process blocked by check sandbox; set quality.allow_check_children=true in config.json"
 }

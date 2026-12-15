@@ -374,6 +374,10 @@ Change `allow_check_children` to `true` only for that trusted local project.
 The opt-in permits a bounded budget of 64 processes; timeout and kill-on-close
 still apply. It is per-project and is not enabled globally.
 
+If a default check fails with `WinError 1816`, the evidence detail now includes
+an explicit hint to set this option for a trusted CLI project. The check still
+fails until the opt-in is applied; it never silently weakens the sandbox.
+
 Samples:
 
 - default-safe: `docs/config.example.json`

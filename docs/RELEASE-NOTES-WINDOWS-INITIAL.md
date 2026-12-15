@@ -7,8 +7,8 @@ Windows VM/account is NOT RUN / deferred** and is not a gate for this personal
 single-user version. **Multi-user and untrusted-code operation are NOT
 supported.**
 
-**Production commit:** `e4a4b91` (local)
-**Evidence:** same-account local smoke and tests after `e4a4b91`
+**Production commit:** `244450d` (local)
+**Evidence:** same-account local smoke and tests after `244450d`
 **Clean Windows VM/account:** **NOT RUN / deferred**
 **CI for the local production commit:** **NOT RUN**
 
@@ -63,7 +63,7 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
   No critical single-user bug found; no production change.
 - Sentinel hash unchanged before/after: `5C9271AD...789B`.
 - External acceptance test hash unchanged before/after.
-- Suite: 252 tests PASS.
+- Suite: 254 tests PASS.
 - Workflow-equivalent: 26 isolated modules PASS.
 - Health: 8 OK + 1 SKIP (`panel_live`: panel not running).
 - Panel phase for a valid approved Plan is now explicit (`plan_approved` /

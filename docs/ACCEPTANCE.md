@@ -1,7 +1,7 @@
 # Acceptance Matrix — 11 Criteria + 2 Conditions
 
 **Date:** 2026-12-12
-**Local HEAD:** `e4a4b91` (production fix; evidence commit follows)
+**Local HEAD:** `244450d` (production fix; evidence commit follows)
 **Remote HEAD:** `ecb6d28` (no push performed)
 **Verdict:** **PERSONAL SINGLE-USER — PASS (same-account local); clean Windows VM/account NOT RUN / deferred; CI commit NOT RUN**
 
@@ -33,8 +33,8 @@
 | Gate | Result |
 |---|---|
 | Clean Windows VM/account | **NOT RUN / deferred** — not a gate for personal single-user; `artifacts/review2/clean-install/blocked.json` |
-| Local suite on `e4a4b91` | **PASS — 252 tests (same-account local)** (`artifacts/review2/usage-eval/suite-final.txt`) |
-| Health on `e4a4b91` | **8 OK + 1 SKIP (same-account local)** (`panel_live`: panel not running; `usage-eval/health-final.txt`) |
+| Local suite on `244450d` | **PASS — 254 tests (same-account local)** (`artifacts/review2/usage-eval/suite-hint-final.txt`) |
+| Health on `244450d` | **8 OK + 1 SKIP (same-account local)** (`panel_live`: panel not running; `usage-eval/health-hint-final.txt`) |
 | Unified Goal→Plan + Session + Live view (`unified-fixed`) | **PASS (local) at `084c5d3`** (`unified-fixed/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
 | CI for local `6406587` | **NOT RUN** — not pushed |
@@ -64,7 +64,7 @@
 ## Release decision
 
 **Personal single-user Windows version: READY for local evaluation/use** on
-same-account local evidence (smoke + 252 tests + workflow-equivalent + Health).
+same-account local evidence (smoke + 254 tests + workflow-equivalent + Health).
 
 Deferred or unsupported for this version:
 
