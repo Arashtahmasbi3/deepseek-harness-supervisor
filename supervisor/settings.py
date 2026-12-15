@@ -48,6 +48,9 @@ DEFAULTS = {
         "require_command_check": True,
         "judge_high_confidence_veto": True,
         "judge_veto_confidence": 0.8,
+        # Explicit opt-in for check commands that spawn child processes.
+        # Default false preserves the one-process sandbox invariant.
+        "allow_check_children": False,
     },
     "correction": {
         "enabled": False,

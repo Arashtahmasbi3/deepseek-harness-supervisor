@@ -545,7 +545,10 @@ def check_bound_session(project, step_id: str = "") -> dict:
         "{PY}": sys.executable,
         "{SCRIPTS}": str(Path(project.dir) / "scripts"),
     }
-    checks = evidence.run_checks(workspace, step, values)
+    checks = evidence.run_checks(
+        workspace, step, values,
+        allow_children=evidence.allow_check_children(project),
+    )
     result = {
         "version": 1,
         "mode": "observer",

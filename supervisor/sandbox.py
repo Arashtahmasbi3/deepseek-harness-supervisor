@@ -97,7 +97,8 @@ def _dead_proxy_env(env=None) -> dict:
     return out
 
 
-def run(command: str, cwd, timeout: float = 300, env=None, memory_mb: int = 0, cpu_s: float = 0):
+def run(command: str, cwd, timeout: float = 300, env=None, memory_mb: int = 0,
+        cpu_s: float = 0, allow_children: bool = False):
     """Run `command` sandboxed; returns an object with .returncode/.stdout/.stderr.
 
     The executable is checked against the allowlist before any process starts.
@@ -113,17 +114,18 @@ def run(command: str, cwd, timeout: float = 300, env=None, memory_mb: int = 0, c
     cpu_s = float(cpu_s or os.environ.get("SUPERVISOR_SANDBOX_CPU_S") or timeout)
     backend = (os.environ.get("SUPERVISOR_SANDBOX") or "job").lower()
     if backend == "docker":
-        return _run_docker(argv, cwd, timeout, env)
-    return _run_job(argv, cwd, timeout, env, memory_mb=memory_mb, cpu_s=cpu_s)
+        return _run_docker(argv, cwd, timeout, env, allow_children=allow_children)
+    return _run_job(argv, cwd, timeout, env, memory_mb=memory_mb, cpu_s=cpu_s,
+                    allow_children=allow_children)
 
 
-def _run_docker(argv, cwd, timeout: float, env=None):
+def _run_docker(argv, cwd, timeout: float, env=None, allow_children: bool = False):
     if isinstance(argv, str):
         argv = [argv]
     docker = shutil.which("docker")
     if not docker:
         if os.environ.get("SUPERVISOR_SANDBOX_ALLOW_FALLBACK") == "1":
-            result = _run_job(argv, cwd, timeout, env)
+            result = _run_job(argv, cwd, timeout, env, allow_children=allow_children)
             result.stderr = (result.stderr or "") + "\n[sandbox] docker not found; explicit fallback to job object"
             return result
         return SimpleNamespace(
@@ -149,7 +151,8 @@ def _run_docker(argv, cwd, timeout: float, env=None):
         return SimpleNamespace(returncode=-1, stdout="", stderr=f"docker run failed: {exc}")
 
 
-def _run_job(argv, cwd, timeout: float, env=None, memory_mb: int = 0, cpu_s: float = 0):
+def _run_job(argv, cwd, timeout: float, env=None, memory_mb: int = 0, cpu_s: float = 0,
+             allow_children: bool = False):
     if os.name != "nt":
         try:
             done = subprocess.run(
@@ -172,7 +175,9 @@ def _run_job(argv, cwd, timeout: float, env=None, memory_mb: int = 0, cpu_s: flo
         | _JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION
         | _JOB_OBJECT_LIMIT_ACTIVE_PROCESS
     )
-    info.BasicLimitInformation.ActiveProcessLimit = 1
+    info.BasicLimitInformation.ActiveProcessLimit = 64 if allow_children else 1
+    if allow_children:
+        info.BasicLimitInformation.LimitFlags |= _JOB_OBJECT_LIMIT_ACTIVE_PROCESS
     if memory_mb and int(memory_mb) > 0:
         info.ProcessMemoryLimit = int(memory_mb) * 1024 * 1024
         info.JobMemoryLimit = int(memory_mb) * 1024 * 1024

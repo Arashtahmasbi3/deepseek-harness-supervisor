@@ -176,7 +176,7 @@ def run_checks(project, workspace: Path, step, values: dict | None = None) -> li
         return [{"name": "acceptance-integrity", "ok": False, "detail": error}]
     result = evidence.run_checks(workspace, type("StepView", (), {
         "checks": checks, "id": step.id,
-    })(), values)
+    })(), values, allow_children=evidence.allow_check_children(project))
     external = run_external_tests(project, step)
     if external is not None:
         result.append(external)

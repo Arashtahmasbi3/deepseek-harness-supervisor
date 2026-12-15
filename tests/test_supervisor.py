@@ -74,6 +74,23 @@ class TestSandbox(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
 
+    @unittest.skipUnless(os.name == "nt", "job-object isolation is Windows-only")
+    def test_spawn_child_allowed_only_with_explicit_opt_in(self):
+        result = sandbox.run(
+            'python -c "import subprocess,sys; subprocess.run([sys.executable,\'-c\',\'print(1)\'])"',
+            cwd=".", timeout=30, allow_children=True,
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("1", result.stdout)
+
+    def test_check_children_opt_in_requires_config(self):
+        project = type("P", (), {"section": lambda self, key: {"quality": {}}.get(key, {})})()
+        self.assertFalse(evidence.allow_check_children(project))
+        opted = type("P", (), {
+            "section": lambda self, key: {"quality": {"allow_check_children": True}}.get(key, {}),
+        })()
+        self.assertTrue(evidence.allow_check_children(opted))
+
     def test_network_blocked_via_dead_proxy(self):
         # A proxy-respecting client must fail to reach a non-local host because
         # every proxy variable points at a dead local port.

@@ -127,7 +127,16 @@ def _fill(text: str, values: dict | None) -> str:
     return text
 
 
-def run_check(ws: Path, check: dict, values: dict | None = None) -> dict:
+def allow_check_children(project) -> bool:
+    """Explicit project opt-in for check commands that need child processes."""
+    try:
+        return bool((project.section("quality") or {}).get("allow_check_children", False))
+    except Exception:  # noqa: BLE001 - absent config stays fail-closed
+        return False
+
+
+def run_check(ws: Path, check: dict, values: dict | None = None,
+              allow_children: bool = False) -> dict:
     kind = check.get("type")
     label = check.get("name") or kind or "check"
     try:
@@ -160,7 +169,8 @@ def run_check(ws: Path, check: dict, values: dict | None = None) -> dict:
                 return {"name": label, "ok": False, "detail": f"command blocked by policy ({blocked}): {command[:120]}"}
             expect = int(check.get("expect_exit", 0))
             timeout = float(check.get("timeout_s", 300))
-            result = sandbox.run(command, ws, timeout=timeout)
+            result = sandbox.run(command, ws, timeout=timeout,
+                                 allow_children=allow_children)
             tail = (result.stdout + "\n" + result.stderr).strip().splitlines()[-6:]
             ok = result.returncode == expect
             return {
@@ -192,8 +202,10 @@ def _glob_match(path: str, pattern: str) -> bool:
     return fnmatch.fnmatch(path.replace("\\", "/"), pattern)
 
 
-def run_checks(ws: Path, step, values: dict | None = None) -> list[dict]:
-    return [run_check(ws, check, values) for check in (step.checks or [])]
+def run_checks(ws: Path, step, values: dict | None = None,
+               allow_children: bool = False) -> list[dict]:
+    return [run_check(ws, check, values, allow_children=allow_children)
+            for check in (step.checks or [])]
 
 
 def file_previews(ws: Path, files: list[str], per_file: int = 420, total: int = 1300) -> str:
