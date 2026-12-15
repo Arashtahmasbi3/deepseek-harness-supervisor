@@ -57,6 +57,7 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
 - Health: 8 OK + 1 SKIP (`panel_live`: panel not running).
 - Panel phase for a valid approved Plan is now explicit (`plan_approved` /
   “run has not started”); manual unregistered Plan is explicitly `not_started`.
+  Transition verified: `plan_approved` → `running` → `done` (9/9 steps).
 - Headless evidence capture can be truncated while a turn is still running; the
   DSH transcript and Supervisor importer remain complete. This is a capture
   limitation, not a Supervisor/transcript truncation.

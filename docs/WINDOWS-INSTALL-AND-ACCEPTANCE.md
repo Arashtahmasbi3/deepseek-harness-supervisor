@@ -102,6 +102,15 @@ never writes to the DSH Session.
 Record every skip with its reason. Label results **same-account local**.
 Redact tokens/credentials from logs, screenshots and JSON.
 
+### Headless capture limitation
+
+Headless DSH UI capture may stop while the assistant is still running and can
+show only part of the answer. This is a capture/instrumentation limitation, not
+a Supervisor transcript truncation: the imported transcript in
+`projects/<name>/messages.jsonl` is the source of truth, and an independent
+check is the acceptance result. Do not treat an incomplete headless body as a
+failed check. See `artifacts/review2/capture-eval/analysis.json`.
+
 ## Troubleshooting
 
 | Symptom | Safe action |

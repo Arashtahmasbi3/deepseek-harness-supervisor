@@ -1,0 +1,9 @@
+﻿{
+  "project": "phase-run",
+  "before_run": {"phase": "plan_approved", "message": "Plan approved; run has not started"},
+  "during_run_1": {"phase": "running", "current_step": "p1-1", "status": "running"},
+  "during_run_2": {"phase": "running", "current_step": "p2-1", "status": "running"},
+  "after_run": {"phase": "done", "message": "همه مراحل تأیید شدند", "steps": 9, "passed": 9},
+  "manual_plan_project": {"project": "local-eval", "phase": "not_started", "message": "No registered Plan or execution state yet"},
+  "approved_plan_project": {"project": "phase-eval", "phase": "plan_approved", "message": "Plan approved; run has not started"}
+}

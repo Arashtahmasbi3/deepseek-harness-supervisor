@@ -41,6 +41,7 @@
 | Local development suite (`084c5d3`) | **PASS — supporting evidence only**; `artifacts/review2/release-readiness/suite-local.txt` |
 | Local development Health (`084c5d3`) | **8 OK + 1 SKIP**; `release-readiness/health-local.txt` |
 | Quick smoke (`personal-smoke2`) | **PASS (same-account local)** — provision→bind→check→defect→correction→recheck→restart (`personal-smoke2/run.json`) |
+| Phase display and transition (`phase-run`) | **PASS (same-account local)** — `plan_approved` → `running` → `done` (9/9); manual `not_started` (`phase-run/transitions.json`) |
 | Phase display for approved Plan (`phase-eval`) | **PASS (same-account local)** — `plan_approved` + “run has not started”; manual plan `not_started` (`phase-eval/panel-phase.json`) |
 | Headless capture observation | **LIMITATION** — captured body is mid-run; DSH transcript/Supervisor are complete (`capture-eval/analysis.json`) |
 | Real low-risk evaluation (`local-eval`) | **PASS (same-account local)** — low-risk utility, check, panel, restart, recovery (`local-eval/run.json`) |

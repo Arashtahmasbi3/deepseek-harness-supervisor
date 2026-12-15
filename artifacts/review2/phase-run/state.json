@@ -1,0 +1,1837 @@
+{
+  "project": "phase-run",
+  "goal": "# هدف: Create phase.txt containing exactly PHASE-RUN.\n\n> شناسهٔ مأموریت: `m-20261215-160211-0f8c46`\n\n## هدف\nCreate phase.txt containing exactly PHASE-RUN. Do not create other files. The goal is complete when phase.txt exists with exactly that content.\n\n# پاسخ تکمیلی\nNo trailing newline; overwrite if phase.txt exists; do not leave temporary files.\n\n## خواسته‌ها\n- R1: Create phase.txt containing exactly PHASE-RUN.\n- R2: Do not create other files.\n- R3: The goal is complete when phase.txt exists with exactly that content.\n- R4: No trailing newline; overwrite if phase.txt exists; do not leave temporary files.\n\n## محدودیت‌ها\n- (تعیین نشده)\n\n## معیار پذیرش\n- Create phase.txt containing exactly PHASE-RUN.\n- Do not create other files.\n- The goal is complete when phase.txt exists with exactly that content.\n\n## سؤال‌های تکمیلی\n- چه محدودیت‌هایی دارید؟ (زمان، بودجه، کتابخانه، آفلاین بودن، …)\n\n## دستور خام\n\n```text\nCreate phase.txt containing exactly PHASE-RUN. Do not create other files. The goal is complete when phase.txt exists with exactly that content.\n\n# پاسخ تکمیلی\nNo trailing newline; overwrite if phase.txt exists; do not leave temporary files.\n```",
+  "phase": "done",
+  "message": "همه مراحل تأیید شدند",
+  "created_at": "2026-12-15T16:04:16+03:30",
+  "updated_at": "2026-12-15T16:06:21+03:30",
+  "started_at": "2026-12-15T16:04:16+03:30",
+  "finished_at": "2026-12-15T16:06:21+03:30",
+  "current": null,
+  "busy": null,
+  "steps": {
+    "p1-1": {
+      "id": "p1-1",
+      "title": "نوشتن phase.txt با محتوای PHASE-RUN",
+      "instruction": "فایل phase.txt را در ریشهٔ پوشهٔ کاری با محتوای دقیقاً PHASE-RUN و بدون خط جدید انتهایی ایجاد کن؛ اگر از قبل وجود دارد بازنویسی کن.",
+      "acceptance": [
+        "فایل phase.txt در ریشهٔ پوشهٔ کاری وجود دارد",
+        "بایت‌های فایل دقیقاً برابر PHASE-RUN است"
+      ],
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 1.0,
+      "reason": "داور خاموش است",
+      "gaps": [],
+      "checks": [
+        {
+          "name": "file_exists",
+          "ok": true,
+          "detail": "phase.txt exists"
+        },
+        {
+          "name": "command",
+          "ok": true,
+          "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;print('OK')\"` exit=0 (expected 0); OK"
+        }
+      ],
+      "started_at": "2026-12-15T16:04:16+03:30",
+      "finished_at": "2026-12-15T16:04:50+03:30",
+      "status_changed_at": "2026-12-15T16:04:50+03:30",
+      "commit": "66af738",
+      "duration_s": 33.1,
+      "executor_exit": 0,
+      "last_attempt": {
+        "attempt_id": "a-a048dab576",
+        "role": "producer",
+        "ts": "2026-12-15T16:04:49+03:30",
+        "producer_attempts": 1,
+        "producer_ok": true,
+        "exit_code": 0,
+        "duration_s": 33.1,
+        "mode": "dsh",
+        "output": "Executed step **p1-1** only.\n\n- Created `phase.txt` in the workspace root.\n- Content: exactly `PHASE-RUN` (no trailing newline, no CR/LF).\n- Verified size: **9 bytes**.\n- Verified hex: `50484153452d52554e`.\n- Verified final byte: `0x4E` (`N`).\n- Confirmed no temp, backup, or side files were created; the only workspace change is the new `phase.txt`.",
+        "error": "",
+        "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+        "session_continued": false,
+        "session_recovered": false,
+        "checks": [
+          {
+            "name": "file_exists",
+            "ok": true,
+            "detail": "phase.txt exists"
+          },
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;print('OK')\"` exit=0 (expected 0); OK"
+          }
+        ],
+        "files": [
+          "phase.txt"
+        ],
+        "diff": "",
+        "usage": {
+          "input": 35072,
+          "output": 2429,
+          "cache_read": 183680,
+          "cache_write": 0,
+          "total": 221181,
+          "method": "incremental",
+          "events": 8,
+          "unique_events": 8,
+          "uncertain": false
+        },
+        "verdict": "pass",
+        "confidence": 1.0,
+        "reason": "داور خاموش است",
+        "gaps": [],
+        "commit": "66af738",
+        "passed": true,
+        "machine_ok": true,
+        "advisor": [],
+        "status": "passed",
+        "reviewed_at": "2026-12-15T16:04:50+03:30"
+      },
+      "attempts_history": [
+        {
+          "attempt_id": "a-a048dab576",
+          "role": "producer",
+          "ts": "2026-12-15T16:04:49+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 33.1,
+          "mode": "dsh",
+          "output": "Executed step **p1-1** only.\n\n- Created `phase.txt` in the workspace root.\n- Content: exactly `PHASE-RUN` (no trailing newline, no CR/LF).\n- Verified size: **9 bytes**.\n- Verified hex: `50484153452d52554e`.\n- Verified final byte: `0x4E` (`N`).\n- Confirmed no temp, backup, or side files were created; the only workspace change is the new `phase.txt`.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": false,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "file_exists",
+              "ok": true,
+              "detail": "phase.txt exists"
+            },
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;print('OK')\"` exit=0 (expected 0); OK"
+            }
+          ],
+          "files": [
+            "phase.txt"
+          ],
+          "diff": "",
+          "usage": {
+            "input": 35072,
+            "output": 2429,
+            "cache_read": 183680,
+            "cache_write": 0,
+            "total": 221181,
+            "method": "incremental",
+            "events": 8,
+            "unique_events": 8,
+            "uncertain": false
+          }
+        },
+        {
+          "attempt_id": "a-a048dab576",
+          "role": "producer",
+          "ts": "2026-12-15T16:04:49+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 33.1,
+          "mode": "dsh",
+          "output": "Executed step **p1-1** only.\n\n- Created `phase.txt` in the workspace root.\n- Content: exactly `PHASE-RUN` (no trailing newline, no CR/LF).\n- Verified size: **9 bytes**.\n- Verified hex: `50484153452d52554e`.\n- Verified final byte: `0x4E` (`N`).\n- Confirmed no temp, backup, or side files were created; the only workspace change is the new `phase.txt`.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": false,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "file_exists",
+              "ok": true,
+              "detail": "phase.txt exists"
+            },
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;print('OK')\"` exit=0 (expected 0); OK"
+            }
+          ],
+          "files": [
+            "phase.txt"
+          ],
+          "diff": "",
+          "usage": {
+            "input": 35072,
+            "output": 2429,
+            "cache_read": 183680,
+            "cache_write": 0,
+            "total": 221181,
+            "method": "incremental",
+            "events": 8,
+            "unique_events": 8,
+            "uncertain": false
+          },
+          "verdict": "pass",
+          "confidence": 1.0,
+          "reason": "داور خاموش است",
+          "gaps": [],
+          "commit": "66af738",
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-15T16:04:50+03:30"
+        }
+      ],
+      "review_pending": false,
+      "blocked_reason": "",
+      "session_continued": false,
+      "aspects": [
+        "functional",
+        "tests"
+      ],
+      "tokens_in": 35072,
+      "tokens_out": 2429,
+      "tokens_total": 221181,
+      "advisor": []
+    },
+    "p1-2": {
+      "id": "p1-2",
+      "title": "تأیید اندازه و بایت پایانی",
+      "instruction": "با دستور پایتون اندازه و بایت پایانی phase.txt را بررسی کن و در صورت مغایرت فایل را با محتوای دقیق PHASE-RUN بازنویسی کن.",
+      "acceptance": [
+        "اندازهٔ فایل 9 بایت است",
+        "بایت پایانی 0x4E یعنی N است"
+      ],
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 1.0,
+      "reason": "داور خاموش است",
+      "gaps": [],
+      "checks": [
+        {
+          "name": "command",
+          "ok": true,
+          "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert len(b)==9 and b[-1:]==b'N',(len(b),b);print('OK',len(b))\"` exit=0 (expected 0); OK 9"
+        }
+      ],
+      "started_at": "2026-12-15T16:04:50+03:30",
+      "finished_at": "2026-12-15T16:05:02+03:30",
+      "status_changed_at": "2026-12-15T16:05:02+03:30",
+      "commit": "e6ea5fe",
+      "duration_s": 12.0,
+      "executor_exit": 0,
+      "last_attempt": {
+        "attempt_id": "a-b2719dc56b",
+        "role": "producer",
+        "ts": "2026-12-15T16:05:02+03:30",
+        "producer_attempts": 1,
+        "producer_ok": true,
+        "exit_code": 0,
+        "duration_s": 12.0,
+        "mode": "dsh",
+        "output": "Executed step **p1-2** only.\n\n- Checked `phase.txt` size and final byte.\n- Result: `OK 9` — file is **9 bytes**, final byte is `N` (`0x4E`).\n- No rewrite was needed, and no files were created or modified.",
+        "error": "",
+        "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+        "session_continued": true,
+        "session_recovered": false,
+        "checks": [
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert len(b)==9 and b[-1:]==b'N',(len(b),b);print('OK',len(b))\"` exit=0 (expected 0); OK 9"
+          }
+        ],
+        "files": [],
+        "diff": "",
+        "usage": {
+          "input": 1559,
+          "output": 617,
+          "cache_read": 129920,
+          "cache_write": 0,
+          "total": 132096,
+          "method": "incremental",
+          "events": 3,
+          "unique_events": 3,
+          "uncertain": false
+        },
+        "verdict": "pass",
+        "confidence": 1.0,
+        "reason": "داور خاموش است",
+        "gaps": [],
+        "commit": "e6ea5fe",
+        "passed": true,
+        "machine_ok": true,
+        "advisor": [],
+        "status": "passed",
+        "reviewed_at": "2026-12-15T16:05:02+03:30"
+      },
+      "attempts_history": [
+        {
+          "attempt_id": "a-b2719dc56b",
+          "role": "producer",
+          "ts": "2026-12-15T16:05:02+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 12.0,
+          "mode": "dsh",
+          "output": "Executed step **p1-2** only.\n\n- Checked `phase.txt` size and final byte.\n- Result: `OK 9` — file is **9 bytes**, final byte is `N` (`0x4E`).\n- No rewrite was needed, and no files were created or modified.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert len(b)==9 and b[-1:]==b'N',(len(b),b);print('OK',len(b))\"` exit=0 (expected 0); OK 9"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1559,
+            "output": 617,
+            "cache_read": 129920,
+            "cache_write": 0,
+            "total": 132096,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          }
+        },
+        {
+          "attempt_id": "a-b2719dc56b",
+          "role": "producer",
+          "ts": "2026-12-15T16:05:02+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 12.0,
+          "mode": "dsh",
+          "output": "Executed step **p1-2** only.\n\n- Checked `phase.txt` size and final byte.\n- Result: `OK 9` — file is **9 bytes**, final byte is `N` (`0x4E`).\n- No rewrite was needed, and no files were created or modified.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert len(b)==9 and b[-1:]==b'N',(len(b),b);print('OK',len(b))\"` exit=0 (expected 0); OK 9"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1559,
+            "output": 617,
+            "cache_read": 129920,
+            "cache_write": 0,
+            "total": 132096,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          },
+          "verdict": "pass",
+          "confidence": 1.0,
+          "reason": "داور خاموش است",
+          "gaps": [],
+          "commit": "e6ea5fe",
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-15T16:05:02+03:30"
+        }
+      ],
+      "review_pending": false,
+      "blocked_reason": "",
+      "session_continued": true,
+      "aspects": [
+        "data"
+      ],
+      "tokens_in": 1559,
+      "tokens_out": 617,
+      "tokens_total": 132096,
+      "advisor": []
+    },
+    "p1-3": {
+      "id": "p1-3",
+      "title": "بررسی نبود فایل جانبی",
+      "instruction": "پوشهٔ کاری را برای یافتن فایل‌های موقت، پشتیبان یا هر فایل دیگری با نام مشتق از phase بررسی کن و موارد یافته را حذف کن.",
+      "acceptance": [
+        "هیچ فایل tmp یا bak یا نسخهٔ پشتیبان وجود ندارد",
+        "تنها فایل مرتبط با phase همان phase.txt است"
+      ],
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 1.0,
+      "reason": "داور خاموش است",
+      "gaps": [],
+      "checks": [
+        {
+          "name": "command",
+          "ok": true,
+          "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('OK')\"` exit=0 (expected 0); OK"
+        }
+      ],
+      "started_at": "2026-12-15T16:05:02+03:30",
+      "finished_at": "2026-12-15T16:05:15+03:30",
+      "status_changed_at": "2026-12-15T16:05:15+03:30",
+      "commit": "60fdf00",
+      "duration_s": 12.3,
+      "executor_exit": 0,
+      "last_attempt": {
+        "attempt_id": "a-a915d5d821",
+        "role": "producer",
+        "ts": "2026-12-15T16:05:15+03:30",
+        "producer_attempts": 1,
+        "producer_ok": true,
+        "exit_code": 0,
+        "duration_s": 12.3,
+        "mode": "dsh",
+        "output": "Executed step **p1-3** only.\n\n- Scanned the workspace for temp, backup, or other phase-derived files.\n- Check result: `OK` — none found.\n- Workspace contains only `.gitignore` and `phase.txt`; no cleanup was necessary.",
+        "error": "",
+        "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+        "session_continued": true,
+        "session_recovered": false,
+        "checks": [
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('OK')\"` exit=0 (expected 0); OK"
+          }
+        ],
+        "files": [],
+        "diff": "",
+        "usage": {
+          "input": 1911,
+          "output": 743,
+          "cache_read": 135680,
+          "cache_write": 0,
+          "total": 138334,
+          "method": "incremental",
+          "events": 3,
+          "unique_events": 3,
+          "uncertain": false
+        },
+        "verdict": "pass",
+        "confidence": 1.0,
+        "reason": "داور خاموش است",
+        "gaps": [],
+        "commit": "60fdf00",
+        "passed": true,
+        "machine_ok": true,
+        "advisor": [],
+        "status": "passed",
+        "reviewed_at": "2026-12-15T16:05:15+03:30"
+      },
+      "attempts_history": [
+        {
+          "attempt_id": "a-a915d5d821",
+          "role": "producer",
+          "ts": "2026-12-15T16:05:15+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 12.3,
+          "mode": "dsh",
+          "output": "Executed step **p1-3** only.\n\n- Scanned the workspace for temp, backup, or other phase-derived files.\n- Check result: `OK` — none found.\n- Workspace contains only `.gitignore` and `phase.txt`; no cleanup was necessary.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('OK')\"` exit=0 (expected 0); OK"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1911,
+            "output": 743,
+            "cache_read": 135680,
+            "cache_write": 0,
+            "total": 138334,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          }
+        },
+        {
+          "attempt_id": "a-a915d5d821",
+          "role": "producer",
+          "ts": "2026-12-15T16:05:15+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 12.3,
+          "mode": "dsh",
+          "output": "Executed step **p1-3** only.\n\n- Scanned the workspace for temp, backup, or other phase-derived files.\n- Check result: `OK` — none found.\n- Workspace contains only `.gitignore` and `phase.txt`; no cleanup was necessary.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('OK')\"` exit=0 (expected 0); OK"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1911,
+            "output": 743,
+            "cache_read": 135680,
+            "cache_write": 0,
+            "total": 138334,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          },
+          "verdict": "pass",
+          "confidence": 1.0,
+          "reason": "داور خاموش است",
+          "gaps": [],
+          "commit": "60fdf00",
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-15T16:05:15+03:30"
+        }
+      ],
+      "review_pending": false,
+      "blocked_reason": "",
+      "session_continued": true,
+      "aspects": [
+        "quality",
+        "ops"
+      ],
+      "tokens_in": 1911,
+      "tokens_out": 743,
+      "tokens_total": 138334,
+      "advisor": []
+    },
+    "p2-1": {
+      "id": "p2-1",
+      "title": "بازنویسی فایل موجود",
+      "instruction": "phase.txt موجود را دوباره با همان محتوای PHASE-RUN بازنویسی کن تا مسیر بازنویسی فایل موجود آزموده شود.",
+      "acceptance": [
+        "پس از بازنویسی محتوا همان PHASE-RUN است",
+        "اندازهٔ فایل همچنان 9 بایت است"
+      ],
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 1.0,
+      "reason": "داور خاموش است",
+      "gaps": [],
+      "checks": [
+        {
+          "name": "command",
+          "ok": true,
+          "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN' and len(b)==9,b;print('OK')\"` exit=0 (expected 0); OK"
+        }
+      ],
+      "started_at": "2026-12-15T16:05:15+03:30",
+      "finished_at": "2026-12-15T16:05:28+03:30",
+      "status_changed_at": "2026-12-15T16:05:28+03:30",
+      "commit": "963c180",
+      "duration_s": 12.5,
+      "executor_exit": 0,
+      "last_attempt": {
+        "attempt_id": "a-1e1e53a0dc",
+        "role": "producer",
+        "ts": "2026-12-15T16:05:28+03:30",
+        "producer_attempts": 1,
+        "producer_ok": true,
+        "exit_code": 0,
+        "duration_s": 12.5,
+        "mode": "dsh",
+        "output": "Executed step **p2-1** only.\n\n- Rewrote the existing `phase.txt` with the exact content `PHASE-RUN`.\n- Verified post-rewrite content and size: `OK` — **9 bytes**, exact match.\n- No side files were created.",
+        "error": "",
+        "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+        "session_continued": true,
+        "session_recovered": false,
+        "checks": [
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN' and len(b)==9,b;print('OK')\"` exit=0 (expected 0); OK"
+          }
+        ],
+        "files": [],
+        "diff": "",
+        "usage": {
+          "input": 1981,
+          "output": 795,
+          "cache_read": 190848,
+          "cache_write": 0,
+          "total": 193624,
+          "method": "incremental",
+          "events": 4,
+          "unique_events": 4,
+          "uncertain": false
+        },
+        "verdict": "pass",
+        "confidence": 1.0,
+        "reason": "داور خاموش است",
+        "gaps": [],
+        "commit": "963c180",
+        "passed": true,
+        "machine_ok": true,
+        "advisor": [],
+        "status": "passed",
+        "reviewed_at": "2026-12-15T16:05:28+03:30"
+      },
+      "attempts_history": [
+        {
+          "attempt_id": "a-1e1e53a0dc",
+          "role": "producer",
+          "ts": "2026-12-15T16:05:28+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 12.5,
+          "mode": "dsh",
+          "output": "Executed step **p2-1** only.\n\n- Rewrote the existing `phase.txt` with the exact content `PHASE-RUN`.\n- Verified post-rewrite content and size: `OK` — **9 bytes**, exact match.\n- No side files were created.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN' and len(b)==9,b;print('OK')\"` exit=0 (expected 0); OK"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1981,
+            "output": 795,
+            "cache_read": 190848,
+            "cache_write": 0,
+            "total": 193624,
+            "method": "incremental",
+            "events": 4,
+            "unique_events": 4,
+            "uncertain": false
+          }
+        },
+        {
+          "attempt_id": "a-1e1e53a0dc",
+          "role": "producer",
+          "ts": "2026-12-15T16:05:28+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 12.5,
+          "mode": "dsh",
+          "output": "Executed step **p2-1** only.\n\n- Rewrote the existing `phase.txt` with the exact content `PHASE-RUN`.\n- Verified post-rewrite content and size: `OK` — **9 bytes**, exact match.\n- No side files were created.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN' and len(b)==9,b;print('OK')\"` exit=0 (expected 0); OK"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1981,
+            "output": 795,
+            "cache_read": 190848,
+            "cache_write": 0,
+            "total": 193624,
+            "method": "incremental",
+            "events": 4,
+            "unique_events": 4,
+            "uncertain": false
+          },
+          "verdict": "pass",
+          "confidence": 1.0,
+          "reason": "داور خاموش است",
+          "gaps": [],
+          "commit": "963c180",
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-15T16:05:28+03:30"
+        }
+      ],
+      "review_pending": false,
+      "blocked_reason": "",
+      "session_continued": true,
+      "aspects": [
+        "functional",
+        "quality"
+      ],
+      "tokens_in": 1981,
+      "tokens_out": 795,
+      "tokens_total": 193624,
+      "advisor": []
+    },
+    "p2-2": {
+      "id": "p2-2",
+      "title": "خواندن utf-8 و نبود خط جدید",
+      "instruction": "فایل را با کدگذاری utf-8 بخوان و تأیید کن متن دقیقاً PHASE-RUN است و هیچ کاراکتر خط جدید یا فاصلهٔ اضافی ندارد.",
+      "acceptance": [
+        "متن خوانده‌شده با utf-8 برابر PHASE-RUN است",
+        "هیچ کاراکتر خط جدید یا بازگشت Carriage در فایل نیست"
+      ],
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 1.0,
+      "reason": "داور خاموش است",
+      "gaps": [],
+      "checks": [
+        {
+          "name": "command",
+          "ok": true,
+          "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;s=pathlib.Path('phase.txt').read_text(encoding='utf-8');assert s=='PHASE-RUN' and '\\n' not in s and '\\r' not in s,repr(s);print('OK')\"` exit=0 (expected 0); OK"
+        }
+      ],
+      "started_at": "2026-12-15T16:05:28+03:30",
+      "finished_at": "2026-12-15T16:05:39+03:30",
+      "status_changed_at": "2026-12-15T16:05:39+03:30",
+      "commit": "2dd4ff2",
+      "duration_s": 10.5,
+      "executor_exit": 0,
+      "last_attempt": {
+        "attempt_id": "a-f68193e07e",
+        "role": "producer",
+        "ts": "2026-12-15T16:05:39+03:30",
+        "producer_attempts": 1,
+        "producer_ok": true,
+        "exit_code": 0,
+        "duration_s": 10.5,
+        "mode": "dsh",
+        "output": "Executed step **p2-2** only.\n\n- Read `phase.txt` as UTF-8 and confirmed the text is exactly `PHASE-RUN`.\n- Confirmed there are no newline (`\\n`) or carriage return (`\\r`) characters.\n- Check result: `OK`; no files were changed.",
+        "error": "",
+        "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+        "session_continued": true,
+        "session_recovered": false,
+        "checks": [
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;s=pathlib.Path('phase.txt').read_text(encoding='utf-8');assert s=='PHASE-RUN' and '\\n' not in s and '\\r' not in s,repr(s);print('OK')\"` exit=0 (expected 0); OK"
+          }
+        ],
+        "files": [],
+        "diff": "",
+        "usage": {
+          "input": 1550,
+          "output": 527,
+          "cache_read": 148352,
+          "cache_write": 0,
+          "total": 150429,
+          "method": "incremental",
+          "events": 3,
+          "unique_events": 3,
+          "uncertain": false
+        },
+        "verdict": "pass",
+        "confidence": 1.0,
+        "reason": "داور خاموش است",
+        "gaps": [],
+        "commit": "2dd4ff2",
+        "passed": true,
+        "machine_ok": true,
+        "advisor": [],
+        "status": "passed",
+        "reviewed_at": "2026-12-15T16:05:39+03:30"
+      },
+      "attempts_history": [
+        {
+          "attempt_id": "a-f68193e07e",
+          "role": "producer",
+          "ts": "2026-12-15T16:05:39+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 10.5,
+          "mode": "dsh",
+          "output": "Executed step **p2-2** only.\n\n- Read `phase.txt` as UTF-8 and confirmed the text is exactly `PHASE-RUN`.\n- Confirmed there are no newline (`\\n`) or carriage return (`\\r`) characters.\n- Check result: `OK`; no files were changed.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;s=pathlib.Path('phase.txt').read_text(encoding='utf-8');assert s=='PHASE-RUN' and '\\n' not in s and '\\r' not in s,repr(s);print('OK')\"` exit=0 (expected 0); OK"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1550,
+            "output": 527,
+            "cache_read": 148352,
+            "cache_write": 0,
+            "total": 150429,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          }
+        },
+        {
+          "attempt_id": "a-f68193e07e",
+          "role": "producer",
+          "ts": "2026-12-15T16:05:39+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 10.5,
+          "mode": "dsh",
+          "output": "Executed step **p2-2** only.\n\n- Read `phase.txt` as UTF-8 and confirmed the text is exactly `PHASE-RUN`.\n- Confirmed there are no newline (`\\n`) or carriage return (`\\r`) characters.\n- Check result: `OK`; no files were changed.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;s=pathlib.Path('phase.txt').read_text(encoding='utf-8');assert s=='PHASE-RUN' and '\\n' not in s and '\\r' not in s,repr(s);print('OK')\"` exit=0 (expected 0); OK"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1550,
+            "output": 527,
+            "cache_read": 148352,
+            "cache_write": 0,
+            "total": 150429,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          },
+          "verdict": "pass",
+          "confidence": 1.0,
+          "reason": "داور خاموش است",
+          "gaps": [],
+          "commit": "2dd4ff2",
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-15T16:05:39+03:30"
+        }
+      ],
+      "review_pending": false,
+      "blocked_reason": "",
+      "session_continued": true,
+      "aspects": [
+        "data",
+        "quality"
+      ],
+      "tokens_in": 1550,
+      "tokens_out": 527,
+      "tokens_total": 150429,
+      "advisor": []
+    },
+    "p2-3": {
+      "id": "p2-3",
+      "title": "کنترل فایل‌های جانبی پس از بازنویسی",
+      "instruction": "پس از بازنویسی، دوباره پوشه را برای فایل‌های جانبی یا موقت بررسی کن و مطمئن شو تنها فایل مرتبط phase.txt است.",
+      "acceptance": [
+        "هیچ فایل موقت یا پشتیبانی پس از بازنویسی وجود ندارد",
+        "لیست فایل‌های مشتق از phase فقط phase.txt است"
+      ],
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 1.0,
+      "reason": "داور خاموش است",
+      "gaps": [],
+      "checks": [
+        {
+          "name": "command",
+          "ok": true,
+          "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('OK')\"` exit=0 (expected 0); OK"
+        }
+      ],
+      "started_at": "2026-12-15T16:05:39+03:30",
+      "finished_at": "2026-12-15T16:05:50+03:30",
+      "status_changed_at": "2026-12-15T16:05:50+03:30",
+      "commit": "752358c",
+      "duration_s": 10.2,
+      "executor_exit": 0,
+      "last_attempt": {
+        "attempt_id": "a-2542153316",
+        "role": "producer",
+        "ts": "2026-12-15T16:05:50+03:30",
+        "producer_attempts": 1,
+        "producer_ok": true,
+        "exit_code": 0,
+        "duration_s": 10.2,
+        "mode": "dsh",
+        "output": "Executed step **p2-3** only.\n\n- Re-scanned the workspace after the rewrite for temp, backup, or stray phase-derived files.\n- Check result: `OK` — only `phase.txt` exists as the phase-related file.\n- No cleanup or file changes were needed.",
+        "error": "",
+        "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+        "session_continued": true,
+        "session_recovered": false,
+        "checks": [
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('OK')\"` exit=0 (expected 0); OK"
+          }
+        ],
+        "files": [],
+        "diff": "",
+        "usage": {
+          "input": 1692,
+          "output": 530,
+          "cache_read": 153344,
+          "cache_write": 0,
+          "total": 155566,
+          "method": "incremental",
+          "events": 3,
+          "unique_events": 3,
+          "uncertain": false
+        },
+        "verdict": "pass",
+        "confidence": 1.0,
+        "reason": "داور خاموش است",
+        "gaps": [],
+        "commit": "752358c",
+        "passed": true,
+        "machine_ok": true,
+        "advisor": [],
+        "status": "passed",
+        "reviewed_at": "2026-12-15T16:05:50+03:30"
+      },
+      "attempts_history": [
+        {
+          "attempt_id": "a-2542153316",
+          "role": "producer",
+          "ts": "2026-12-15T16:05:50+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 10.2,
+          "mode": "dsh",
+          "output": "Executed step **p2-3** only.\n\n- Re-scanned the workspace after the rewrite for temp, backup, or stray phase-derived files.\n- Check result: `OK` — only `phase.txt` exists as the phase-related file.\n- No cleanup or file changes were needed.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('OK')\"` exit=0 (expected 0); OK"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1692,
+            "output": 530,
+            "cache_read": 153344,
+            "cache_write": 0,
+            "total": 155566,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          }
+        },
+        {
+          "attempt_id": "a-2542153316",
+          "role": "producer",
+          "ts": "2026-12-15T16:05:50+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 10.2,
+          "mode": "dsh",
+          "output": "Executed step **p2-3** only.\n\n- Re-scanned the workspace after the rewrite for temp, backup, or stray phase-derived files.\n- Check result: `OK` — only `phase.txt` exists as the phase-related file.\n- No cleanup or file changes were needed.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('OK')\"` exit=0 (expected 0); OK"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1692,
+            "output": 530,
+            "cache_read": 153344,
+            "cache_write": 0,
+            "total": 155566,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          },
+          "verdict": "pass",
+          "confidence": 1.0,
+          "reason": "داور خاموش است",
+          "gaps": [],
+          "commit": "752358c",
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-15T16:05:50+03:30"
+        }
+      ],
+      "review_pending": false,
+      "blocked_reason": "",
+      "session_continued": true,
+      "aspects": [
+        "ops"
+      ],
+      "tokens_in": 1692,
+      "tokens_out": 530,
+      "tokens_total": 155566,
+      "advisor": []
+    },
+    "p3-1": {
+      "id": "p3-1",
+      "title": "اجرای دستور پذیرش نهایی",
+      "instruction": "دستور پذیرش نهایی را اجرا کن: بایت‌های phase.txt دقیقاً برابر PHASE-RUN باشد و کد خروج صفر برگردد.",
+      "acceptance": [
+        "بایت‌های phase.txt برابر PHASE-RUN است",
+        "دستور کنترلی با کد خروج صفر پایان می‌یابد"
+      ],
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 1.0,
+      "reason": "داور خاموش است",
+      "gaps": [],
+      "checks": [
+        {
+          "name": "command",
+          "ok": true,
+          "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;print('ALL-CHECKS-PASS')\"` exit=0 (expected 0); ALL-CHECKS-PASS"
+        }
+      ],
+      "started_at": "2026-12-15T16:05:50+03:30",
+      "finished_at": "2026-12-15T16:06:01+03:30",
+      "status_changed_at": "2026-12-15T16:06:01+03:30",
+      "commit": "3d78e88",
+      "duration_s": 10.2,
+      "executor_exit": 0,
+      "last_attempt": {
+        "attempt_id": "a-5971c2a386",
+        "role": "producer",
+        "ts": "2026-12-15T16:06:00+03:30",
+        "producer_attempts": 1,
+        "producer_ok": true,
+        "exit_code": 0,
+        "duration_s": 10.2,
+        "mode": "dsh",
+        "output": "Executed step **p3-1** only.\n\n- Ran the final acceptance check on `phase.txt`.\n- Output: `ALL-CHECKS-PASS`\n- Exit code: `0`\n- Bytes of `phase.txt` are exactly `PHASE-RUN`; no files were changed.",
+        "error": "",
+        "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+        "session_continued": true,
+        "session_recovered": false,
+        "checks": [
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;print('ALL-CHECKS-PASS')\"` exit=0 (expected 0); ALL-CHECKS-PASS"
+          }
+        ],
+        "files": [],
+        "diff": "",
+        "usage": {
+          "input": 1451,
+          "output": 523,
+          "cache_read": 158592,
+          "cache_write": 0,
+          "total": 160566,
+          "method": "incremental",
+          "events": 3,
+          "unique_events": 3,
+          "uncertain": false
+        },
+        "verdict": "pass",
+        "confidence": 1.0,
+        "reason": "داور خاموش است",
+        "gaps": [],
+        "commit": "3d78e88",
+        "passed": true,
+        "machine_ok": true,
+        "advisor": [],
+        "status": "passed",
+        "reviewed_at": "2026-12-15T16:06:01+03:30"
+      },
+      "attempts_history": [
+        {
+          "attempt_id": "a-5971c2a386",
+          "role": "producer",
+          "ts": "2026-12-15T16:06:00+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 10.2,
+          "mode": "dsh",
+          "output": "Executed step **p3-1** only.\n\n- Ran the final acceptance check on `phase.txt`.\n- Output: `ALL-CHECKS-PASS`\n- Exit code: `0`\n- Bytes of `phase.txt` are exactly `PHASE-RUN`; no files were changed.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;print('ALL-CHECKS-PASS')\"` exit=0 (expected 0); ALL-CHECKS-PASS"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1451,
+            "output": 523,
+            "cache_read": 158592,
+            "cache_write": 0,
+            "total": 160566,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          }
+        },
+        {
+          "attempt_id": "a-5971c2a386",
+          "role": "producer",
+          "ts": "2026-12-15T16:06:00+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 10.2,
+          "mode": "dsh",
+          "output": "Executed step **p3-1** only.\n\n- Ran the final acceptance check on `phase.txt`.\n- Output: `ALL-CHECKS-PASS`\n- Exit code: `0`\n- Bytes of `phase.txt` are exactly `PHASE-RUN`; no files were changed.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;print('ALL-CHECKS-PASS')\"` exit=0 (expected 0); ALL-CHECKS-PASS"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1451,
+            "output": 523,
+            "cache_read": 158592,
+            "cache_write": 0,
+            "total": 160566,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          },
+          "verdict": "pass",
+          "confidence": 1.0,
+          "reason": "داور خاموش است",
+          "gaps": [],
+          "commit": "3d78e88",
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-15T16:06:01+03:30"
+        }
+      ],
+      "review_pending": false,
+      "blocked_reason": "",
+      "session_continued": true,
+      "aspects": [
+        "tests",
+        "functional"
+      ],
+      "tokens_in": 1451,
+      "tokens_out": 523,
+      "tokens_total": 160566,
+      "advisor": []
+    },
+    "p3-2": {
+      "id": "p3-2",
+      "title": "تأیید هگز محتوا",
+      "instruction": "بایت‌های phase.txt را به‌صورت هگز چاپ کن و برابری آن با 50484153452d52554e را تأیید کن؛ فایل جدیدی نساز.",
+      "acceptance": [
+        "خروجی هگز برابر 50484153452d52554e است",
+        "تعداد بایت چاپ‌شده 9 است"
+      ],
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 1.0,
+      "reason": "داور خاموش است",
+      "gaps": [],
+      "checks": [
+        {
+          "name": "command",
+          "ok": true,
+          "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();h=b.hex();assert h=='50484153452d52554e',h;print(h)\"` exit=0 (expected 0); 50484153452d52554e"
+        }
+      ],
+      "started_at": "2026-12-15T16:06:01+03:30",
+      "finished_at": "2026-12-15T16:06:11+03:30",
+      "status_changed_at": "2026-12-15T16:06:11+03:30",
+      "commit": "cfc28ac",
+      "duration_s": 9.5,
+      "executor_exit": 0,
+      "last_attempt": {
+        "attempt_id": "a-d181b2912b",
+        "role": "producer",
+        "ts": "2026-12-15T16:06:10+03:30",
+        "producer_attempts": 1,
+        "producer_ok": true,
+        "exit_code": 0,
+        "duration_s": 9.5,
+        "mode": "dsh",
+        "output": "Executed step **p3-2** only.\n\n- Printed the hex of `phase.txt`: `50484153452d52554e`\n- Confirmed it matches the required value and printed byte count: `9`\n- Exit code: `0`; no new files were created.",
+        "error": "",
+        "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+        "session_continued": true,
+        "session_recovered": false,
+        "checks": [
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();h=b.hex();assert h=='50484153452d52554e',h;print(h)\"` exit=0 (expected 0); 50484153452d52554e"
+          }
+        ],
+        "files": [],
+        "diff": "",
+        "usage": {
+          "input": 1355,
+          "output": 552,
+          "cache_read": 163456,
+          "cache_write": 0,
+          "total": 165363,
+          "method": "incremental",
+          "events": 3,
+          "unique_events": 3,
+          "uncertain": false
+        },
+        "verdict": "pass",
+        "confidence": 1.0,
+        "reason": "داور خاموش است",
+        "gaps": [],
+        "commit": "cfc28ac",
+        "passed": true,
+        "machine_ok": true,
+        "advisor": [],
+        "status": "passed",
+        "reviewed_at": "2026-12-15T16:06:11+03:30"
+      },
+      "attempts_history": [
+        {
+          "attempt_id": "a-d181b2912b",
+          "role": "producer",
+          "ts": "2026-12-15T16:06:10+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 9.5,
+          "mode": "dsh",
+          "output": "Executed step **p3-2** only.\n\n- Printed the hex of `phase.txt`: `50484153452d52554e`\n- Confirmed it matches the required value and printed byte count: `9`\n- Exit code: `0`; no new files were created.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();h=b.hex();assert h=='50484153452d52554e',h;print(h)\"` exit=0 (expected 0); 50484153452d52554e"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1355,
+            "output": 552,
+            "cache_read": 163456,
+            "cache_write": 0,
+            "total": 165363,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          }
+        },
+        {
+          "attempt_id": "a-d181b2912b",
+          "role": "producer",
+          "ts": "2026-12-15T16:06:10+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 9.5,
+          "mode": "dsh",
+          "output": "Executed step **p3-2** only.\n\n- Printed the hex of `phase.txt`: `50484153452d52554e`\n- Confirmed it matches the required value and printed byte count: `9`\n- Exit code: `0`; no new files were created.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();h=b.hex();assert h=='50484153452d52554e',h;print(h)\"` exit=0 (expected 0); 50484153452d52554e"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1355,
+            "output": 552,
+            "cache_read": 163456,
+            "cache_write": 0,
+            "total": 165363,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          },
+          "verdict": "pass",
+          "confidence": 1.0,
+          "reason": "داور خاموش است",
+          "gaps": [],
+          "commit": "cfc28ac",
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-15T16:06:11+03:30"
+        }
+      ],
+      "review_pending": false,
+      "blocked_reason": "",
+      "session_continued": true,
+      "aspects": [
+        "data"
+      ],
+      "tokens_in": 1355,
+      "tokens_out": 552,
+      "tokens_total": 165363,
+      "advisor": []
+    },
+    "p3-3": {
+      "id": "p3-3",
+      "title": "گزارش نهایی وضعیت",
+      "instruction": "یک دستور کنترلی جامع اجرا کن که وجود فایل، محتوای دقیق و نبود فایل جانبی را تأیید کند و نتیجه را گزارش کن؛ فایلی نساز.",
+      "acceptance": [
+        "دستور جامع پیام ALL-CHECKS-PASS چاپ می‌کند",
+        "هیچ فایل موقت یا جانبی پس از اجرا وجود ندارد"
+      ],
+      "status": "passed",
+      "attempts": 1,
+      "producer_attempts": 1,
+      "review_attempts": 1,
+      "verdict": "pass",
+      "confidence": 1.0,
+      "reason": "داور خاموش است",
+      "gaps": [],
+      "checks": [
+        {
+          "name": "command",
+          "ok": true,
+          "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('ALL-CHECKS-PASS')\"` exit=0 (expected 0); ALL-CHECKS-PASS"
+        }
+      ],
+      "started_at": "2026-12-15T16:06:11+03:30",
+      "finished_at": "2026-12-15T16:06:21+03:30",
+      "status_changed_at": "2026-12-15T16:06:21+03:30",
+      "commit": "99a35f0",
+      "duration_s": 10.1,
+      "executor_exit": 0,
+      "last_attempt": {
+        "attempt_id": "a-e731f54032",
+        "role": "producer",
+        "ts": "2026-12-15T16:06:21+03:30",
+        "producer_attempts": 1,
+        "producer_ok": true,
+        "exit_code": 0,
+        "duration_s": 10.1,
+        "mode": "dsh",
+        "output": "Executed step **p3-3** only.\n\n- Ran the comprehensive final check: file existence, exact content `PHASE-RUN`, and absence of temp/backup/stray phase files.\n- Output: `ALL-CHECKS-PASS`\n- Exit code: `0`\n- Workspace contains only `phase.txt` (9 bytes) and the pre-existing `.gitignore`; no files were created or modified.",
+        "error": "",
+        "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+        "session_continued": true,
+        "session_recovered": false,
+        "checks": [
+          {
+            "name": "command",
+            "ok": true,
+            "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('ALL-CHECKS-PASS')\"` exit=0 (expected 0); ALL-CHECKS-PASS"
+          }
+        ],
+        "files": [],
+        "diff": "",
+        "usage": {
+          "input": 1550,
+          "output": 665,
+          "cache_read": 168448,
+          "cache_write": 0,
+          "total": 170663,
+          "method": "incremental",
+          "events": 3,
+          "unique_events": 3,
+          "uncertain": false
+        },
+        "verdict": "pass",
+        "confidence": 1.0,
+        "reason": "داور خاموش است",
+        "gaps": [],
+        "commit": "99a35f0",
+        "passed": true,
+        "machine_ok": true,
+        "advisor": [],
+        "status": "passed",
+        "reviewed_at": "2026-12-15T16:06:21+03:30"
+      },
+      "attempts_history": [
+        {
+          "attempt_id": "a-e731f54032",
+          "role": "producer",
+          "ts": "2026-12-15T16:06:21+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 10.1,
+          "mode": "dsh",
+          "output": "Executed step **p3-3** only.\n\n- Ran the comprehensive final check: file existence, exact content `PHASE-RUN`, and absence of temp/backup/stray phase files.\n- Output: `ALL-CHECKS-PASS`\n- Exit code: `0`\n- Workspace contains only `phase.txt` (9 bytes) and the pre-existing `.gitignore`; no files were created or modified.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('ALL-CHECKS-PASS')\"` exit=0 (expected 0); ALL-CHECKS-PASS"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1550,
+            "output": 665,
+            "cache_read": 168448,
+            "cache_write": 0,
+            "total": 170663,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          }
+        },
+        {
+          "attempt_id": "a-e731f54032",
+          "role": "producer",
+          "ts": "2026-12-15T16:06:21+03:30",
+          "producer_attempts": 1,
+          "producer_ok": true,
+          "exit_code": 0,
+          "duration_s": 10.1,
+          "mode": "dsh",
+          "output": "Executed step **p3-3** only.\n\n- Ran the comprehensive final check: file existence, exact content `PHASE-RUN`, and absence of temp/backup/stray phase files.\n- Output: `ALL-CHECKS-PASS`\n- Exit code: `0`\n- Workspace contains only `phase.txt` (9 bytes) and the pre-existing `.gitignore`; no files were created or modified.",
+          "error": "",
+          "session_id": "session-a8173cdc-41e2-41ac-959a-d916cf15013d",
+          "session_continued": true,
+          "session_recovered": false,
+          "checks": [
+            {
+              "name": "command",
+              "ok": true,
+              "detail": "`C:\\Users\\Arash\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('ALL-CHECKS-PASS')\"` exit=0 (expected 0); ALL-CHECKS-PASS"
+            }
+          ],
+          "files": [],
+          "diff": "",
+          "usage": {
+            "input": 1550,
+            "output": 665,
+            "cache_read": 168448,
+            "cache_write": 0,
+            "total": 170663,
+            "method": "incremental",
+            "events": 3,
+            "unique_events": 3,
+            "uncertain": false
+          },
+          "verdict": "pass",
+          "confidence": 1.0,
+          "reason": "داور خاموش است",
+          "gaps": [],
+          "commit": "99a35f0",
+          "passed": true,
+          "machine_ok": true,
+          "advisor": [],
+          "status": "passed",
+          "reviewed_at": "2026-12-15T16:06:21+03:30"
+        }
+      ],
+      "review_pending": false,
+      "blocked_reason": "",
+      "session_continued": true,
+      "aspects": [
+        "docs",
+        "functional"
+      ],
+      "tokens_in": 1550,
+      "tokens_out": 665,
+      "tokens_total": 170663,
+      "advisor": []
+    }
+  },
+  "stats": {
+    "executor_calls": 9,
+    "judge_calls": 0,
+    "blocked_events": 0,
+    "input_tokens": 48121,
+    "output_tokens": 7381,
+    "cache_tokens": 1432320,
+    "total_tokens": 1487822
+  },
+  "ledger": [
+    {
+      "ts": "2026-12-15T16:04:16+03:30",
+      "kind": "lock",
+      "text": "run 7e362085dd134c9aa4ca88bd5aa8d04c acquired project lock"
+    },
+    {
+      "ts": "2026-12-15T16:04:16+03:30",
+      "kind": "git",
+      "text": "initialized git repository"
+    },
+    {
+      "ts": "2026-12-15T16:04:16+03:30",
+      "kind": "run",
+      "text": "started with 9 step(s)"
+    },
+    {
+      "ts": "2026-12-15T16:04:16+03:30",
+      "kind": "attempt",
+      "text": "p1-1 producer attempt 1 (a-a048dab576)",
+      "step": "p1-1"
+    },
+    {
+      "ts": "2026-12-15T16:04:49+03:30",
+      "kind": "executed",
+      "text": "p1-1 exit=0 in 33.1s",
+      "step": "p1-1"
+    },
+    {
+      "ts": "2026-12-15T16:04:50+03:30",
+      "kind": "passed",
+      "text": "p1-1 accepted @66af738"
+    },
+    {
+      "ts": "2026-12-15T16:04:50+03:30",
+      "kind": "attempt",
+      "text": "p1-2 producer attempt 1 (a-b2719dc56b)",
+      "step": "p1-2"
+    },
+    {
+      "ts": "2026-12-15T16:05:02+03:30",
+      "kind": "executed",
+      "text": "p1-2 exit=0 in 12.0s",
+      "step": "p1-2"
+    },
+    {
+      "ts": "2026-12-15T16:05:02+03:30",
+      "kind": "passed",
+      "text": "p1-2 accepted @e6ea5fe"
+    },
+    {
+      "ts": "2026-12-15T16:05:02+03:30",
+      "kind": "attempt",
+      "text": "p1-3 producer attempt 1 (a-a915d5d821)",
+      "step": "p1-3"
+    },
+    {
+      "ts": "2026-12-15T16:05:15+03:30",
+      "kind": "executed",
+      "text": "p1-3 exit=0 in 12.3s",
+      "step": "p1-3"
+    },
+    {
+      "ts": "2026-12-15T16:05:15+03:30",
+      "kind": "passed",
+      "text": "p1-3 accepted @60fdf00"
+    },
+    {
+      "ts": "2026-12-15T16:05:15+03:30",
+      "kind": "attempt",
+      "text": "p2-1 producer attempt 1 (a-1e1e53a0dc)",
+      "step": "p2-1"
+    },
+    {
+      "ts": "2026-12-15T16:05:28+03:30",
+      "kind": "executed",
+      "text": "p2-1 exit=0 in 12.5s",
+      "step": "p2-1"
+    },
+    {
+      "ts": "2026-12-15T16:05:28+03:30",
+      "kind": "passed",
+      "text": "p2-1 accepted @963c180"
+    },
+    {
+      "ts": "2026-12-15T16:05:28+03:30",
+      "kind": "attempt",
+      "text": "p2-2 producer attempt 1 (a-f68193e07e)",
+      "step": "p2-2"
+    },
+    {
+      "ts": "2026-12-15T16:05:39+03:30",
+      "kind": "executed",
+      "text": "p2-2 exit=0 in 10.5s",
+      "step": "p2-2"
+    },
+    {
+      "ts": "2026-12-15T16:05:39+03:30",
+      "kind": "passed",
+      "text": "p2-2 accepted @2dd4ff2"
+    },
+    {
+      "ts": "2026-12-15T16:05:39+03:30",
+      "kind": "attempt",
+      "text": "p2-3 producer attempt 1 (a-2542153316)",
+      "step": "p2-3"
+    },
+    {
+      "ts": "2026-12-15T16:05:49+03:30",
+      "kind": "executed",
+      "text": "p2-3 exit=0 in 10.2s",
+      "step": "p2-3"
+    },
+    {
+      "ts": "2026-12-15T16:05:50+03:30",
+      "kind": "passed",
+      "text": "p2-3 accepted @752358c"
+    },
+    {
+      "ts": "2026-12-15T16:05:50+03:30",
+      "kind": "attempt",
+      "text": "p3-1 producer attempt 1 (a-5971c2a386)",
+      "step": "p3-1"
+    },
+    {
+      "ts": "2026-12-15T16:06:00+03:30",
+      "kind": "executed",
+      "text": "p3-1 exit=0 in 10.2s",
+      "step": "p3-1"
+    },
+    {
+      "ts": "2026-12-15T16:06:01+03:30",
+      "kind": "passed",
+      "text": "p3-1 accepted @3d78e88"
+    },
+    {
+      "ts": "2026-12-15T16:06:01+03:30",
+      "kind": "attempt",
+      "text": "p3-2 producer attempt 1 (a-d181b2912b)",
+      "step": "p3-2"
+    },
+    {
+      "ts": "2026-12-15T16:06:10+03:30",
+      "kind": "executed",
+      "text": "p3-2 exit=0 in 9.5s",
+      "step": "p3-2"
+    },
+    {
+      "ts": "2026-12-15T16:06:11+03:30",
+      "kind": "passed",
+      "text": "p3-2 accepted @cfc28ac"
+    },
+    {
+      "ts": "2026-12-15T16:06:11+03:30",
+      "kind": "attempt",
+      "text": "p3-3 producer attempt 1 (a-e731f54032)",
+      "step": "p3-3"
+    },
+    {
+      "ts": "2026-12-15T16:06:21+03:30",
+      "kind": "executed",
+      "text": "p3-3 exit=0 in 10.1s",
+      "step": "p3-3"
+    },
+    {
+      "ts": "2026-12-15T16:06:21+03:30",
+      "kind": "passed",
+      "text": "p3-3 accepted @99a35f0"
+    },
+    {
+      "ts": "2026-12-15T16:06:21+03:30",
+      "kind": "phase",
+      "text": "done: همه مراحل تأیید شدند"
+    }
+  ],
+  "transitions": [
+    {
+      "ts": "2026-12-15T16:04:16+03:30",
+      "step": "p1-1",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-15T16:04:50+03:30",
+      "step": "p1-1",
+      "status": "passed",
+      "reason": "داور خاموش است"
+    },
+    {
+      "ts": "2026-12-15T16:04:50+03:30",
+      "step": "p1-2",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-15T16:05:02+03:30",
+      "step": "p1-2",
+      "status": "passed",
+      "reason": "داور خاموش است"
+    },
+    {
+      "ts": "2026-12-15T16:05:02+03:30",
+      "step": "p1-3",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-15T16:05:15+03:30",
+      "step": "p1-3",
+      "status": "passed",
+      "reason": "داور خاموش است"
+    },
+    {
+      "ts": "2026-12-15T16:05:15+03:30",
+      "step": "p2-1",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-15T16:05:28+03:30",
+      "step": "p2-1",
+      "status": "passed",
+      "reason": "داور خاموش است"
+    },
+    {
+      "ts": "2026-12-15T16:05:28+03:30",
+      "step": "p2-2",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-15T16:05:39+03:30",
+      "step": "p2-2",
+      "status": "passed",
+      "reason": "داور خاموش است"
+    },
+    {
+      "ts": "2026-12-15T16:05:39+03:30",
+      "step": "p2-3",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-15T16:05:50+03:30",
+      "step": "p2-3",
+      "status": "passed",
+      "reason": "داور خاموش است"
+    },
+    {
+      "ts": "2026-12-15T16:05:50+03:30",
+      "step": "p3-1",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-15T16:06:01+03:30",
+      "step": "p3-1",
+      "status": "passed",
+      "reason": "داور خاموش است"
+    },
+    {
+      "ts": "2026-12-15T16:06:01+03:30",
+      "step": "p3-2",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-15T16:06:11+03:30",
+      "step": "p3-2",
+      "status": "passed",
+      "reason": "داور خاموش است"
+    },
+    {
+      "ts": "2026-12-15T16:06:11+03:30",
+      "step": "p3-3",
+      "status": "running"
+    },
+    {
+      "ts": "2026-12-15T16:06:21+03:30",
+      "step": "p3-3",
+      "status": "passed",
+      "reason": "داور خاموش است"
+    }
+  ],
+  "archived_steps": {},
+  "session_recoveries": [],
+  "dsh_session": "session-a8173cdc-41e2-41ac-959a-d916cf15013d"
+}

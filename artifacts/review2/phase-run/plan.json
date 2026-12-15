@@ -1,0 +1,723 @@
+{
+  "goal": "# هدف: Create phase.txt containing exactly PHASE-RUN.\n\n> شناسهٔ مأموریت: `m-20261215-160211-0f8c46`\n\n## هدف\nCreate phase.txt containing exactly PHASE-RUN. Do not create other files. The goal is complete when phase.txt exists with exactly that content.\n\n# پاسخ تکمیلی\nNo trailing newline; overwrite if phase.txt exists; do not leave temporary files.\n\n## خواسته‌ها\n- R1: Create phase.txt containing exa",
+  "generated_at": "2026-12-15T16:03:56+03:30",
+  "unreviewed": false,
+  "phases": [
+    {
+      "id": "p1",
+      "title": "ایجاد phase.txt",
+      "outcome": "phase.txt با محتوای دقیق PHASE-RUN و بدون خط جدید ساخته شد",
+      "steps": [
+        {
+          "id": "p1-1",
+          "title": "نوشتن phase.txt با محتوای PHASE-RUN",
+          "instruction": "فایل phase.txt را در ریشهٔ پوشهٔ کاری با محتوای دقیقاً PHASE-RUN و بدون خط جدید انتهایی ایجاد کن؛ اگر از قبل وجود دارد بازنویسی کن.",
+          "acceptance": [
+            "فایل phase.txt در ریشهٔ پوشهٔ کاری وجود دارد",
+            "بایت‌های فایل دقیقاً برابر PHASE-RUN است"
+          ],
+          "aspects": [
+            "functional",
+            "tests"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "phase.txt"
+            },
+            {
+              "type": "command",
+              "run": "{PY} -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;print('OK')\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "phase.txt"
+          ],
+          "required_tests": [
+            "smoke"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R1",
+            "R4"
+          ],
+          "estimate": {
+            "minutes": 5,
+            "tokens": 800
+          }
+        },
+        {
+          "id": "p1-2",
+          "title": "تأیید اندازه و بایت پایانی",
+          "instruction": "با دستور پایتون اندازه و بایت پایانی phase.txt را بررسی کن و در صورت مغایرت فایل را با محتوای دقیق PHASE-RUN بازنویسی کن.",
+          "acceptance": [
+            "اندازهٔ فایل 9 بایت است",
+            "بایت پایانی 0x4E یعنی N است"
+          ],
+          "aspects": [
+            "data"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert len(b)==9 and b[-1:]==b'N',(len(b),b);print('OK',len(b))\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "phase.txt"
+          ],
+          "required_tests": [
+            "smoke"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R4"
+          ],
+          "estimate": {
+            "minutes": 5,
+            "tokens": 800
+          }
+        },
+        {
+          "id": "p1-3",
+          "title": "بررسی نبود فایل جانبی",
+          "instruction": "پوشهٔ کاری را برای یافتن فایل‌های موقت، پشتیبان یا هر فایل دیگری با نام مشتق از phase بررسی کن و موارد یافته را حذف کن.",
+          "acceptance": [
+            "هیچ فایل tmp یا bak یا نسخهٔ پشتیبان وجود ندارد",
+            "تنها فایل مرتبط با phase همان phase.txt است"
+          ],
+          "aspects": [
+            "quality",
+            "ops"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import pathlib;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('OK')\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "phase.txt"
+          ],
+          "required_tests": [
+            "smoke"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R2"
+          ],
+          "estimate": {
+            "minutes": 5,
+            "tokens": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "پایداری و بازتولید",
+      "outcome": "بازنویسی فایل موجود نتیجهٔ یکسان می‌دهد و فایل جانبی ساخته نمی‌شود",
+      "steps": [
+        {
+          "id": "p2-1",
+          "title": "بازنویسی فایل موجود",
+          "instruction": "phase.txt موجود را دوباره با همان محتوای PHASE-RUN بازنویسی کن تا مسیر بازنویسی فایل موجود آزموده شود.",
+          "acceptance": [
+            "پس از بازنویسی محتوا همان PHASE-RUN است",
+            "اندازهٔ فایل همچنان 9 بایت است"
+          ],
+          "aspects": [
+            "functional",
+            "quality"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN' and len(b)==9,b;print('OK')\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "phase.txt"
+          ],
+          "required_tests": [
+            "smoke"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R1",
+            "R4"
+          ],
+          "estimate": {
+            "minutes": 5,
+            "tokens": 800
+          }
+        },
+        {
+          "id": "p2-2",
+          "title": "خواندن utf-8 و نبود خط جدید",
+          "instruction": "فایل را با کدگذاری utf-8 بخوان و تأیید کن متن دقیقاً PHASE-RUN است و هیچ کاراکتر خط جدید یا فاصلهٔ اضافی ندارد.",
+          "acceptance": [
+            "متن خوانده‌شده با utf-8 برابر PHASE-RUN است",
+            "هیچ کاراکتر خط جدید یا بازگشت Carriage در فایل نیست"
+          ],
+          "aspects": [
+            "data",
+            "quality"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import pathlib;s=pathlib.Path('phase.txt').read_text(encoding='utf-8');assert s=='PHASE-RUN' and '\\n' not in s and '\\r' not in s,repr(s);print('OK')\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "phase.txt"
+          ],
+          "required_tests": [
+            "smoke"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R4"
+          ],
+          "estimate": {
+            "minutes": 5,
+            "tokens": 800
+          }
+        },
+        {
+          "id": "p2-3",
+          "title": "کنترل فایل‌های جانبی پس از بازنویسی",
+          "instruction": "پس از بازنویسی، دوباره پوشه را برای فایل‌های جانبی یا موقت بررسی کن و مطمئن شو تنها فایل مرتبط phase.txt است.",
+          "acceptance": [
+            "هیچ فایل موقت یا پشتیبانی پس از بازنویسی وجود ندارد",
+            "لیست فایل‌های مشتق از phase فقط phase.txt است"
+          ],
+          "aspects": [
+            "ops"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import pathlib;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('OK')\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "phase.txt"
+          ],
+          "required_tests": [
+            "smoke"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R2"
+          ],
+          "estimate": {
+            "minutes": 5,
+            "tokens": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "پذیرش نهایی",
+      "outcome": "همهٔ معیارهای پذیرش با دستورهای قابل اجرا تأیید شد",
+      "steps": [
+        {
+          "id": "p3-1",
+          "title": "اجرای دستور پذیرش نهایی",
+          "instruction": "دستور پذیرش نهایی را اجرا کن: بایت‌های phase.txt دقیقاً برابر PHASE-RUN باشد و کد خروج صفر برگردد.",
+          "acceptance": [
+            "بایت‌های phase.txt برابر PHASE-RUN است",
+            "دستور کنترلی با کد خروج صفر پایان می‌یابد"
+          ],
+          "aspects": [
+            "tests",
+            "functional"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;print('ALL-CHECKS-PASS')\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "phase.txt"
+          ],
+          "required_tests": [
+            "smoke"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R1",
+            "R3"
+          ],
+          "estimate": {
+            "minutes": 5,
+            "tokens": 800
+          }
+        },
+        {
+          "id": "p3-2",
+          "title": "تأیید هگز محتوا",
+          "instruction": "بایت‌های phase.txt را به‌صورت هگز چاپ کن و برابری آن با 50484153452d52554e را تأیید کن؛ فایل جدیدی نساز.",
+          "acceptance": [
+            "خروجی هگز برابر 50484153452d52554e است",
+            "تعداد بایت چاپ‌شده 9 است"
+          ],
+          "aspects": [
+            "data"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();h=b.hex();assert h=='50484153452d52554e',h;print(h)\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "phase.txt"
+          ],
+          "required_tests": [
+            "smoke"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R3"
+          ],
+          "estimate": {
+            "minutes": 5,
+            "tokens": 800
+          }
+        },
+        {
+          "id": "p3-3",
+          "title": "گزارش نهایی وضعیت",
+          "instruction": "یک دستور کنترلی جامع اجرا کن که وجود فایل، محتوای دقیق و نبود فایل جانبی را تأیید کند و نتیجه را گزارش کن؛ فایلی نساز.",
+          "acceptance": [
+            "دستور جامع پیام ALL-CHECKS-PASS چاپ می‌کند",
+            "هیچ فایل موقت یا جانبی پس از اجرا وجود ندارد"
+          ],
+          "aspects": [
+            "docs",
+            "functional"
+          ],
+          "checks": [
+            {
+              "type": "command",
+              "run": "{PY} -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('ALL-CHECKS-PASS')\""
+            }
+          ],
+          "command": "",
+          "depends_on": [],
+          "file_scope": [
+            "phase.txt"
+          ],
+          "required_tests": [
+            "smoke"
+          ],
+          "risk": "low",
+          "parallelizable": false,
+          "covers": [
+            "R1",
+            "R2",
+            "R3",
+            "R4"
+          ],
+          "estimate": {
+            "minutes": 5,
+            "tokens": 800
+          }
+        }
+      ]
+    }
+  ],
+  "waived": {
+    "security": "تحویل تنها یک فایل متنی ثابت است؛ ورودی، اعتبارسنجی یا سطح حمله‌ای وجود ندارد.",
+    "performance": "حجم کار 9 بایت است و سنجش کارایی معنادار نیست."
+  },
+  "mission_id": "m-20261215-160211-0f8c46",
+  "constraints": [],
+  "budget": {
+    "minutes": 45.0,
+    "tokens": 7200
+  },
+  "parallel_groups": [
+    []
+  ],
+  "steps": [
+    {
+      "id": "p1-1",
+      "title": "نوشتن phase.txt با محتوای PHASE-RUN",
+      "instruction": "فایل phase.txt را در ریشهٔ پوشهٔ کاری با محتوای دقیقاً PHASE-RUN و بدون خط جدید انتهایی ایجاد کن؛ اگر از قبل وجود دارد بازنویسی کن.",
+      "acceptance": [
+        "فایل phase.txt در ریشهٔ پوشهٔ کاری وجود دارد",
+        "بایت‌های فایل دقیقاً برابر PHASE-RUN است"
+      ],
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "phase.txt"
+        },
+        {
+          "type": "command",
+          "run": "{PY} -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;print('OK')\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "functional",
+        "tests"
+      ],
+      "phase": "p1",
+      "depends_on": [],
+      "file_scope": [
+        "phase.txt"
+      ],
+      "required_tests": [
+        "smoke"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R1",
+        "R4"
+      ],
+      "estimate": {
+        "minutes": 5,
+        "tokens": 800
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p1-2",
+      "title": "تأیید اندازه و بایت پایانی",
+      "instruction": "با دستور پایتون اندازه و بایت پایانی phase.txt را بررسی کن و در صورت مغایرت فایل را با محتوای دقیق PHASE-RUN بازنویسی کن.",
+      "acceptance": [
+        "اندازهٔ فایل 9 بایت است",
+        "بایت پایانی 0x4E یعنی N است"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert len(b)==9 and b[-1:]==b'N',(len(b),b);print('OK',len(b))\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "data"
+      ],
+      "phase": "p1",
+      "depends_on": [],
+      "file_scope": [
+        "phase.txt"
+      ],
+      "required_tests": [
+        "smoke"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R4"
+      ],
+      "estimate": {
+        "minutes": 5,
+        "tokens": 800
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p1-3",
+      "title": "بررسی نبود فایل جانبی",
+      "instruction": "پوشهٔ کاری را برای یافتن فایل‌های موقت، پشتیبان یا هر فایل دیگری با نام مشتق از phase بررسی کن و موارد یافته را حذف کن.",
+      "acceptance": [
+        "هیچ فایل tmp یا bak یا نسخهٔ پشتیبان وجود ندارد",
+        "تنها فایل مرتبط با phase همان phase.txt است"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import pathlib;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('OK')\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "quality",
+        "ops"
+      ],
+      "phase": "p1",
+      "depends_on": [],
+      "file_scope": [
+        "phase.txt"
+      ],
+      "required_tests": [
+        "smoke"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R2"
+      ],
+      "estimate": {
+        "minutes": 5,
+        "tokens": 800
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p2-1",
+      "title": "بازنویسی فایل موجود",
+      "instruction": "phase.txt موجود را دوباره با همان محتوای PHASE-RUN بازنویسی کن تا مسیر بازنویسی فایل موجود آزموده شود.",
+      "acceptance": [
+        "پس از بازنویسی محتوا همان PHASE-RUN است",
+        "اندازهٔ فایل همچنان 9 بایت است"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN' and len(b)==9,b;print('OK')\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "functional",
+        "quality"
+      ],
+      "phase": "p2",
+      "depends_on": [],
+      "file_scope": [
+        "phase.txt"
+      ],
+      "required_tests": [
+        "smoke"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R1",
+        "R4"
+      ],
+      "estimate": {
+        "minutes": 5,
+        "tokens": 800
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p2-2",
+      "title": "خواندن utf-8 و نبود خط جدید",
+      "instruction": "فایل را با کدگذاری utf-8 بخوان و تأیید کن متن دقیقاً PHASE-RUN است و هیچ کاراکتر خط جدید یا فاصلهٔ اضافی ندارد.",
+      "acceptance": [
+        "متن خوانده‌شده با utf-8 برابر PHASE-RUN است",
+        "هیچ کاراکتر خط جدید یا بازگشت Carriage در فایل نیست"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import pathlib;s=pathlib.Path('phase.txt').read_text(encoding='utf-8');assert s=='PHASE-RUN' and '\\n' not in s and '\\r' not in s,repr(s);print('OK')\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "data",
+        "quality"
+      ],
+      "phase": "p2",
+      "depends_on": [],
+      "file_scope": [
+        "phase.txt"
+      ],
+      "required_tests": [
+        "smoke"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R4"
+      ],
+      "estimate": {
+        "minutes": 5,
+        "tokens": 800
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p2-3",
+      "title": "کنترل فایل‌های جانبی پس از بازنویسی",
+      "instruction": "پس از بازنویسی، دوباره پوشه را برای فایل‌های جانبی یا موقت بررسی کن و مطمئن شو تنها فایل مرتبط phase.txt است.",
+      "acceptance": [
+        "هیچ فایل موقت یا پشتیبانی پس از بازنویسی وجود ندارد",
+        "لیست فایل‌های مشتق از phase فقط phase.txt است"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import pathlib;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('OK')\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "ops"
+      ],
+      "phase": "p2",
+      "depends_on": [],
+      "file_scope": [
+        "phase.txt"
+      ],
+      "required_tests": [
+        "smoke"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R2"
+      ],
+      "estimate": {
+        "minutes": 5,
+        "tokens": 800
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p3-1",
+      "title": "اجرای دستور پذیرش نهایی",
+      "instruction": "دستور پذیرش نهایی را اجرا کن: بایت‌های phase.txt دقیقاً برابر PHASE-RUN باشد و کد خروج صفر برگردد.",
+      "acceptance": [
+        "بایت‌های phase.txt برابر PHASE-RUN است",
+        "دستور کنترلی با کد خروج صفر پایان می‌یابد"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;print('ALL-CHECKS-PASS')\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "tests",
+        "functional"
+      ],
+      "phase": "p3",
+      "depends_on": [],
+      "file_scope": [
+        "phase.txt"
+      ],
+      "required_tests": [
+        "smoke"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R1",
+        "R3"
+      ],
+      "estimate": {
+        "minutes": 5,
+        "tokens": 800
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p3-2",
+      "title": "تأیید هگز محتوا",
+      "instruction": "بایت‌های phase.txt را به‌صورت هگز چاپ کن و برابری آن با 50484153452d52554e را تأیید کن؛ فایل جدیدی نساز.",
+      "acceptance": [
+        "خروجی هگز برابر 50484153452d52554e است",
+        "تعداد بایت چاپ‌شده 9 است"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();h=b.hex();assert h=='50484153452d52554e',h;print(h)\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "data"
+      ],
+      "phase": "p3",
+      "depends_on": [],
+      "file_scope": [
+        "phase.txt"
+      ],
+      "required_tests": [
+        "smoke"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R3"
+      ],
+      "estimate": {
+        "minutes": 5,
+        "tokens": 800
+      },
+      "notes": "generated"
+    },
+    {
+      "id": "p3-3",
+      "title": "گزارش نهایی وضعیت",
+      "instruction": "یک دستور کنترلی جامع اجرا کن که وجود فایل، محتوای دقیق و نبود فایل جانبی را تأیید کند و نتیجه را گزارش کن؛ فایلی نساز.",
+      "acceptance": [
+        "دستور جامع پیام ALL-CHECKS-PASS چاپ می‌کند",
+        "هیچ فایل موقت یا جانبی پس از اجرا وجود ندارد"
+      ],
+      "checks": [
+        {
+          "type": "command",
+          "run": "{PY} -c \"import pathlib;b=pathlib.Path('phase.txt').read_bytes();assert b==b'PHASE-RUN',b;bad=[p.name for p in pathlib.Path('.').rglob('*') if p.is_file() and (p.name.endswith(('.tmp','.bak','~')) or ('phase' in p.name.lower() and p.name!='phase.txt'))];assert not bad,bad;print('ALL-CHECKS-PASS')\""
+        }
+      ],
+      "command": "",
+      "aspects": [
+        "docs",
+        "functional"
+      ],
+      "phase": "p3",
+      "depends_on": [],
+      "file_scope": [
+        "phase.txt"
+      ],
+      "required_tests": [
+        "smoke"
+      ],
+      "risk": "low",
+      "parallelizable": false,
+      "covers": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "estimate": {
+        "minutes": 5,
+        "tokens": 800
+      },
+      "notes": "generated"
+    }
+  ]
+}
