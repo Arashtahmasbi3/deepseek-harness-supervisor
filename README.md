@@ -383,6 +383,11 @@ Samples:
 - default-safe: `docs/config.example.json`
 - explicit opt-in: `docs/config.check-children.example.json`
 
+Current local inventory: 27 projects; only `usage-eval` has
+`allow_check_children=true`. `local-eval` and all other projects remain
+default-false. `usage-eval` default check fails with the hint; its opt-in check
+passes 10 tests. `local-eval` passes 4 tests with no opt-in.
+
 Risk: child processes can do more than the default single-process check. Do not
 enable it for untrusted projects, multi-user deployment, or code you have not
 reviewed. Windows Clean Install and remote CI remain separate release gates.

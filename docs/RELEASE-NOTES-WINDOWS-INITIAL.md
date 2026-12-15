@@ -49,7 +49,8 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
   config is not changed automatically. With `quality.allow_check_children:
   true` for the trusted local `usage-eval`, all 10 tests pass under
   `session check`; the ordinary `local-eval` project stays default-false and
-  passes its 4 tests. The default remains fail-closed.
+  passes its 4 tests. Inventory: 27 projects, only `usage-eval` opted in; all
+  others default-false. The default remains fail-closed.
 - **Open limitation discovered in `usage-eval`:** DSH showed a transient
   malformed tool-call path and recovered; final transcript and direct tests are
   complete. This is DSH-side, not a Supervisor write.

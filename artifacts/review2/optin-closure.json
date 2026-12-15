@@ -1,0 +1,33 @@
+{
+  "slice": "allow_check_children opt-in",
+  "production_commit": "244450dc77b5e7de930439565b50990e1c583c5b",
+  "evidence_head_at_review": "152762063a594e9bf7e32751522ecda64a91d81b",
+  "projects_total": 27,
+  "projects_with_opt_in": [
+    "usage-eval"
+  ],
+  "default_projects": [
+    "local-eval",
+    "all others"
+  ],
+  "default_check": {
+    "exit": 2,
+    "hint": true,
+    "config_changed": false
+  },
+  "optin_usage_eval": {
+    "exit": 0,
+    "tests": 10
+  },
+  "local_eval_default": {
+    "exit": 0,
+    "tests": 4
+  },
+  "child_failure_timeout_cleanup": "FAIL preserved",
+  "suite": 254,
+  "workflow_modules": 26,
+  "health": "8 OK + 1 SKIP (panel_live: panel not running)",
+  "clean_windows": "NOT RUN / deferred",
+  "ci_remote": "NOT RUN",
+  "scope": "personal single-user local; no multi-user/untrusted; sandbox is process limit, not OS-level isolation"
+}
