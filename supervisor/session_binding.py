@@ -528,6 +528,14 @@ def correction_suggestion_for_dir(project_dir: Path) -> dict:
 def check_bound_session(project, step_id: str = "") -> dict:
     """Run the plan's independent checks against the bound DSH workspace."""
     binding = load(project)
+    observed = _read_json(_observer_path(project))
+    if observed.get("last_error"):
+        message = (
+            "Session transcript observation failed; refusing to run checks until "
+            "observe succeeds again: " + str(observed.get("last_error") or "")[:500]
+        )
+        record_error(project, message)
+        raise SessionBindingError(message)
     current_workspace = _session_cwd(Path(binding["session_dir"]))
     if not current_workspace or not _same_dir(current_workspace, binding["workspace"]):
         message = (

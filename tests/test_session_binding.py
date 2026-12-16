@@ -267,6 +267,28 @@ class TestSessionBinding(unittest.TestCase):
         self.assertTrue(status["stale"])
         self.assertGreater(status["observer_age_s"], 600)
 
+    def test_corrupt_transcript_blocks_check_success(self):
+        session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
+                             workspace=str(self.project.workspace))
+        plan = {
+            "steps": [{
+                "id": "s1", "title": "Check file", "instruction": "Create needed.txt",
+                "acceptance": ["needed.txt exists"],
+                "checks": [{"type": "file_exists", "name": "needed file",
+                            "path": "needed.txt"}],
+            }]
+        }
+        (self.project.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+        (self.project.workspace / "needed.txt").write_text("ok", encoding="utf-8")
+        with mock.patch.object(
+            session_binding.importer, "decompress",
+            side_effect=RuntimeError("corrupt transcript"),
+        ):
+            observed = session_binding.observe_once(self.project)
+        self.assertIn("corrupt transcript", observed["last_error"])
+        with self.assertRaisesRegex(session_binding.SessionBindingError, "transcript observation failed"):
+            session_binding.check_bound_session(self.project)
+
     def test_bound_check_runs_against_session_workspace_and_feeds_suggestion(self):
         session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
                              workspace=str(self.project.workspace))
