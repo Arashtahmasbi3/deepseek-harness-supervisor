@@ -133,7 +133,10 @@ def project_view(name: str, root: Path | None = None) -> dict:
 
     phase = state.get("phase") or ""
     message = state.get("message") or ""
-    if not phase:
+    stale_plan_block = (
+        phase == "blocked" and "plan not approved" in message.lower()
+    )
+    if not phase or stale_plan_block:
         mission = {}
         try:
             from . import intake
@@ -142,18 +145,22 @@ def project_view(name: str, root: Path | None = None) -> dict:
             mission = intake.load(Project(name, root=base)) or {}
         except Exception:  # noqa: BLE001 - a missing mission is display state, not a crash
             mission = {}
-        if mission.get("plan_approved"):
+        if mission.get("plan_approved") and stale_plan_block:
             phase = "plan_approved"
             message = "Plan approved; run has not started"
-        elif mission.get("current_plan_version"):
-            phase = "plan_draft"
-            message = "Plan draft; approval required before run"
-        elif mission.get("goal_approved"):
-            phase = "goal_approved"
-            message = "Goal approved; Plan has not been generated"
-        else:
-            phase = "not_started"
-            message = "No registered Plan or execution state yet"
+        elif not phase:
+            if mission.get("plan_approved"):
+                phase = "plan_approved"
+                message = "Plan approved; run has not started"
+            elif mission.get("current_plan_version"):
+                phase = "plan_draft"
+                message = "Plan draft; approval required before run"
+            elif mission.get("goal_approved"):
+                phase = "goal_approved"
+                message = "Goal approved; Plan has not been generated"
+            else:
+                phase = "not_started"
+                message = "No registered Plan or execution state yet"
 
     events_path = project_dir / "state" / "events.jsonl"
     try:

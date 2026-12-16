@@ -166,6 +166,27 @@ class TestProjectViews(unittest.TestCase):
         self.assertIn("run has not started", view["message"])
         self.assertIn("no execution state yet", view["errors"])
 
+    def test_stale_blocked_state_is_refreshed_after_plan_approval(self):
+        created = intake.create(
+            "Create a small calculator with tests.", project="stalephase", root=self.tmp
+        )
+        project = created["project"]
+        intake.approve_goal("stalephase", root=self.tmp)
+        intake.register_plan(project, {"steps": [{"id": "s1", "title": "work"}]})
+        intake.approve_plan("stalephase", root=self.tmp)
+        project.state_dir.mkdir(parents=True, exist_ok=True)
+        (project.state_dir / "state.json").write_text(
+            json.dumps({
+                "phase": "blocked",
+                "message": "plan not approved: run `python -m supervisor approve --plan`",
+                "steps": {},
+            }),
+            encoding="utf-8",
+        )
+        view = projects_api.project_view("stalephase", root=self.tmp)
+        self.assertEqual(view["phase"], "plan_approved")
+        self.assertIn("run has not started", view["message"])
+
     def test_manual_plan_without_state_is_explicit(self):
         make_project(self.tmp, "manual", self.home, "", 0)
         (self.tmp / "projects" / "manual" / "state" / "state.json").unlink()
