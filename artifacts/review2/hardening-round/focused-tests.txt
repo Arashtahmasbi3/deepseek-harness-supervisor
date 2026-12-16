@@ -1,0 +1,44 @@
+﻿powershell.exe : test_provision_is_idempotent_and_rejects_shared_home (tests.test_dsh_home.TestDshHome) ... ok
+At line:1 char:295
++ ... tNew(); $out = & powershell.exe -NoProfile -Command $cmd 2>&1; $code= ...
++                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_provision_...DshHome) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_provision_keeps_credentials_outside_project (tests.test_dsh_home.TestDshHome) ... ok
+test_start_uses_project_home_and_workspace (tests.test_dsh_home.TestDshHome) ... ok
+test_stop_does_not_touch_unowned_process (tests.test_dsh_home.TestDshHome) ... ok
+test_bind_is_explicit_read_only_observer (tests.test_session_binding.TestSessionBinding) ... ok
+test_bind_rejects_missing_session_and_invalid_id (tests.test_session_binding.TestSessionBinding) ... ok
+test_bind_rejects_workspace_outside_project_even_if_it_matches_cwd (tests.test_session_binding.TestSessionBinding) ... 
+ok
+test_bind_rejects_workspace_that_does_not_match_session_cwd (tests.test_session_binding.TestSessionBinding) ... ok
+test_binding_metadata_incomplete_is_rejected (tests.test_session_binding.TestSessionBinding) ... ok
+test_bound_check_runs_against_session_workspace_and_feeds_suggestion (tests.test_session_binding.TestSessionBinding) 
+... ok
+test_bound_check_timeout_is_bounded (tests.test_session_binding.TestSessionBinding) ... ok
+test_correction_suggestion_is_read_only_and_actionable (tests.test_session_binding.TestSessionBinding) ... ok
+test_observe_reads_transcript_without_dsh_adapter (tests.test_session_binding.TestSessionBinding) ... ok
+test_observe_rejects_session_workspace_change (tests.test_session_binding.TestSessionBinding) ... ok
+test_panel_api_exposes_mismatch_and_recovery (tests.test_session_binding.TestSessionBinding) ... ok
+test_project_view_uses_bound_session_when_state_has_none (tests.test_session_binding.TestSessionBinding) ... ok
+test_status_marks_old_observation_stale (tests.test_session_binding.TestSessionBinding) ... ok
+test_workspace_case_variant_is_accepted_on_windows (tests.test_session_binding.TestSessionBinding) ... ok
+test_workspace_junction_alias_is_accepted (tests.test_session_binding.TestSessionBinding) ... ok
+test_live_with_project_passes_the_selected_project (tests.test_projects_api.TestLiveBinding) ... ok
+test_live_without_project_has_no_linked_session (tests.test_projects_api.TestLiveBinding) ... ok
+test_projects_endpoint (tests.test_projects_api.TestLiveBinding) ... ok
+test_approved_plan_without_state_has_explicit_phase (tests.test_projects_api.TestProjectViews) ... ok
+test_busy_and_owner_are_exposed (tests.test_projects_api.TestProjectViews) ... ok
+test_each_project_uses_its_own_session (tests.test_projects_api.TestProjectViews) ... ok
+test_legacy_state_token_mismatch_is_reported (tests.test_projects_api.TestProjectViews) ... ok
+test_manual_plan_without_state_is_explicit (tests.test_projects_api.TestProjectViews) ... ok
+test_no_session_is_unknown_not_zero (tests.test_projects_api.TestProjectViews) ... ok
+test_payload_lists_all_projects (tests.test_projects_api.TestProjectViews) ... ok
+test_producer_and_judge_are_separate (tests.test_projects_api.TestProjectViews) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 7.077s
+
+OK
+

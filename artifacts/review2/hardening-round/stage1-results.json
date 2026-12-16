@@ -1,0 +1,27 @@
+﻿[
+    {
+        "name":  "python-version",
+        "exit":  0,
+        "seconds":  0.38
+    },
+    {
+        "name":  "supervisor-help",
+        "exit":  0,
+        "seconds":  0.53
+    },
+    {
+        "name":  "health-before",
+        "exit":  0,
+        "seconds":  29.4
+    },
+    {
+        "name":  "focused-tests",
+        "exit":  0,
+        "seconds":  8.04
+    },
+    {
+        "name":  "sandbox-tests",
+        "exit":  0,
+        "seconds":  6.76
+    }
+]

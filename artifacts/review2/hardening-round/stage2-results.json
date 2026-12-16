@@ -1,0 +1,17 @@
+﻿[
+    {
+        "name":  "suite-verbose-before",
+        "exit":  0,
+        "seconds":  43.68
+    },
+    {
+        "name":  "isolated-before",
+        "exit":  0,
+        "seconds":  47.57
+    },
+    {
+        "name":  "health-mid",
+        "exit":  0,
+        "seconds":  11.7
+    }
+]

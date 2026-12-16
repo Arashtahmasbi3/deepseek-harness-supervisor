@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "session_id": "session-36273d3e-137f-4a09-a734-63ee5b16dec2",
+  "dsh_home": "C:\\Users\\Arash\\AppData\\Local\\Supervisor\\dsh-homes\\round-eval2",
+  "session_dir": "C:\\Users\\Arash\\AppData\\Local\\Supervisor\\dsh-homes\\round-eval2\\sessions\\--C-Users-Arash-Desktop-ollama~0020otumasion-projects-round-eval2-workspace--\\session-36273d3e-137f-4a09-a734-63ee5b16dec2",
+  "workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\round-eval2\\workspace",
+  "workspace_source": "session",
+  "profile": "web",
+  "bound_at": "2026-12-16T09:21:54+03:30"
+}

@@ -1,0 +1,17 @@
+﻿[
+    {
+        "name":  "suite-verbose-after",
+        "exit":  0,
+        "seconds":  44.72
+    },
+    {
+        "name":  "isolated-after",
+        "exit":  0,
+        "seconds":  54.2
+    },
+    {
+        "name":  "health-after",
+        "exit":  0,
+        "seconds":  12.64
+    }
+]

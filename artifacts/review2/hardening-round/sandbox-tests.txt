@@ -1,0 +1,24 @@
+﻿powershell.exe : test_check_child_process_limit_is_bounded (tests.test_supervisor.TestSandbox) ... ok
+At line:1 char:295
++ ... tNew(); $out = & powershell.exe -NoProfile -Command $cmd 2>&1; $code= ...
++                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_check_chil...Sandbox) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_check_children_opt_in_requires_config (tests.test_supervisor.TestSandbox) ... ok
+test_child_process_opt_in_is_per_project (tests.test_supervisor.TestSandbox) ... ok
+test_dangerous_command_is_blocked (tests.test_supervisor.TestSandbox) ... ok
+test_default_child_block_detail_mentions_opt_in (tests.test_supervisor.TestSandbox) ... ok
+test_network_blocked_via_dead_proxy (tests.test_supervisor.TestSandbox) ... ok
+test_opted_in_child_failure_cannot_pass_check (tests.test_supervisor.TestSandbox) ... ok
+test_opted_in_child_timeout_cannot_pass_check (tests.test_supervisor.TestSandbox) ... ok
+test_opted_in_timeout_kills_child_job (tests.test_supervisor.TestSandbox) ... ok
+test_simple_command_runs (tests.test_supervisor.TestSandbox) ... ok
+test_spawn_child_allowed_only_with_explicit_opt_in (tests.test_supervisor.TestSandbox) ... ok
+test_spawn_child_is_blocked_on_windows (tests.test_supervisor.TestSandbox) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 6.163s
+
+OK
+

@@ -1,0 +1,39 @@
+{
+  "scope": "personal single-user Windows; same-account local",
+  "production_fix": "47c4849",
+  "project": "round-eval2",
+  "session_id": "session-36273d3e-137f-4a09-a734-63ee5b16dec2",
+  "results": {
+    "goal": "PASS",
+    "clarification": "PASS",
+    "plan": "PASS",
+    "run_before_approval": "REFUSED exit=2",
+    "plan_approval": "PASS",
+    "dsh_ui": "PASS",
+    "bind_observe": "PASS",
+    "live_view": "PASS",
+    "check": "PASS",
+    "external": "PASS",
+    "sentinel": "PASS (FD7E5EB9...3BE7 unchanged)",
+    "defect": "PASS (FAIL detected)",
+    "correction": "PASS",
+    "recheck": "PASS",
+    "mismatch": "PASS",
+    "recovery": "PASS",
+    "dsh_off_on": "PASS",
+    "panel_restart": "PASS",
+    "release_approval": "PASS local tests",
+    "stale_phase_bug": "PASS: fixed 47c4849, panel now plan_approved"
+  },
+  "tests": {
+    "suite": 255,
+    "workflow_modules": 26,
+    "health": "8 OK + 1 SKIP (panel_live: panel not running)"
+  },
+  "blinds": [
+    "actual Ollama server-stop not run; dead judge endpoint validated",
+    "restart in failed state not run"
+  ],
+  "clean_windows": "NOT RUN / deferred",
+  "ci_remote": "NOT RUN"
+}

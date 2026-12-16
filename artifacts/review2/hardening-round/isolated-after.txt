@@ -1,0 +1,81 @@
+﻿
+=== tests.test_acceptance ===
+[isolated-tests] tests.test_acceptance rc=0 log=tests-test_acceptance.log
+
+=== tests.test_agent ===
+[isolated-tests] tests.test_agent rc=0 log=tests-test_agent.log
+
+=== tests.test_correction ===
+[isolated-tests] tests.test_correction rc=0 log=tests-test_correction.log
+
+=== tests.test_dsh_capabilities ===
+[isolated-tests] tests.test_dsh_capabilities rc=0 log=tests-test_dsh_capabilities.log
+
+=== tests.test_dsh_home ===
+[isolated-tests] tests.test_dsh_home rc=0 log=tests-test_dsh_home.log
+
+=== tests.test_health ===
+[isolated-tests] tests.test_health rc=0 log=tests-test_health.log
+
+=== tests.test_history ===
+[isolated-tests] tests.test_history rc=0 log=tests-test_history.log
+
+=== tests.test_intake ===
+[isolated-tests] tests.test_intake rc=0 log=tests-test_intake.log
+
+=== tests.test_live_e2e ===
+[isolated-tests] tests.test_live_e2e rc=0 log=tests-test_live_e2e.log
+
+=== tests.test_mbt ===
+[isolated-tests] tests.test_mbt rc=0 log=tests-test_mbt.log
+
+=== tests.test_multiagent ===
+[isolated-tests] tests.test_multiagent rc=0 log=tests-test_multiagent.log
+
+=== tests.test_orchestrator ===
+[isolated-tests] tests.test_orchestrator rc=0 log=tests-test_orchestrator.log
+
+=== tests.test_phase1 ===
+[isolated-tests] tests.test_phase1 rc=0 log=tests-test_phase1.log
+
+=== tests.test_phases_3_9 ===
+[isolated-tests] tests.test_phases_3_9 rc=0 log=tests-test_phases_3_9.log
+
+=== tests.test_phases_6 ===
+[isolated-tests] tests.test_phases_6 rc=0 log=tests-test_phases_6.log
+
+=== tests.test_projects_api ===
+[isolated-tests] tests.test_projects_api rc=0 log=tests-test_projects_api.log
+
+=== tests.test_proxy ===
+[isolated-tests] tests.test_proxy rc=0 log=tests-test_proxy.log
+
+=== tests.test_rebuild ===
+[isolated-tests] tests.test_rebuild rc=0 log=tests-test_rebuild.log
+
+=== tests.test_review2 ===
+[isolated-tests] tests.test_review2 rc=0 log=tests-test_review2.log
+
+=== tests.test_scheduler ===
+[isolated-tests] tests.test_scheduler rc=0 log=tests-test_scheduler.log
+
+=== tests.test_security_release ===
+[isolated-tests] tests.test_security_release rc=0 log=tests-test_security_release.log
+
+=== tests.test_session_binding ===
+[isolated-tests] tests.test_session_binding rc=0 log=tests-test_session_binding.log
+
+=== tests.test_supervisor ===
+[isolated-tests] tests.test_supervisor rc=0 log=tests-test_supervisor.log
+
+=== tests.test_telemetry ===
+[isolated-tests] tests.test_telemetry rc=0 log=tests-test_telemetry.log
+
+=== tests.test_usage ===
+[isolated-tests] tests.test_usage rc=0 log=tests-test_usage.log
+
+=== tests.test_watch ===
+[isolated-tests] tests.test_watch rc=0 log=tests-test_watch.log
+
+[isolated-tests] 26 modules passed
+

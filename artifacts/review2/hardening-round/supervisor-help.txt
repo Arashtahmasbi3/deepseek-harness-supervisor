@@ -1,0 +1,55 @@
+﻿usage: supervisor [-h] [--version]
+                  {doctor,health,validate,status,run,retry,init,reset,docs,plan,intake,start,approve,mark-ready,import-chat,sync,session,dsh-home,web,boot,panel,rebuild-usage,scheduler,agent,correct,issues,revisions,test,release,performance,budget,prompts,team,proxy,loop,watch,guard,sync-all}
+                  ...
+
+ناظر پروژه: هارنس را مرحله‌به‌مرحله کنترل می‌کند
+
+positional arguments:
+  {doctor,health,validate,status,run,retry,init,reset,docs,plan,intake,start,approve,mark-ready,import-chat,sync,session,dsh-home,web,boot,panel,rebuild-usage,scheduler,agent,correct,issues,revisions,test,release,performance,budget,prompts,team,proxy,loop,watch,guard,sync-all}
+    doctor              بررسی آمادگی سیستم
+    health              تست سرتاسری DSH → ناظر → Ollama
+    validate            بررسی plan.json
+    status              وضعیت فعلی پروژه
+    run                 اجرای حلقه بدون داشبورد
+    retry               بازگشایی مرحلهٔ متوقف/رد برای تلاش دوباره
+    init                ساخت اسکلت پروژه جدید
+    reset               پاک کردن پوشهٔ کاری و وضعیت پروژه
+    docs                ساخت/به‌روزرسانی مستر پرامپت، تاریخچه و چک‌لیست
+    plan                شکستن هدف به فاز/مرحله/چک + بازرسی داور
+    intake              دریافت هدف طبیعی، ساخت Goal و سؤال‌های تکمیلی
+    start               یک فرمان: هدف → Goal تأییدشده → پیش‌نویس Plan
+    approve             تأیید صریح Goal یا Plan (دروازهٔ اجرا)
+    mark-ready          اعلام صریح آمادهٔ بررسی برای watch
+    import-chat         انتقال تاریخچهٔ سشن دسکتاپ به یک چت
+    sync                همگام‌سازی زندهٔ سشن دسکتاپ با چت اپ
+    session             Ø§ØªØµØ§Ù„ read-only Ù¾Ø±ÙˆÚ˜Ù‡ Ø¨Ù‡ Session Ø±Ø§Ø¨Ø·
+                        DSH (observer)
+    dsh-home            Home ایزولهٔ هر پروژه برای DSH UI و مدیریت process آن
+    web                 اجرای رابط هارنس در مرورگر با URL توکن‌دار
+    boot                راه‌اندازی کامل: اولاما + نگهبان‌ها + مرورگر
+    panel               پنل زندهٔ فعالیت اولاما
+    rebuild-usage       بازسازی آمار توکن پروژه‌ها از Sessionهای DSH +
+                        migration تاریخچه
+    scheduler           صف و زمان‌بند اجرای پروژه‌ها
+    agent               ارتباط دوطرفه با Producer (DSH SDK / headless)
+    correct             چرخهٔ خودکار اصلاح: Issue → Revision → Producer →
+                        Verify
+    issues              نمایش Issueهای پروژه
+    revisions           نمایش Revision Requestهای پروژه
+    test                TestOrchestrator: انتخاب و اجرای تست‌های مرتبط + گزارش
+    release             Branch/Commit/Rollback با Quality Gate و بدون Push
+                        خودکار
+    performance         گزارش عملکرد Agentها
+    budget              وضعیت بودجهٔ توکن/هزینه
+    prompts             نسخه‌ها/ارزیابی/بهبود Promptها
+    team                اجرای ReviewBoard تخصصی روی شواهد مرحله
+    proxy               proxy توکن‌شمار برای همهٔ کلاینت‌های اولاما
+    loop                یک دور f: بررسی، تصمیم، نوشتن دستور بعدی
+    watch               ناظر خودکار: tick پروژه‌های دارای مرحلهٔ باز
+    guard               زنده نگه داشتن اولاما (ری‌استارت خودکار)
+    sync-all            همگام‌سازی همهٔ چت‌های دارای سشن
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit
+

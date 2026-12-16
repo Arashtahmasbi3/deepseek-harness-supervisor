@@ -1,7 +1,7 @@
 # Acceptance Matrix — 11 Criteria + 2 Conditions
 
 **Date:** 2026-12-12
-**Local HEAD:** `244450d` (production fix; evidence commit follows)
+**Local HEAD:** `47c4849` (production fix; evidence commit follows)
 **Remote HEAD:** `ecb6d28` (no push performed)
 **Verdict:** **PERSONAL SINGLE-USER — PASS (same-account local); clean Windows VM/account NOT RUN / deferred; CI commit NOT RUN**
 
@@ -33,8 +33,8 @@
 | Gate | Result |
 |---|---|
 | Clean Windows VM/account | **NOT RUN / deferred** — not a gate for personal single-user; `artifacts/review2/clean-install/blocked.json` |
-| Local suite on `244450d` | **PASS — 254 tests (same-account local)** (`artifacts/review2/usage-eval/suite-hint-final.txt`) |
-| Health on `244450d` | **8 OK + 1 SKIP (same-account local)** (`panel_live`: panel not running; `usage-eval/health-hint-final.txt`) |
+| Local suite on `47c4849` | **PASS — 255 tests (same-account local)** (`artifacts/review2/hardening-round/suite-verbose-after.txt`) |
+| Health on `47c4849` | **8 OK + 1 SKIP (same-account local)** (`panel_live`: panel not running; `hardening-round/health-after.txt`) |
 | Unified Goal→Plan + Session + Live view (`unified-fixed`) | **PASS (local) at `084c5d3`** (`unified-fixed/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
 | CI for local `6406587` | **NOT RUN** — not pushed |
@@ -44,6 +44,7 @@
 | Phase display and transition (`phase-run`) | **PASS (same-account local)** — `plan_approved` → `running` → `done` (9/9); manual `not_started` (`phase-run/transitions.json`) |
 | Phase display for approved Plan (`phase-eval`) | **PASS (same-account local)** — `plan_approved` + “run has not started”; manual plan `not_started` (`phase-eval/panel-phase.json`) |
 | Headless capture observation | **LIMITATION** — captured body is mid-run; DSH transcript/Supervisor are complete (`capture-eval/analysis.json`) |
+| Hardening round (`round-eval2`) | **PASS (same-account local)** — Goal→Plan→refusal→approval→Session→live→check→defect→correction→mismatch→restart; stale blocked phase fixed (`hardening-round/path-matrix.json`) |
 | Usage evaluation (`usage-eval`) | **PASS (same-account local, explicit opt-in)** — default exit 2 with actionable hint and unchanged config; opt-in 10 tests PASS; `local-eval` default 4 tests PASS (`usage-eval/optin-inventory.json`) |
 | Child failure/timeout/cleanup | **check: FAIL; child cleanup/kill-on-close: PASS** — failure/timeout never PASS; timeout marker absent (`usage-eval/cleanup-regression.txt`) |
 | Real low-risk evaluation (`local-eval`) | **PASS (same-account local)** — low-risk utility, check, panel, restart, recovery (`local-eval/run.json`) |
@@ -65,7 +66,7 @@
 ## Release decision
 
 **Personal single-user Windows version: READY for local evaluation/use** on
-same-account local evidence (smoke + 254 tests + workflow-equivalent + Health).
+same-account local evidence (smoke + 255 tests + workflow-equivalent + Health).
 
 Deferred or unsupported for this version:
 
