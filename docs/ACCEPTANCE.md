@@ -1,7 +1,8 @@
 # Acceptance Matrix — 11 Criteria + 2 Conditions
 
 **Date:** 2026-12-12
-**Local HEAD:** `6bc8420` (production fix; evidence commit follows)
+**Production HEAD:** `6bc8420`
+**Evidence HEAD:** `daca225`
 **Remote HEAD:** `ecb6d28` (no push performed)
 **Verdict:** **PERSONAL SINGLE-USER — PASS (same-account local); clean Windows VM/account NOT RUN / deferred; CI commit NOT RUN**
 
@@ -37,7 +38,7 @@
 | Health on `6bc8420` | **8 OK + 1 SKIP (same-account local)** (`panel_live`: panel not running; `hardening-round/health-final.txt`) |
 | Unified Goal→Plan + Session + Live view (`unified-fixed`) | **PASS (local) at `084c5d3`** (`unified-fixed/run.json`) |
 | Remote CI for `ecb6d28` | **PASS** — run `48893765363` |
-| CI for local `6406587` | **NOT RUN** — not pushed |
+| CI for local `6bc8420` | **NOT RUN** — not pushed |
 | Local development suite (`084c5d3`) | **PASS — supporting evidence only**; `artifacts/review2/release-readiness/suite-local.txt` |
 | Local development Health (`084c5d3`) | **8 OK + 1 SKIP**; `release-readiness/health-local.txt` |
 | Quick smoke (`personal-smoke2`) | **PASS (same-account local)** — provision→bind→check→defect→correction→recheck→restart (`personal-smoke2/run.json`) |
