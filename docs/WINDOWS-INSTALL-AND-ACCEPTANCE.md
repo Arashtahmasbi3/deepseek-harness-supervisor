@@ -122,6 +122,11 @@ Do not enable it for untrusted or multi-user projects. Samples:
 `docs/config.example.json` (default safe) and
 `docs/config.check-children.example.json` (explicit opt-in).
 
+When a child fails or times out, report the two facts separately: **check:
+FAIL** (never a false PASS) and **child cleanup/kill-on-close: PASS** only when
+the child marker is absent after timeout. Current regression:
+`usage-eval/cleanup-regression.txt`.
+
 ### Headless capture limitation
 
 Headless DSH UI capture may stop while the assistant is still running and can

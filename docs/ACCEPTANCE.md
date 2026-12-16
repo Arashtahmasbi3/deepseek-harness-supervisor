@@ -45,6 +45,7 @@
 | Phase display for approved Plan (`phase-eval`) | **PASS (same-account local)** — `plan_approved` + “run has not started”; manual plan `not_started` (`phase-eval/panel-phase.json`) |
 | Headless capture observation | **LIMITATION** — captured body is mid-run; DSH transcript/Supervisor are complete (`capture-eval/analysis.json`) |
 | Usage evaluation (`usage-eval`) | **PASS (same-account local, explicit opt-in)** — default exit 2 with actionable hint and unchanged config; opt-in 10 tests PASS; `local-eval` default 4 tests PASS (`usage-eval/optin-inventory.json`) |
+| Child failure/timeout/cleanup | **check: FAIL; child cleanup/kill-on-close: PASS** — failure/timeout never PASS; timeout marker absent (`usage-eval/cleanup-regression.txt`) |
 | Real low-risk evaluation (`local-eval`) | **PASS (same-account local)** — low-risk utility, check, panel, restart, recovery (`local-eval/run.json`) |
 | Release notes | `docs/RELEASE-NOTES-WINDOWS-INITIAL.md` |
 | Clean-install runbook | `docs/WINDOWS-INSTALL-AND-ACCEPTANCE.md` |

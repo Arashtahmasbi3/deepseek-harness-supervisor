@@ -51,6 +51,10 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
   `session check`; the ordinary `local-eval` project stays default-false and
   passes its 4 tests. Inventory: 27 projects, only `usage-eval` opted in; all
   others default-false. The default remains fail-closed.
+- **Child failure/timeout/cleanup result split:** when a child fails or times
+  out, the check result is **FAIL** (never a false PASS). The separate process
+  cleanup assertion is **PASS**: after timeout the child marker is absent
+  (`test_opted_in_timeout_kills_child_job`).
 - **Open limitation discovered in `usage-eval`:** DSH showed a transient
   malformed tool-call path and recovered; final transcript and direct tests are
   complete. This is DSH-side, not a Supervisor write.
