@@ -1,0 +1,8 @@
+﻿{
+  "project": "failure-eval",
+  "controlled_failure": {"phase": "blocked", "step": "s1", "status": "blocked", "attempts": 2, "producer_attempts": 2, "commit": null, "verdict": "fail"},
+  "after_panel_restart": {"phase": "blocked", "step": "s1", "status": "blocked", "attempts": 2, "commit": null},
+  "recovery": {"retry": "s1 reopened", "run": "PASS", "phase": "done", "commit": "50d06ee"},
+  "rerun_after_pass": {"commit": "50d06ee", "duplicate": false},
+  "result": "failure preserved; no false done; retry recovery passed; no duplicate commit"
+}

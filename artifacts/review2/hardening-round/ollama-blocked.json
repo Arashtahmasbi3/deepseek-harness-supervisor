@@ -1,0 +1,6 @@
+{
+  "status": "BLOCKED / NOT RUN",
+  "reason": "Ollama is the user-installed local service (ollama.exe PID 7608 and ollama app PID 19412); it is not owned by this evaluation, so it was not stopped.",
+  "endpoint_probe": "http://127.0.0.1:11434/api/tags returned 200",
+  "dead_endpoint": "Health dead_judge_rejected PASS at http://127.0.0.1:9"
+}

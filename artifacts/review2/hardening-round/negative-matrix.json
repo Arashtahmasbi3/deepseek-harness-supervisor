@@ -1,6 +1,6 @@
 {
   "dsh_off": "PASS (observe/check from transcript)",
-  "ollama_off": "PARTIAL: actual server-stop NOT RUN; dead-judge endpoint health PASS",
+  "ollama_off": "BLOCKED / NOT RUN actual service stop (user-owned); dead endpoint validated in Health",
   "invalid_session": "PASS via binding tests",
   "busy": "PASS via lock tests",
   "incomplete_metadata": "PASS via session_binding tests",
@@ -15,9 +15,12 @@
   "live_lock_dead_lock": "PASS via lock_recovery_probe",
   "restart_bound": "PASS",
   "restart_running": "PASS (phase-run)",
-  "restart_failed": "NOT RUN",
+  "restart_failed": "PASS: failure preserved as blocked step; no done; retry recovery passed; no duplicate commit",
   "recheck_restart": "PASS through recovery/check",
   "secret_redaction": "PASS via security tests",
   "false_pass": "PASS: failures/timeouts remain FAIL",
-  "duplicate_state_contradiction": "PARTIAL: stale blocked phase fixed; broader cases covered by suite"
+  "duplicate_state_contradiction": "PARTIAL: stale blocked phase fixed; broader cases covered by suite",
+  "transcript_corrupt": "PASS after fix: check refuses when observation failed",
+  "invalid_transition": "PASS via tests.test_review2",
+  "stale_blocked_phase": "PASS after fix 47c4849"
 }

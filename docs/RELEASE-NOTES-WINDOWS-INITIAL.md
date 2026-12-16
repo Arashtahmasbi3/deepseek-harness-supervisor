@@ -7,8 +7,8 @@ Windows VM/account is NOT RUN / deferred** and is not a gate for this personal
 single-user version. **Multi-user and untrusted-code operation are NOT
 supported.**
 
-**Production commit:** `47c4849` (local)
-**Evidence:** same-account local smoke and tests after `47c4849`
+**Production commit:** `4bca658` (local)
+**Evidence:** same-account local smoke and tests after `4bca658`
 **Clean Windows VM/account:** **NOT RUN / deferred**
 **CI for the local production commit:** **NOT RUN**
 
@@ -43,6 +43,10 @@ supported.**
 Development machine: Windows 11 Enterprise 10.0.26300, Python 3.10.6,
 DSH 0.2.2-rc.5, Ollama 0.40.19.
 
+- **Corrupt/incomplete transcript fails closed:** if the observer recorded a
+  transcript/decode error, `session check` now refuses to run and returns an
+  actionable observation error instead of a successful check (`4bca658`,
+  regression test included).
 - **Fixed stale phase after Plan approval:** a project that had been refused by
   `run` before Plan approval kept `phase=blocked` with the old “plan not
   approved” message. The panel now refreshes to `plan_approved` once the Plan is
@@ -74,7 +78,7 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
   No critical single-user bug found; no production change.
 - Sentinel hash unchanged before/after: `5C9271AD...789B`.
 - External acceptance test hash unchanged before/after.
-- Suite: 255 tests PASS.
+- Suite: 256 tests PASS.
 - Workflow-equivalent: 26 isolated modules PASS.
 - Health: 8 OK + 1 SKIP (`panel_live`: panel not running).
 - Panel phase for a valid approved Plan is now explicit (`plan_approved` /
