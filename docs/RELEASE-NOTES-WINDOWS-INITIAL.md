@@ -77,6 +77,10 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
 - Real low-risk evaluation: `artifacts/review2/local-eval/run.json`.
   `total.py` + README + unittest session, DSH goal 22.3s, independent check
   0.6s (4 tests), observed workspace selection, panel, restart and recovery.
+- Personal notes use: `artifacts/review2/daily-notes/run.json`.
+  DSH goal 62.3s produced `notes.py`, `README.md`, `test_notes.py`; independent
+  check passed 8 tests in 0.7s; panel and restart preserved the same Session.
+  No product bug found; no production change.
   No critical single-user bug found; no production change.
 - Sentinel hash unchanged before/after: `5C9271AD...789B`.
 - External acceptance test hash unchanged before/after.

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "mode": "observer",
+  "read_only": true,
+  "session_id": "session-6fcf2fd9-9566-4343-bb83-e3eb2bb0d3be",
+  "observed_at": "2026-12-16T18:36:08+03:30",
+  "fingerprint": {
+    "file": "session.v4.jsonl.zstd",
+    "size": 72310,
+    "mtime": 1797433523
+  },
+  "messages": 2,
+  "last_error": "",
+  "decode": {
+    "bytesIn": 72310,
+    "frames": 44,
+    "decoded": 44,
+    "failed": 0,
+    "bytesOut": 261050
+  },
+  "expected_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\daily-notes\\workspace",
+  "actual_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\daily-notes\\workspace",
+  "workspace_state": "ok"
+}
