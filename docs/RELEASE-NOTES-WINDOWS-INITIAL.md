@@ -81,6 +81,9 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
   DSH goal 62.3s produced `notes.py`, `README.md`, `test_notes.py`; independent
   check passed 8 tests in 0.7s; panel and restart preserved the same Session.
   No product bug found; no production change.
+- Continued use (same Session): appending a real note to `sample-notes.md`
+  was observed as the fourth message; independent check still passed 8 tests.
+  Evidence: `artifacts/review2/daily-notes/use-run.json`; no production change.
   No critical single-user bug found; no production change.
 - Sentinel hash unchanged before/after: `5C9271AD...789B`.
 - External acceptance test hash unchanged before/after.
