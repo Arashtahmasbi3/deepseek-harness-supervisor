@@ -280,12 +280,10 @@ class TestSessionBinding(unittest.TestCase):
         }
         (self.project.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
         (self.project.workspace / "needed.txt").write_text("ok", encoding="utf-8")
-        with mock.patch.object(
-            session_binding.importer, "decompress",
-            side_effect=RuntimeError("corrupt transcript"),
-        ):
+        with mock.patch.object(session_binding, "_session_cwd", return_value=""):
             observed = session_binding.observe_once(self.project)
-        self.assertIn("corrupt transcript", observed["last_error"])
+        self.assertIn("transcript/workspace cannot be verified", observed["last_error"])
+        self.assertIn("repair or reopen", observed["last_error"])
         with self.assertRaisesRegex(session_binding.SessionBindingError, "transcript observation failed"):
             session_binding.check_bound_session(self.project)
 

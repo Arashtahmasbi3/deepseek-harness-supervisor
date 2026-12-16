@@ -348,14 +348,22 @@ def observe_once(project) -> dict:
     }
     current_workspace = _session_cwd(session_dir)
     if not current_workspace or not _same_dir(current_workspace, binding["workspace"]):
-        observed["last_error"] = (
-            "Session workspace changed or cannot be verified: "
-            f"{current_workspace or '<unknown>'} != {binding['workspace']}. "
-            + _workspace_hint(project)
-        )
+        if not current_workspace:
+            observed["last_error"] = (
+                "Session transcript/workspace cannot be verified (no readable workspace "
+                "record); if the transcript is corrupt or incomplete, repair or reopen "
+                "the Session in DSH UI, then re-bind. " + _workspace_hint(project)
+            )
+            observed["workspace_state"] = "error"
+        else:
+            observed["last_error"] = (
+                "Session workspace changed: "
+                f"{current_workspace} != {binding['workspace']}. "
+                + _workspace_hint(project)
+            )
+            observed["workspace_state"] = "mismatch"
         observed["expected_workspace"] = str(Path(binding["workspace"]).resolve())
         observed["actual_workspace"] = current_workspace
-        observed["workspace_state"] = "mismatch"
         observed["guidance"] = _workspace_hint(project)
         _state_dir(project, create=True)
         _write_json(_observer_path(project), observed)
