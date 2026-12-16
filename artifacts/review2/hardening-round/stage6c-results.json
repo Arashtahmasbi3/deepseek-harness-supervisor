@@ -1,0 +1,17 @@
+﻿[
+    {
+        "name":  "suite-verbose-final",
+        "exit":  0,
+        "seconds":  37.22
+    },
+    {
+        "name":  "isolated-final",
+        "exit":  0,
+        "seconds":  43.31
+    },
+    {
+        "name":  "health-final",
+        "exit":  0,
+        "seconds":  11.32
+    }
+]

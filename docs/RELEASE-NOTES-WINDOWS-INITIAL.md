@@ -7,8 +7,8 @@ Windows VM/account is NOT RUN / deferred** and is not a gate for this personal
 single-user version. **Multi-user and untrusted-code operation are NOT
 supported.**
 
-**Production commit:** `4bca658` (local)
-**Evidence:** same-account local smoke and tests after `4bca658`
+**Production commit:** `6bc8420` (local)
+**Evidence:** same-account local smoke and tests after `6bc8420`
 **Clean Windows VM/account:** **NOT RUN / deferred**
 **CI for the local production commit:** **NOT RUN**
 
@@ -45,8 +45,10 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
 
 - **Corrupt/incomplete transcript fails closed:** if the observer recorded a
   transcript/decode error, `session check` now refuses to run and returns an
-  actionable observation error instead of a successful check (`4bca658`,
-  regression test included).
+  actionable observation error instead of a successful check. Unreadable
+  workspace/transcript evidence now explicitly says to repair or reopen the
+  Session, not just “workspace changed” (`4bca658`, `6bc8420`; regression test
+  included).
 - **Fixed stale phase after Plan approval:** a project that had been refused by
   `run` before Plan approval kept `phase=blocked` with the old “plan not
   approved” message. The panel now refreshes to `plan_approved` once the Plan is

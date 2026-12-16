@@ -1,6 +1,6 @@
 {
   "scope": "personal single-user Windows; same-account local",
-  "production_fix": "4bca658",
+  "production_fix": "6bc8420",
   "project": "round-eval2",
   "session_id": "session-36273d3e-137f-4a09-a734-63ee5b16dec2",
   "results": {
@@ -24,13 +24,18 @@
     "panel_restart": "PASS",
     "release_approval": "PASS local tests",
     "stale_phase_bug": "PASS: fixed 47c4849, panel now plan_approved",
-    "corrupt_transcript": "PASS: fail-closed check refusal, regression test"
+    "corrupt_transcript": "PASS: check refused; actionable repair/reopen guidance",
+    "failure_restart": "PASS: blocked preserved; no done; retry passed; no duplicate commit",
+    "ollama_off": "BLOCKED / NOT RUN: user-owned Ollama service not stopped",
+    "dsh_disconnect": "PASS"
   },
   "tests": {
     "suite": 256,
     "workflow_modules": 26,
     "health": "8 OK + 1 SKIP (panel_live: panel not running)",
-    "suite_artifact": "artifacts/review2/hardening-round/suite-verbose-after2.txt"
+    "suite_artifact": "artifacts/review2/hardening-round/suite-verbose-final.txt",
+    "health_artifact": "artifacts/review2/hardening-round/health-final.txt",
+    "workflow_artifact": "artifacts/review2/hardening-round/isolated-final.txt"
   },
   "blinds": [
     "Ollama actual stop BLOCKED: user install is not evaluation-owned",
