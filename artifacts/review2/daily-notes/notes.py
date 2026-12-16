@@ -80,6 +80,10 @@ def delete_note(text, path="notes.md"):
     are removed; all other file content is preserved. If *path* is missing or
     has no matching note, the file is left unchanged.
 
+    *path* must resolve to the current working directory or one of its
+    descendants. Paths that resolve outside that directory are rejected with
+    ``ValueError`` before they are opened, whether or not they exist.
+
     Args:
         text: The note to remove. It must be a non-empty string.
         path: Source file. Defaults to ``notes.md``.
@@ -89,7 +93,8 @@ def delete_note(text, path="notes.md"):
 
     Raises:
         TypeError: If *text* is not a string.
-        ValueError: If *text* is empty or contains only whitespace.
+        ValueError: If *text* is empty or contains only whitespace, or if
+            *path* resolves outside the current working directory.
     """
     if not isinstance(text, str):
         raise TypeError("text must be a string")
@@ -99,6 +104,10 @@ def delete_note(text, path="notes.md"):
         raise ValueError("text must not be empty")
 
     target = Path(path)
+    resolved_cwd = Path.cwd().resolve()
+    if not target.resolve(strict=False).is_relative_to(resolved_cwd):
+        raise ValueError("path must be within the current working directory")
+
     try:
         with target.open("r", encoding="utf-8", newline="") as handle:
             lines = handle.readlines()

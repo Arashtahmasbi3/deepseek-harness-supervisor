@@ -10,7 +10,7 @@ from notes import add_note, delete_note, list_notes
 
 class NotesTestCase(unittest.TestCase):
     def setUp(self):
-        self.temp_dir = tempfile.TemporaryDirectory()
+        self.temp_dir = tempfile.TemporaryDirectory(dir=Path.cwd())
         self.addCleanup(self.temp_dir.cleanup)
         self.notes_path = Path(self.temp_dir.name) / "notes.md"
 
@@ -76,6 +76,15 @@ class NotesTestCase(unittest.TestCase):
             ["First", "Third"],
         )
 
+    def test_delete_note_requires_an_exact_match(self):
+        add_note("Buy milk", path=self.notes_path)
+
+        for value in ("Buy", "buy milk", "Buy milk extra"):
+            with self.subTest(value=value):
+                self.assertFalse(delete_note(value, path=self.notes_path))
+
+        self.assertEqual(list_notes(path=self.notes_path), ["Buy milk"])
+
     def test_delete_note_removes_only_the_first_duplicate(self):
         add_note("Repeat", path=self.notes_path)
         add_note("Keep", path=self.notes_path)
@@ -86,6 +95,14 @@ class NotesTestCase(unittest.TestCase):
             list_notes(path=self.notes_path),
             ["Keep", "Repeat"],
         )
+
+    def test_delete_note_second_delete_returns_false(self):
+        add_note("Once", path=self.notes_path)
+        add_note("Other", path=self.notes_path)
+
+        self.assertTrue(delete_note("Once", path=self.notes_path))
+        self.assertFalse(delete_note("Once", path=self.notes_path))
+        self.assertEqual(list_notes(path=self.notes_path), ["Other"])
 
     def test_delete_note_removes_multiline_note_and_preserves_other_content(self):
         self.notes_path.write_text(
@@ -107,8 +124,50 @@ class NotesTestCase(unittest.TestCase):
         self.assertFalse(self.notes_path.exists())
 
         add_note("Keep", path=self.notes_path)
+        original_content = self.notes_path.read_bytes()
         self.assertFalse(delete_note("Missing", path=self.notes_path))
+        self.assertEqual(self.notes_path.read_bytes(), original_content)
         self.assertEqual(list_notes(path=self.notes_path), ["Keep"])
+
+    def test_delete_note_returns_false_for_empty_file(self):
+        self.notes_path.write_text("", encoding="utf-8")
+
+        self.assertFalse(delete_note("Anything", path=self.notes_path))
+        self.assertEqual(self.notes_path.read_bytes(), b"")
+
+    def test_delete_note_raises_os_error_for_directory_path(self):
+        directory = Path(self.temp_dir.name) / "notes-dir"
+        directory.mkdir()
+
+        with self.assertRaises(OSError):
+            delete_note("Anything", path=directory)
+
+    def test_delete_note_rejects_existing_outside_path_without_changing_it(self):
+        with tempfile.TemporaryDirectory() as outside_directory:
+            outside_path = Path(outside_directory) / "notes.md"
+            if outside_path.resolve().is_relative_to(Path.cwd().resolve()):
+                self.skipTest("system temporary directory is inside the workspace")
+
+            original_content = b"- Remove me\n- Keep me\n"
+            outside_path.write_bytes(original_content)
+
+            with self.assertRaises(ValueError):
+                delete_note("Remove me", path=outside_path)
+
+            self.assertEqual(outside_path.read_bytes(), original_content)
+
+    def test_delete_note_rejects_missing_outside_path_without_creating_it(self):
+        with tempfile.TemporaryDirectory() as outside_directory:
+            outside_path = Path(outside_directory) / "missing.md"
+            if outside_path.resolve().is_relative_to(Path.cwd().resolve()):
+                self.skipTest("system temporary directory is inside the workspace")
+
+            self.assertFalse(outside_path.exists())
+
+            with self.assertRaises(ValueError):
+                delete_note("Missing", path=outside_path)
+
+            self.assertFalse(outside_path.exists())
 
     def test_delete_note_rejects_empty_and_non_string_text(self):
         for value in ("", "   ", "\n\t"):

@@ -1,0 +1,14 @@
+﻿{
+  "project": "daily-notes",
+  "session_id": "session-6fcf2fd9-9566-4343-bb83-e3eb2bb0d3be",
+  "real_use": "completed delete_note edge tests and current-working-directory confinement",
+  "observed_messages": 14,
+  "independent_check": "PASS (20 tests, 0.071s)",
+  "contract": "delete first exact match after trimming; missing file/note false; duplicates first only; invalid/outside path ValueError before open; order preserved; second delete false",
+  "outside_path_behavior": "existing outside file rejected with ValueError and unchanged; missing outside path ValueError and not created",
+  "source_change": "project notes.py/test_notes.py/README.md only; no Supervisor production change",
+  "bug": "none in Supervisor",
+  "production_supervisor_change": "none",
+  "clean_windows": "NOT RUN / deferred",
+  "ci_remote": "NOT RUN"
+}
