@@ -91,6 +91,9 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
 - Further real use (same Session): updated README Usage with add_note/list_notes
   examples; 8 messages observed, source files unchanged, check passed 8 tests.
   Evidence: `artifacts/review2/daily-notes/use-run3.json`; no production change.
+- Further real use (same Session): added `delete_note` with 6 new tests and
+  README documentation; 10 messages observed, check passed 14 tests.
+  Evidence: `artifacts/review2/daily-notes/use-run4.json`; no production change.
   No critical single-user bug found; no production change.
 - Sentinel hash unchanged before/after: `5C9271AD...789B`.
 - External acceptance test hash unchanged before/after.
