@@ -103,6 +103,10 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
   `edge-notes.md`; first duplicate removed, missing returns False, second delete
   False, outside path rejected, final note `Beta`; check passed 20 tests.
   Evidence: `artifacts/review2/daily-notes/use-run6.json`; no production change.
+- Manual add/list/delete check (same Session): `manual-check.md` contained
+  `manual-check-2026` after add, became empty after delete; panel showed bound
+  Session with no error; independent check passed 20 tests.
+  Evidence: `artifacts/review2/daily-notes/use-run7.json`; no production change.
   No critical single-user bug found; no production change.
 - Sentinel hash unchanged before/after: `5C9271AD...789B`.
 - External acceptance test hash unchanged before/after.

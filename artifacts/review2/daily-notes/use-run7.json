@@ -1,0 +1,16 @@
+﻿{
+  "project": "daily-notes",
+  "session_id": "session-6fcf2fd9-9566-4343-bb83-e3eb2bb0d3be",
+  "real_use": "manual add/list/delete on manual-check.md; panel and check",
+  "observed_messages": 18,
+  "before_delete": {"list": ["manual-check-2026"], "file_bytes": 17},
+  "after_delete": {"list": [], "file_bytes": 0},
+  "delete_return": true,
+  "panel": {"phase": "not_started", "bound": true, "workspace_state": "ok", "messages": 18, "errors": []},
+  "independent_check": "PASS (20 tests, 0.101s)",
+  "source_or_tests_changed": false,
+  "bug": "none observed",
+  "production_change": "none",
+  "clean_windows": "NOT RUN / deferred",
+  "ci_remote": "NOT RUN"
+}
