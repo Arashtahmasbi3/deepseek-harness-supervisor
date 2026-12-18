@@ -1,0 +1,15 @@
+﻿{
+  "project": "daily-notes",
+  "session_id": "session-6fcf2fd9-9566-4343-bb83-e3eb2bb0d3be",
+  "real_use": "add/list/delete edge sequence on edge-notes.md",
+  "observed_messages": 16,
+  "sequence": {"after_add": ["Alpha", "Beta", "Alpha"], "delete_first_alpha": true, "after_first_delete": ["Beta", "Alpha"], "delete_missing_gamma": false, "delete_remaining_alpha": true, "after_second_delete": ["Beta"], "delete_alpha_again": false},
+  "outside_path": "ValueError path must be within the current working directory; outside path not created",
+  "final_edge_notes": ["Beta"],
+  "independent_check": "PASS (20 tests, 0.055s)",
+  "source_or_tests_changed": false,
+  "bug": "none observed",
+  "production_change": "none",
+  "clean_windows": "NOT RUN / deferred",
+  "ci_remote": "NOT RUN"
+}
