@@ -107,6 +107,10 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
   `manual-check-2026` after add, became empty after delete; panel showed bound
   Session with no error; independent check passed 20 tests.
   Evidence: `artifacts/review2/daily-notes/use-run7.json`; no production change.
+- Shopping-list use (same Session): added Milk/Bread/Milk, removed first Milk,
+  missing Eggs returned false; final notes `Bread`, `Milk`; panel error-free,
+  check passed 20 tests. Evidence: `artifacts/review2/daily-notes/use-run8.json`;
+  no production change.
   No critical single-user bug found; no production change.
 - Sentinel hash unchanged before/after: `5C9271AD...789B`.
 - External acceptance test hash unchanged before/after.
