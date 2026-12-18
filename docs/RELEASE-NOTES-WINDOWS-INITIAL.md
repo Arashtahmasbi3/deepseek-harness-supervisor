@@ -119,6 +119,10 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
   removed `Buy tea`; final journal has three notes; panel error-free, check
   passed 20 tests. Evidence: `artifacts/review2/daily-notes/use-run10.json`; no
   production change.
+- Reading-list use (same Session): added `Atomic Habits` and `Deep Work`,
+  removed `Deep Work`; final list `Atomic Habits`; panel error-free, check
+  passed 20 tests. Evidence: `artifacts/review2/daily-notes/use-run11.json`; no
+  production change.
   No critical single-user bug found; no production change.
 - Sentinel hash unchanged before/after: `5C9271AD...789B`.
 - External acceptance test hash unchanged before/after.

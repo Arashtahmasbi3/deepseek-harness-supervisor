@@ -1,0 +1,13 @@
+﻿{
+  "project": "daily-notes",
+  "session_id": "session-6fcf2fd9-9566-4343-bb83-e3eb2bb0d3be",
+  "real_use": "reading-list.md add Atomic Habits and Deep Work, delete Deep Work",
+  "observed_messages": 26,
+  "final_notes": ["Atomic Habits"],
+  "panel": {"phase": "not_started", "bound": true, "workspace_state": "ok", "messages": 26, "errors": []},
+  "independent_check": "PASS (20 tests, 0.078s)",
+  "bug": "none observed",
+  "production_change": "none",
+  "clean_windows": "NOT RUN / deferred",
+  "ci_remote": "NOT RUN"
+}
