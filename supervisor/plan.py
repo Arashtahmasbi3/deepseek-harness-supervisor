@@ -6,6 +6,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .security import _shell_metachar
+
 CHECK_TYPES = {"file_exists", "file_contains", "command", "git_scope"}
 
 
@@ -138,6 +140,11 @@ def validate(project, steps: list[Step]) -> list[str]:
                 errors.append(f"{label}: unknown check type {kind!r}")
             elif kind == "command" and not check.get("run"):
                 errors.append(f"{label}: command check without 'run'")
+            elif kind == "command" and _shell_metachar(str(check.get("run") or "")):
+                errors.append(
+                    f"{label}: command check contains shell chaining/redirection "
+                    f"({_shell_metachar(str(check.get('run')))!r}); split it into independent checks"
+                )
             elif kind in {"file_exists", "file_contains"} and not check.get("path"):
                 errors.append(f"{label}: {kind} check without 'path'")
             elif kind == "git_scope" and not check.get("allow"):

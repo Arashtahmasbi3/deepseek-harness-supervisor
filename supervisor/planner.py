@@ -53,6 +53,9 @@ Hard rules:
     actually runs something. file_exists/file_contains alone are not enough.
 5c. Any Python check that reads a file or prints Persian MUST pass
     encoding='utf-8' (Windows default code page breaks Persian text).
+5d. A command check MUST be one argv-style command. Never use shell
+    chaining or redirection (&&, ;, |, >, <, newlines). If a step needs
+    several commands, emit several independent command checks instead.
 6. Cover every aspect at least once across the plan, or waive it explicitly with a reason.
 7. Cover every goal requirement (R1, R2, …) in at least one step's `covers`; do not invent
    requirements that are not in the goal.
@@ -90,6 +93,73 @@ REVIEW_SCHEMA = {
 
 
 # ---------------------------------------------------------------- normalisation
+def _split_command_sequence(text: str) -> list[str]:
+    """Split top-level ``&&``, ``;`` and newlines into independent commands.
+
+    Quoted text is kept intact. Pipes and redirection are deliberately not
+    interpreted here: they change command semantics and are rejected by the
+    Plan validator instead of being silently rewritten.
+    """
+    parts: list[str] = []
+    buf: list[str] = []
+    quote = ""
+    index = 0
+    while index < len(text):
+        char = text[index]
+        nxt = text[index + 1] if index + 1 < len(text) else ""
+        if quote:
+            buf.append(char)
+            if char == quote:
+                if quote == '"' and nxt == '"':
+                    buf.append(nxt)
+                    index += 2
+                    continue
+                quote = ""
+            index += 1
+            continue
+        if char in {"'", '"'}:
+            quote = char
+            buf.append(char)
+            index += 1
+            continue
+        if char == "&" and nxt == "&":
+            segment = "".join(buf).strip()
+            if segment:
+                parts.append(segment)
+            buf = []
+            index += 2
+            continue
+        if char == ";" or char in "\r\n":
+            segment = "".join(buf).strip()
+            if segment:
+                parts.append(segment)
+            buf = []
+            index += 1
+            continue
+        buf.append(char)
+        index += 1
+    segment = "".join(buf).strip()
+    if segment:
+        parts.append(segment)
+    return parts
+
+
+def _expand_check(check: dict) -> list[dict]:
+    if check.get("type") != "command":
+        return [check]
+    parts = _split_command_sequence(str(check.get("run") or ""))
+    if len(parts) <= 1:
+        return [check]
+    expanded: list[dict] = []
+    for index, part in enumerate(parts, 1):
+        item = dict(check)
+        item["run"] = part
+        if check.get("name"):
+            item["name"] = f"{check['name']} [{index}]"
+        expanded.append(item)
+    return expanded
+
+
 def _clean_check(raw: dict) -> dict | None:
     kind = raw.get("type")
     if kind not in CHECK_TYPES:
@@ -112,20 +182,23 @@ def _clean_check(raw: dict) -> dict | None:
 def _checks_from(step: dict) -> list[dict]:
     """Accept `checks`, and tolerate `verification` written as plain commands."""
     checks = [
-        check
+        _expand_check(check)
         for check in (_clean_check(c) for c in (step.get("checks") or []) if isinstance(c, dict))
         if check
     ]
-    if checks:
-        return checks
+    flat = [item for group in checks for item in group]
+    if flat:
+        return flat
     for item in step.get("verification") or []:
         if isinstance(item, dict):
             check = _clean_check(item)
             if check:
-                checks.append(check)
+                flat.extend(_expand_check(check))
         elif isinstance(item, str) and item.strip():
-            checks.append({"type": "command", "run": item.strip(), "expect_exit": 0})
-    return checks
+            flat.extend(
+                _expand_check({"type": "command", "run": item.strip(), "expect_exit": 0})
+            )
+    return flat
 
 
 def _as_list(value) -> list[str]:
@@ -175,7 +248,7 @@ def normalise(payload: dict) -> dict:
                     "instruction": instruction,
                     "acceptance": acceptance[:5],
                     "aspects": aspects,
-                    "checks": checks[:4],
+                    "checks": checks[:6],
                     "command": str(step.get("command") or ""),
                     "depends_on": [
                         str(dep) for dep in (step.get("depends_on") or step.get("depends") or [])

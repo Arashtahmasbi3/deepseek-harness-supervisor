@@ -120,6 +120,54 @@ class TestPlanQualityGate(unittest.TestCase):
         self.assertEqual(step["covers"], ["R1"])
         self.assertEqual(step["estimate"]["minutes"], 5)
 
+    def test_normalise_splits_chained_command_checks(self):
+        from supervisor.planner import normalise
+        from supervisor.security import _shell_metachar
+
+        plan = normalise({"phases": [{"title": "p", "steps": [{
+            "title": "t", "instruction": "i", "acceptance": ["a"],
+            "checks": [{"type": "command", "name": "final", "run":
+                'python -c "print(\'a;b\')" && python -m unittest -q; '
+                'python -c "print(\'ok\')"'}],
+        }]}]})
+        checks = plan["phases"][0]["steps"][0]["checks"]
+        runs = [item["run"] for item in checks]
+        self.assertEqual(runs, [
+            'python -c "print(\'a;b\')"',
+            "python -m unittest -q",
+            'python -c "print(\'ok\')"',
+        ])
+        self.assertTrue(all(not _shell_metachar(run) for run in runs))
+        self.assertEqual([item["name"] for item in checks],
+                         ["final [1]", "final [2]", "final [3]"])
+
+    def test_command_checks_with_pipes_or_redirection_are_rejected(self):
+        for run in ("python -m unittest | more", "python -c \"print(1)\" > out.txt"):
+            with self.subTest(run=run):
+                step = self._step(
+                    checks=[{"type": "command", "run": run}],
+                    command="python -c \"print(1)\"",
+                )
+                errors = validate(self.project, [step])
+                self.assertTrue(any("shell chaining/redirection" in error for error in errors))
+
+    def test_split_command_checks_run_through_supervisor_evidence(self):
+        from supervisor import evidence
+        from supervisor.planner import normalise
+
+        plan = normalise({"phases": [{"title": "p", "steps": [{
+            "title": "t", "instruction": "i", "acceptance": ["a"],
+            "checks": [{"type": "command", "name": "final", "run":
+                '{PY} -c "import sys; sys.exit(0)" && {PY} -c "print(\'ok\')"'}],
+        }]}]})
+        step = Step.from_dict(plan["phases"][0]["steps"][0], 0)
+        with tempfile.TemporaryDirectory() as workspace:
+            results = evidence.run_checks(
+                Path(workspace), step, {"{PY}": sys.executable}, allow_children=False
+            )
+        self.assertTrue(results)
+        self.assertTrue(all(result["ok"] for result in results))
+
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix="quality-"))
         result = intake.create(
