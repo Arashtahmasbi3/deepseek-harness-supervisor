@@ -1,2 +1,3 @@
 - Started reading a book
 - Walked 30 minutes
+- Finished chapter one
