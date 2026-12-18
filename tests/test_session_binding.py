@@ -209,7 +209,7 @@ class TestSessionBinding(unittest.TestCase):
         binding = view["session_binding"]
         self.assertEqual(binding["workspace_state"], "mismatch")
         self.assertEqual(Path(binding["actual_workspace"]), actual)
-        self.assertEqual(Path(binding["expected_workspace"]), self.project.workspace)
+        self.assertTrue(os.path.samefile(binding["expected_workspace"], self.project.workspace))
         self.assertIn("Select the project workspace", binding["guidance"])
         session_binding.bind(self.project, "session-abc123", dsh_home=str(self.home),
                              workspace=str(self.project.workspace))
