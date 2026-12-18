@@ -111,6 +111,10 @@ DSH 0.2.2-rc.5, Ollama 0.40.19.
   missing Eggs returned false; final notes `Bread`, `Milk`; panel error-free,
   check passed 20 tests. Evidence: `artifacts/review2/daily-notes/use-run8.json`;
   no production change.
+- Journal add/edit use (same Session): added `Started reading a book` and
+  `Plan walk`, replaced `Plan walk` with `Walked 30 minutes`; panel showed
+  bound Session with no errors; check passed 20 tests.
+  Evidence: `artifacts/review2/daily-notes/use-run9.json`; no production change.
   No critical single-user bug found; no production change.
 - Sentinel hash unchanged before/after: `5C9271AD...789B`.
 - External acceptance test hash unchanged before/after.

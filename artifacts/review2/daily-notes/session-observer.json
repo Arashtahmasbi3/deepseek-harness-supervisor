@@ -3,20 +3,20 @@
   "mode": "observer",
   "read_only": true,
   "session_id": "session-6fcf2fd9-9566-4343-bb83-e3eb2bb0d3be",
-  "observed_at": "2026-12-18T13:03:54+03:30",
+  "observed_at": "2026-12-18T13:17:45+03:30",
   "fingerprint": {
     "file": "session.v4.jsonl.zstd",
-    "size": 507797,
-    "mtime": 1797586416
+    "size": 529916,
+    "mtime": 1797587249
   },
-  "messages": 20,
+  "messages": 22,
   "last_error": "",
   "decode": {
-    "bytesIn": 507797,
-    "frames": 283,
-    "decoded": 283,
+    "bytesIn": 529916,
+    "frames": 304,
+    "decoded": 304,
     "failed": 0,
-    "bytesOut": 1919456
+    "bytesOut": 1983190
   },
   "expected_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\daily-notes\\workspace",
   "actual_workspace": "C:\\Users\\Arash\\Desktop\\ollama otumasion\\projects\\daily-notes\\workspace",

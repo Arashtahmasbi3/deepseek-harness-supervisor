@@ -1,0 +1,14 @@
+﻿{
+  "project": "daily-notes",
+  "session_id": "session-6fcf2fd9-9566-4343-bb83-e3eb2bb0d3be",
+  "real_use": "journal.md add/edit sequence via add_note/delete_note",
+  "observed_messages": 22,
+  "final_notes": ["Started reading a book", "Walked 30 minutes"],
+  "panel": {"phase": "not_started", "bound": true, "workspace_state": "ok", "messages": 22, "errors": []},
+  "independent_check": "PASS (20 tests, 0.063s)",
+  "source_or_tests_changed": false,
+  "bug": "none observed",
+  "production_change": "none",
+  "clean_windows": "NOT RUN / deferred",
+  "ci_remote": "NOT RUN"
+}
